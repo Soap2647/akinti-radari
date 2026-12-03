@@ -1,0 +1,58 @@
+{
+  "lr_test_hazard_over_exposure": {
+    "LR": 8.97,
+    "p": 0.0027409365553323624
+  },
+  "concordance_loyo_TR_2018_2024": {
+    "maruziyet": [
+      0.71,
+      0.625,
+      0.789,
+      56.0
+    ],
+    "maruziyet+tehlike": [
+      0.711,
+      0.631,
+      0.789,
+      56.0
+    ]
+  },
+  "OR_height05_TR": [
+    1.7007,
+    1.0263,
+    2.8185,
+    0.0393
+  ],
+  "AIC": {
+    "yukseklik+maruziyet": 198.0,
+    "tehlike+maruziyet": 193.4,
+    "maruziyet": 200.3
+  },
+  "concordance_dev_tek_degisken": {
+    "yükseklik": [
+      0.585,
+      0.496,
+      0.676,
+      56.0
+    ],
+    "fizik tehlike": [
+      0.593,
+      0.499,
+      0.682,
+      56.0
+    ]
+  },
+  "tum_olaylar": {
+    "eklenen": [
+      "2021-07-18 TR-Çarşamba",
+      "2022-07-15 TR-Karasu"
+    ],
+    "olay_sayisi": 72,
+    "OR_hazard10": [
+      1.3126,
+      1.0956,
+      1.5725,
+      0.0032
+    ]
+  }
+}

@@ -146,14 +146,14 @@
 <div class="page">
 
   <header class="mast">
-    <div class="ev">GAZİ AI TECH 2026 · Final sergisi <span>· çalışan prototip, stantta canlı</span></div>
+    <div class="ev">GAZİ AI TECH 2026 · Final sergisi</div>
     <div class="logos"><img src="logo_kastamonu.png" alt="Kastamonu Üniversitesi"><img src="logo_gazi.png" alt="Gazi Üniversitesi"></div>
   </header>
 
   <section class="head">
     <h1>Çeken Akıntı Radarı</h1>
-    <p class="deck">Denizde en sakin görünen yer, çoğu zaman en tehlikelisidir. Radar o yeri bir gün önceden hava verisiyle öngörür, o anda kamerada kırmızıyla çizer; kararı cankurtarana bırakır.</p>
-    <div class="byline">Proje yürütücüsü <b id="name">[Ad Soyad]</b><span class="sep">|</span>Kastamonu Üniversitesi, <span id="dept">[Bölüm]</span><span class="sep">|</span>Başvuru kodu <span id="code">[kod]</span><span class="sep">|</span>Alan <span id="field">[Alan]</span></div>
+    <p class="deck">Dalga ve rüzgâr tahmininden hangi plajın, hangi saatte riskli olacağını bir gün önceden hesaplar. Plaj kamerasında akıntıyı görünce cankurtarana haber verir; kararı cankurtaran verir.</p>
+    <div class="byline">Proje yürütücüsü <b id="name">Mert Yasin Yılmaz</b><span class="sep">|</span>Kastamonu Üniversitesi, <span id="dept">Bilgisayar Mühendisliği Bölümü</span><span class="sep">|</span>Başvuru kodu <span id="code">AI-TECH-686</span></div>
   </section>
 
   <figure class="hero">
@@ -208,7 +208,7 @@
           <text x="640" y="30">doğrudan bu 5 ilçeye gider.</text>
         </g>
       </svg>
-      <p class="cap" style="margin-top:1.2mm"><b>Şekil 2.</b> Konum için haberlerden tek tek doğruladığımız 80 boğulma, 2018–2025 yazları (yukarıdaki 304'ten ayrı bir derleme). En çok olay görülen 5 ilçe: <b>80 olayın 40'ı bu ilçelerde.</b> Kamera her metreye değil, bu plajlara.</p>
+      <p class="cap" style="margin-top:1.2mm"><b>Şekil 2.</b> Konum için haberlerden tek tek doğruladığımız 80 boğulma, 2018–2025 yazları (yukarıdaki 304'ten ayrı bir derleme). En çok olay görülen 5 ilçe: <b>80 olayın 40'ı bu ilçelerde.</b> Kameralar önce bu plajlara kurulur.</p>
     </div>
   </section>
 
@@ -216,18 +216,18 @@
   <section class="row r-how">
     <div class="col">
       <div class="kick">Çözüm</div>
-      <h2>İki katman, tek karar ekranı</h2>
-      <div class="step"><div class="i">1</div><div><h3>Tahmin<span class="when">bir gün önce · tüm kıyı · cihazsız</span></h3>
+      <h2>Önce tahmin, sonra kamera</h2>
+      <div class="step"><div class="i">1</div><div><h3>Tahmin<span class="when">bir gün önceden, tüm kıyı için</span></h3>
         <p>Hava servisi (Open-Meteo) yalnız ham dalga ve rüzgâr verir, akıntı vermez. Tehlikeyi <b>kendi formülümüz</b> hesaplar: plajın baktığı yön, dalganın geliş açısı, periyot ve rüzgâr. Yeni kıyı eklemek bir koordinat demek.</p></div></div>
-      <div class="step"><div class="i">2</div><div><h3>Kamera<span class="when">gün boyu · yalnız sıcak noktalar</span></h3>
+      <div class="step"><div class="i">2</div><div><h3>Kamera<span class="when">riskli plajlarda, gün boyu</span></h3>
         <p>Yapay zekâ akıntıyı piksel piksel işaretler; <b>3 saniye</b> tutarlı değilse alarm yok, köpük ve gölge elenir. Kamera kıyı gerisinde 10–15 m yükseğe, mevcut bir yapıya bağlanır.</p></div></div>
-      <div class="step"><div class="i">3</div><div><h3>Cankurtaran<span class="when">anında · karar insanda</span></h3>
+      <div class="step"><div class="i">3</div><div><h3>Cankurtaran<span class="when">son kararı o verir</span></h3>
         <p>Ekranda kırmızı koridor, telsize sektör anonsu. Tahmin "yarın 14.00 Kandıra yüksek" diye önceliği söyler. Sistem <b>asla "güvenli" demez</b>.</p></div></div>
-      <blockquote class="pull">Tahmin kamerayı susturmaz, yalnız önceliği söyler. Kamera eşiğini tahmine göre düşürmeyi denedik; yanlış alarm ekledi, eşik sabit kaldı.<span>İki katmanın birbirine karışmaması bilinçli bir tasarım kararı.</span></blockquote>
+      <blockquote class="pull">Tahmin yalnız hangi plaja önce bakılacağını söyler, kameranın alarm eşiğini değiştirmez. Eşiği tahmine göre düşürmeyi denedik; yanlış alarm arttı, eşiği sabit bıraktık.</blockquote>
     </div>
     <div class="col shot">
       <img src="site_canli.png" alt="Canlı kıyı tahmini sitesi">
-      <p class="cap"><b>Şekil 3.</b> Stantta açık canlı site: 29 Karadeniz kıyısı, 96 saat, 0 donanım. Sağda bir sayının nasıl hesaplandığı adım adım görünür: API'den gelen ham dalga ve rüzgâr, kıyı yönü, formülün her terimi. Boğulma riski ayrıca sıcaklık ve tatille çarpılır; aralıkta tehlike yüksek olsa da denizde kimse olmadığı için risk sıfır çıkar.</p>
+      <p class="cap"><b>Şekil 3.</b> Canlı tahmin sitesi: Karadeniz'de 29 plaj için 4 günlük saatlik tahmin. Sağda bir sayının nasıl hesaplandığı adım adım görünür: API'den gelen ham dalga ve rüzgâr, kıyı yönü, formülün her terimi. Boğulma riski ayrıca sıcaklık ve tatille çarpılır; aralıkta tehlike yüksek olsa da denizde kimse olmadığı için risk sıfır çıkar.</p>
     </div>
   </section>
 
@@ -235,7 +235,7 @@
   <section class="row r-ev">
     <div class="col">
       <div class="kick">Yapay zekânın rolü</div>
-      <h2>Kural yetmiyor, model görüyor</h2>
+      <h2>Yapay zekâ klasik yöntemle yarıştı</h2>
       <p>Akıntının tek bir rengi ya da eşiği yok. Aynı test videolarında, aynı 3 saniye kuralıyla yapay zekâsız klasik yöntemle (optik akış) yarıştırdık.</p>
       <div class="units">
         <div class="lab">10 akıntılı test videosunda bulunan</div>
@@ -259,7 +259,7 @@
     </div>
     <div class="col">
       <div class="kick">Sorumlu yapay zekâ</div>
-      <h2>Kimse kaydedilmez, kimse tanınmaz</h2>
+      <h2>Görüntü kaydedilmez, kişiler bulanıklaşır</h2>
       <div class="pair">
         <figure><img src="gizlilik_yakin_once.jpg" alt="Ham kare"><figcaption><b>Cihaz belleğinde.</b> İşlenir, silinir.</figcaption></figure>
         <figure><img src="gizlilik_yakin_sonra.jpg" alt="Kişileri bulanık kare"><figcaption><b>Diske yazılan.</b> Kişiler bulanık.</figcaption></figure>
@@ -273,7 +273,7 @@
   <section class="row r-field">
     <div class="col">
       <div class="kick">Özgünlük</div>
-      <h2>İkisini birleştiren ilk sistem</h2>
+      <h2>Tahmin ve kamera bir arada</h2>
       <table class="cmp">
         <thead><tr><th></th><th>Tahmin<small>NOAA, Haeundae</small></th><th>Kamera<small>SightBit, WebCOOS</small></th><th class="us">Radar<small>bu proje</small></th></tr></thead>
         <tbody>
@@ -285,7 +285,7 @@
     </div>
     <div class="col">
       <div class="kick">Uygulanabilirlik</div>
-      <h2>2027 yazı: önce gölgede ölç, sonra uyar</h2>
+      <h2>2027 yazı için pilot planı</h2>
       <div class="field-grid">
         <div>
           <div class="tl">
@@ -315,7 +315,7 @@
     <div class="col"><h3>Her sahile cihaz mı kurulacak?</h3><p><b>Hayır.</b> Tahmin tüm kıyıyı cihazsız kapsar. Kamera yalnız olayların toplandığı plajlara: olayların yarısı 5 ilçede.</p></div>
     <div class="col"><h3>Kamera ne kadar uzağı görür?</h3><p>10–15 m yükseklikten, 102° geniş açılı lensle hedef kamera başına <b>100–150 m</b> kumsal. Gerçek menzil pilotun ilk ölçümü.</p></div>
     <div class="col"><h3>Neden Karadeniz?</h3><p>Çünkü ölümler burada. Yöntem denize bağlı değil: aynı formül ABD'nin 68 kıyısında <b>291 olayda</b> da çalıştı.</p></div>
-    <div class="col"><h3>Telefonla yapılamaz mı?</h3><p>Göz hizasından koridor kırılan dalganın arkasında kalır ve biri saatlerce izlemeli. Kamera yüksekten, yorulmadan bakar; telefon uyarının geldiği yerdir.</p></div>
+    <div class="col"><h3>Telefonla yapılamaz mı?</h3><p>Göz hizasından koridor kırılan dalganın arkasında kalır ve biri saatlerce izlemeli. Kamera yüksekte durup sürekli izler; telefon yalnız uyarıyı alır.</p></div>
   </section>
 
   <footer class="foot">

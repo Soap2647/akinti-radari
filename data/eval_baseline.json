@@ -1,0 +1,889 @@
+{
+  "tau_0.5": {
+    "videolar": {
+      "val_RipVIS-014": {
+        "sure_s": 25.7,
+        "ilk_uyari_s": 5.933333333333334,
+        "uyari_orani": 0.145,
+        "alarm_baslangici": 2
+      },
+      "val_RipVIS-026": {
+        "sure_s": 9.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-046": {
+        "sure_s": 35.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-090": {
+        "sure_s": 10.7,
+        "ilk_uyari_s": 5.5055000000000005,
+        "uyari_orani": 0.187,
+        "alarm_baslangici": 2
+      },
+      "val_RipVIS-102": {
+        "sure_s": 25.3,
+        "ilk_uyari_s": 3.8666666666666667,
+        "uyari_orani": 0.148,
+        "alarm_baslangici": 2
+      },
+      "val_RipVIS-109": {
+        "sure_s": 21.9,
+        "ilk_uyari_s": 6.8,
+        "uyari_orani": 0.109,
+        "alarm_baslangici": 1
+      },
+      "val_RipVIS-NR-004": {
+        "sure_s": 19.4,
+        "ilk_uyari_s": 3.4034000000000004,
+        "uyari_orani": 0.519,
+        "alarm_baslangici": 3
+      },
+      "val_RipVIS-NR-019": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": 7.941266666666667,
+        "uyari_orani": 0.064,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-002": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-008": {
+        "sure_s": 3.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-009": {
+        "sure_s": 19.8,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.034,
+        "alarm_baslangici": 1
+      },
+      "test_RipVIS-048": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-055": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.633,
+        "alarm_baslangici": 1
+      },
+      "test_RipVIS-073": {
+        "sure_s": 1.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-074": {
+        "sure_s": 2.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-078": {
+        "sure_s": 13.5,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.431,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-081": {
+        "sure_s": 13.7,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.712,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-120": {
+        "sure_s": 8.6,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-125": {
+        "sure_s": 29.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-132": {
+        "sure_s": 7.8,
+        "ilk_uyari_s": 3.52,
+        "uyari_orani": 0.546,
+        "alarm_baslangici": 1
+      },
+      "test_RipVIS-138": {
+        "sure_s": 1.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-139": {
+        "sure_s": 1.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-001": {
+        "sure_s": 120.1,
+        "ilk_uyari_s": 18.55186666666667,
+        "uyari_orani": 0.034,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-NR-005": {
+        "sure_s": 27.4,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.891,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-NR-013": {
+        "sure_s": 31.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-014": {
+        "sure_s": 30.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-021": {
+        "sure_s": 60.7,
+        "ilk_uyari_s": 3.533333333333333,
+        "uyari_orani": 0.647,
+        "alarm_baslangici": 6
+      },
+      "test_RipVIS-NR-023": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.666,
+        "alarm_baslangici": 5
+      },
+      "val_RipVIS-NR-020": {
+        "sure_s": 85.8,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.715,
+        "alarm_baslangici": 9
+      },
+      "val_RipVIS-NR-022": {
+        "sure_s": 61.1,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.637,
+        "alarm_baslangici": 6
+      },
+      "val_RipVIS-NR-024": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.67,
+        "alarm_baslangici": 4
+      },
+      "val_RipVIS-NR-026": {
+        "sure_s": 40.5,
+        "ilk_uyari_s": 5.8,
+        "uyari_orani": 0.59,
+        "alarm_baslangici": 4
+      }
+    },
+    "val": {
+      "akintili_video": 6,
+      "yakalanan": 4,
+      "ilk_uyari_medyan_s": 5.7,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.0,
+      "yanlis_alarm": 28,
+      "yanlis_alarm_saatte": 339.1,
+      "akintisiz_uyari_orani": 0.532
+    },
+    "test": {
+      "akintili_video": 14,
+      "yakalanan": 5,
+      "ilk_uyari_medyan_s": 2.9,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.5,
+      "yanlis_alarm": 15,
+      "yanlis_alarm_saatte": 163.2,
+      "akintisiz_uyari_orani": 0.373
+    }
+  },
+  "tau_1.0": {
+    "videolar": {
+      "val_RipVIS-014": {
+        "sure_s": 25.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-026": {
+        "sure_s": 9.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-046": {
+        "sure_s": 35.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-090": {
+        "sure_s": 10.7,
+        "ilk_uyari_s": 6.339666666666667,
+        "uyari_orani": 0.016,
+        "alarm_baslangici": 1
+      },
+      "val_RipVIS-102": {
+        "sure_s": 25.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-109": {
+        "sure_s": 21.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-004": {
+        "sure_s": 19.4,
+        "ilk_uyari_s": 4.871533333333334,
+        "uyari_orani": 0.22,
+        "alarm_baslangici": 2
+      },
+      "val_RipVIS-NR-019": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-002": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-008": {
+        "sure_s": 3.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-009": {
+        "sure_s": 19.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-048": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-055": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-073": {
+        "sure_s": 1.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-074": {
+        "sure_s": 2.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-078": {
+        "sure_s": 13.5,
+        "ilk_uyari_s": 4.066666666666666,
+        "uyari_orani": 0.163,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-081": {
+        "sure_s": 13.7,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.615,
+        "alarm_baslangici": 3
+      },
+      "test_RipVIS-120": {
+        "sure_s": 8.6,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-125": {
+        "sure_s": 29.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-132": {
+        "sure_s": 7.8,
+        "ilk_uyari_s": 3.52,
+        "uyari_orani": 0.546,
+        "alarm_baslangici": 1
+      },
+      "test_RipVIS-138": {
+        "sure_s": 1.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-139": {
+        "sure_s": 1.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-001": {
+        "sure_s": 120.1,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-005": {
+        "sure_s": 27.4,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.686,
+        "alarm_baslangici": 6
+      },
+      "test_RipVIS-NR-013": {
+        "sure_s": 31.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-014": {
+        "sure_s": 30.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-021": {
+        "sure_s": 60.7,
+        "ilk_uyari_s": 4.0,
+        "uyari_orani": 0.411,
+        "alarm_baslangici": 4
+      },
+      "test_RipVIS-NR-023": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.496,
+        "alarm_baslangici": 7
+      },
+      "val_RipVIS-NR-020": {
+        "sure_s": 85.8,
+        "ilk_uyari_s": 2.933333333333333,
+        "uyari_orani": 0.364,
+        "alarm_baslangici": 12
+      },
+      "val_RipVIS-NR-022": {
+        "sure_s": 61.1,
+        "ilk_uyari_s": 6.6,
+        "uyari_orani": 0.332,
+        "alarm_baslangici": 5
+      },
+      "val_RipVIS-NR-024": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.464,
+        "alarm_baslangici": 5
+      },
+      "val_RipVIS-NR-026": {
+        "sure_s": 40.5,
+        "ilk_uyari_s": 6.4,
+        "uyari_orani": 0.419,
+        "alarm_baslangici": 5
+      }
+    },
+    "val": {
+      "akintili_video": 6,
+      "yakalanan": 1,
+      "ilk_uyari_medyan_s": 6.3,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.0,
+      "yanlis_alarm": 29,
+      "yanlis_alarm_saatte": 351.2,
+      "akintisiz_uyari_orani": 0.3
+    },
+    "test": {
+      "akintili_video": 14,
+      "yakalanan": 3,
+      "ilk_uyari_medyan_s": 3.5,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.5,
+      "yanlis_alarm": 17,
+      "yanlis_alarm_saatte": 185.0,
+      "akintisiz_uyari_orani": 0.266
+    }
+  },
+  "tau_2.0": {
+    "videolar": {
+      "val_RipVIS-014": {
+        "sure_s": 25.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-026": {
+        "sure_s": 9.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-046": {
+        "sure_s": 35.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-090": {
+        "sure_s": 10.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-102": {
+        "sure_s": 25.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-109": {
+        "sure_s": 21.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-004": {
+        "sure_s": 19.4,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-019": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-002": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-008": {
+        "sure_s": 3.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-009": {
+        "sure_s": 19.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-048": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-055": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-073": {
+        "sure_s": 1.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-074": {
+        "sure_s": 2.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-078": {
+        "sure_s": 13.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-081": {
+        "sure_s": 13.7,
+        "ilk_uyari_s": 2.936266666666667,
+        "uyari_orani": 0.468,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-120": {
+        "sure_s": 8.6,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-125": {
+        "sure_s": 29.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-132": {
+        "sure_s": 7.8,
+        "ilk_uyari_s": 4.24,
+        "uyari_orani": 0.082,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-138": {
+        "sure_s": 1.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-139": {
+        "sure_s": 1.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-001": {
+        "sure_s": 120.1,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-005": {
+        "sure_s": 27.4,
+        "ilk_uyari_s": 19.285933333333336,
+        "uyari_orani": 0.073,
+        "alarm_baslangici": 3
+      },
+      "test_RipVIS-NR-013": {
+        "sure_s": 31.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-014": {
+        "sure_s": 30.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-021": {
+        "sure_s": 60.7,
+        "ilk_uyari_s": 32.46666666666667,
+        "uyari_orani": 0.047,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-NR-023": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 3.0666666666666664,
+        "uyari_orani": 0.3,
+        "alarm_baslangici": 4
+      },
+      "val_RipVIS-NR-020": {
+        "sure_s": 85.8,
+        "ilk_uyari_s": 11.0,
+        "uyari_orani": 0.022,
+        "alarm_baslangici": 1
+      },
+      "val_RipVIS-NR-022": {
+        "sure_s": 61.1,
+        "ilk_uyari_s": 31.599999999999998,
+        "uyari_orani": 0.065,
+        "alarm_baslangici": 1
+      },
+      "val_RipVIS-NR-024": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-026": {
+        "sure_s": 40.5,
+        "ilk_uyari_s": 6.533333333333333,
+        "uyari_orani": 0.105,
+        "alarm_baslangici": 2
+      }
+    },
+    "val": {
+      "akintili_video": 6,
+      "yakalanan": 0,
+      "ilk_uyari_medyan_s": null,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.0,
+      "yanlis_alarm": 4,
+      "yanlis_alarm_saatte": 48.4,
+      "akintisiz_uyari_orani": 0.032
+    },
+    "test": {
+      "akintili_video": 14,
+      "yakalanan": 2,
+      "ilk_uyari_medyan_s": 3.6,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.5,
+      "yanlis_alarm": 9,
+      "yanlis_alarm_saatte": 97.9,
+      "akintisiz_uyari_orani": 0.07
+    }
+  },
+  "tau_3.0": {
+    "videolar": {
+      "val_RipVIS-014": {
+        "sure_s": 25.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-026": {
+        "sure_s": 9.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-046": {
+        "sure_s": 35.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-090": {
+        "sure_s": 10.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-102": {
+        "sure_s": 25.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-109": {
+        "sure_s": 21.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-004": {
+        "sure_s": 19.4,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-019": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-002": {
+        "sure_s": 30.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-008": {
+        "sure_s": 3.2,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-009": {
+        "sure_s": 19.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-048": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-055": {
+        "sure_s": 8.0,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-073": {
+        "sure_s": 1.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-074": {
+        "sure_s": 2.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-078": {
+        "sure_s": 13.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-081": {
+        "sure_s": 13.7,
+        "ilk_uyari_s": 4.337666666666667,
+        "uyari_orani": 0.234,
+        "alarm_baslangici": 2
+      },
+      "test_RipVIS-120": {
+        "sure_s": 8.6,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-125": {
+        "sure_s": 29.9,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-132": {
+        "sure_s": 7.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-138": {
+        "sure_s": 1.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-139": {
+        "sure_s": 1.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-001": {
+        "sure_s": 120.1,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-005": {
+        "sure_s": 27.4,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-013": {
+        "sure_s": 31.3,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-014": {
+        "sure_s": 30.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-021": {
+        "sure_s": 60.7,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "test_RipVIS-NR-023": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": 4.133333333333333,
+        "uyari_orani": 0.129,
+        "alarm_baslangici": 2
+      },
+      "val_RipVIS-NR-020": {
+        "sure_s": 85.8,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-022": {
+        "sure_s": 61.1,
+        "ilk_uyari_s": 32.2,
+        "uyari_orani": 0.04,
+        "alarm_baslangici": 1
+      },
+      "val_RipVIS-NR-024": {
+        "sure_s": 60.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      },
+      "val_RipVIS-NR-026": {
+        "sure_s": 40.5,
+        "ilk_uyari_s": null,
+        "uyari_orani": 0.0,
+        "alarm_baslangici": 0
+      }
+    },
+    "val": {
+      "akintili_video": 6,
+      "yakalanan": 0,
+      "ilk_uyari_medyan_s": null,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.0,
+      "yanlis_alarm": 1,
+      "yanlis_alarm_saatte": 12.1,
+      "akintisiz_uyari_orani": 0.007
+    },
+    "test": {
+      "akintili_video": 14,
+      "yakalanan": 1,
+      "ilk_uyari_medyan_s": 4.3,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.5,
+      "yanlis_alarm": 2,
+      "yanlis_alarm_saatte": 21.8,
+      "akintisiz_uyari_orani": 0.022
+    }
+  },
+  "secilen": "tau_0.5",
+  "karsilastirma_yolo_3sn": {
+    "val": {
+      "akintili_video": 6,
+      "yakalanan": 6,
+      "ilk_uyari_medyan_s": 2.9,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.0,
+      "yanlis_alarm": 0,
+      "yanlis_alarm_saatte": 0.0,
+      "akintisiz_uyari_orani": 0.0
+    },
+    "test": {
+      "akintili_video": 14,
+      "yakalanan": 8,
+      "ilk_uyari_medyan_s": 2.9,
+      "akintisiz_video": 6,
+      "akintisiz_sure_dk": 5.5,
+      "yanlis_alarm": 2,
+      "yanlis_alarm_saatte": 21.8,
+      "akintisiz_uyari_orani": 0.174
+    }
+  }
+}

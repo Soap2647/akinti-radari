@@ -1,0 +1,13 @@
+{
+  "mask_mAP50": 0.677,
+  "mask_mAP50_95": 0.279,
+  "mask_P": 0.761,
+  "mask_R": 0.56,
+  "cpu_fps": {
+    "n_pytorch_640": 26.1,
+    "n_onnx_640": 23.1,
+    "n_pytorch_480": 38.8,
+    "s_pytorch_640": 13.1
+  },
+  "not": "Laptop CPU ölçümü; Raspberry Pi 5 bunun birkaç kat yavaşı olabilir, Pi'de ayrıca ölçülecek."
+}

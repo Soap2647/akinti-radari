@@ -1,5 +1,6 @@
 # büyük / üretilen
-data/
+data/*
+!data/*.json
 runs/
 weights/
 yedek/

@@ -1,0 +1,9 @@
+{
+  "yontem": "33 değerlendirme videosunun orta karesi src/anonymize.py (conf 0.2, imgsz 1280) ile işlendi; önce/sonra kareleri gözle sayıldı (29 Kasım 2026).",
+  "insan_gorunen_yakin_orta_kare": 5,
+  "gozle_sayilan_kisi": 22,
+  "bulaniklastirilan": 22,
+  "kare_ayrinti": {"test_RipVIS-048": "~12/12", "test_RipVIS-073": "6/6", "test_RipVIS-078": "2/2 (suda)", "test_RipVIS-NR-014": "1/1", "test_RipVIS-NR-021": "1/1"},
+  "kacirilan": "3 geniş drone karesinde (test_RipVIS-055, -074, -132) birkaç piksel boyundaki figürler hiç bulunamadı; 2x2 ve 3x3 karo ile yeniden denemek de bulmadı.",
+  "onlem": "anonymize(zone=...): kurulumda çizilen sabit gizlilik bölgesi (kum, yürüyüş yolu) her karede bulanıklaştırılır. Örnek: poster/gizlilik_bolgesi_ornegi.jpg (test_RipVIS-074)."
+}
