@@ -140,8 +140,11 @@
     <div class="q"><b>8. İnsanların görüntüsü? KVKK?</b>Posterdeki şeridi göster. Canlı tespit kare kaydetmez, dışarı yalnız metin çıkar; akıntı modelinde insan sınıfı yok. Veri seti karelerinde kişiler diske yazılmadan bulanık: bu karede 13/13, elle kontrolde 22/22, kumsala kalıcı gizlilik bölgesi. Veri sorumlusu belediye.</div>
     <div class="q"><b>9. Open-Meteo kapanırsa / internet giderse?</b>Site son kaydı gösterir ve bunu yazar; kamera tamamen cihazda, internetsiz uyarır. Open-Meteo açık kaynak, kendi sunucumuza kurulur; formül aynı dört değişkeni veren her dalga modeliyle (ör. Copernicus) çalışır.</div>
     <div class="q"><b>10. Yarınki tahmin ne kadar doğru?</b>Bilmiyorum, ölçülmedi: doğrulama gerçekleşen dalgayla (hindcast). Pilotta her günün tahmini arşivlenip ertesi gün gerçekleşenle kıyaslanacak.</div>
+    <div class="q"><b>11. Akıllı şehirle ne ilgisi var?</b>Plaj güvenliği belediyenin işi; sistem belediyenin direğine ya da binasına takılır, açık veriyle (Open-Meteo) çalışır. Uyarı belediye ekranına ve cankurtaran telsizine gider; valiliğe il geneli yasak yerine plaj ve saat ayrımı verir. Vatandaş aynı tahmini telefondan görür. Yani veriyle karar veren bir kıyı hizmeti.</div>
+    <div class="q"><b>12. Vatandaş görebiliyor mu? Kod açık mı?</b>Evet: <strong>akinti-radari.betweenus-app.workers.dev</strong>, dört denizden 71 plaj, saat saat (QR bağlantı sayfasını açar). Karadeniz dışında formül henüz sınanmadı, site bunu yazıyor. Kodun tamamı açık: <strong>github.com/Soap2647/akinti-radari</strong>.</div>
   </div>
-  <div class="tip"><b>Sabah:</b> internetliyken <b>python src/tahmin_yedek.py</b> → çevrimdışı yedek tazelenir. Stantta telefondan internet paylaş; sitenin üstünde “● canlı” yazmalı. Yazmıyorsa “çevrimdışı · son kayıt” der, bunu da dürüstçe söyle.</div>
+  <div class="tip"><b>Sabah:</b> internetliyken <b>python src/tahmin_yedek.py</b> (stant sitesi) ve <b>python src/kiyilar.py --yedek</b> (telefon sitesi, 71 plaj) → çevrimdışı yedekler tazelenir. Stantta telefondan internet paylaş; sitenin üstünde “● canlı” yazmalı. Yazmıyorsa “çevrimdışı · son kayıt” der, bunu da dürüstçe söyle.</div>
+  <div class="tip"><b>İlk 3'e kalırsan (10–15 dk sunum):</b> sunum claude.ai'deki artifact bağlantısında. <b>→ / ←</b> ya da tıkla, <b>F</b> tam ekran, <b>N</b> konuşmacı notları. 2. slaytta jüriden görüntüde bir yer seçmesini iste; seçtiği yer 16. slaytta geri gelir. 7. slaytta önce “Sakin gün”, sonra “Poyraz”a bas.</div>
 </div>
 
 <!-- ============ 3. SAYFA: CEP KARTI (ikiye kes) ============ -->
@@ -165,7 +168,7 @@
           <li><b>Ekran 1, panel:</b> Kamera sekmesi, test_RipVIS-048 ilk karede, ses açık.</li>
           <li><b>Ekran 2, 3B hikâye:</b> <code>index.html#kiosk</code>; kendi kendine döner, bir kez tıkla ki ses açılsın.</li>
           <li>Panel açılmazsa: masaüstündeki yedek videoyu tam ekran oynat.</li>
-          <li>Teknik özet (A4) çıktıları; isteyen jüriye ver.</li>
+          <li>Teknik özet (A4) çıktıları; isteyen jüriye ver. Posterdeki QR: uygulama, proje sayfası, kaynak kod.</li>
           <li>Görsel kanıt gerekirse: <i>anonimlestirme_ornegi.jpg</i>, <i>gizlilik_bolgesi_ornegi.jpg</i>, <i>yanlis_alarm_ornegi.jpg</i>.</li>
         </ul>
       </div>
