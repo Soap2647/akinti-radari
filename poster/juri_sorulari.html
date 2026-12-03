@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çeken Akıntı Radarı — Jüri Soruları</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1f24; font-size: 8.8pt; line-height: 1.31; margin: 0;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 17pt; margin: 0; color: #0b2545; letter-spacing: -.2pt; }
+  .sub { color: #5b6573; font-size: 9pt; margin: .6mm 0 3mm; }
+  .cols { columns: 2; column-gap: 6mm; }
+  h2 { column-span: all; font-size: 11.5pt; color: #fff; background: #0b2545; padding: 1.2mm 2.4mm; margin: 1.8mm 0 2mm;
+       border-radius: 1mm; break-after: avoid; }
+  h2 .n { color: #f0a59c; margin-right: 1.5mm; }
+  .q { break-inside: avoid; margin: 0 0 2.2mm; }
+  .q > b { display: block; color: #0b2545; font-size: 9.4pt; margin-bottom: .5mm; }
+  .q > b .k { color: #c0392b; margin-right: 1mm; }
+  .q p { margin: 0; }
+  .q .t { margin-top: .8mm; font-size: 8.3pt; color: #8e1b10; background: #fbf1ef; padding: .8mm 1.6mm; border-radius: .8mm; }
+  .q .t::before { content: "⚠ "; }
+  .hot > b::after { content: "  ★ çok olası"; color: #c0392b; font-size: 7.8pt; font-weight: 600; }
+  .box { border: .8pt solid #0b2545; border-radius: 1.6mm; padding: 2.2mm 3mm; margin: 0 0 3mm; font-size: 9pt; }
+  .box b { color: #0b2545; }
+  .box ol { margin: .6mm 0 0; padding-left: 4.6mm; }
+  .box li { margin: .5mm 0; }
+  .hl { color: #c0392b; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Çeken Akıntı Radarı — Gelebilecek Jüri Soruları</h1>
+<div class="sub">GAZİ AI TECH 2026 finali · 8 başlıkta 70 soru · Cevaplar konuşma diliyle; ezberleme, mantığını oturt. ★ = gelme ihtimali yüksek.</div>
+
+<div class="box">
+<b>Her soruda aynı üç adım:</b>
+<ol>
+  <li><b>Kabul et:</b> "Haklı bir soru" / "Evet, bu bir sınır." Savunmaya geçme.</li>
+  <li><b>Rakamla cevap ver:</b> "Bunu ölçtüm: …" Bir rakam, bir yöntem.</li>
+  <li><b>Sınırı ve sonraki adımı söyle:</b> "Ölçmediğim kısım şu; pilotta ölçeceğim."</li>
+</ol>
+<b>Bilmiyorsan:</b> "Bunu ölçmedim" de. Uydurma. Jüri dürüst "bilmiyorum"u, yanlış bir rakamdan çok daha az cezalandırır.
+</div>
+
+<div class="cols">
+
+<h2><span class="n">A</span>Sorun ve motivasyon</h2>
+
+<div class="q"><b><span class="k">1</span>Çeken akıntı tam olarak ne?</b><p>Dalganın kıyıya taşıdığı suyun dar bir koridordan hızla denize geri dönmesi. Saniyede 1–2 metreye çıkabiliyor, olimpik yüzücüden hızlı. O koridorda dalga kırılmadığı için su sakin görünüyor; insan en tehlikeli yeri en güvenli sanıyor.</p></div>
+
+<div class="q"><b><span class="k">2</span>Sorun ne kadar büyük?</b><p>Karadeniz'de 2012–2022 arasında 648 kişi akıntıya kapıldı, 304'ü öldü. Kapılanların üçte biri çocuk, üçte ikisi 30 yaş ve altı. Kaynak: Abdüsselam 2023, Afet ve Risk Dergisi.</p></div>
+
+<div class="q"><b><span class="k">3</span>Bayrak sistemi ve cankurtaran zaten yok mu?</b><p>Var, ama ikisi de insan gözüne dayanıyor. Bayrak sabah bir kez çekiliyor; akıntı gün içinde yer değiştiriyor. Cankurtaranın gözü yorulur ve bir anda tek yere bakar. Sistem bunların yerine geçmiyor; bayrak kararına önceden veri, cankurtarana ek bir göz veriyor.</p></div>
+
+<div class="q"><b><span class="k">4</span>Bu sistem olsaydı kaç can kurtarılırdı?</b><p>Bilmiyorum, ölçülmedi; bunu söylemem doğru olmaz. Pilotta gölge modda, cankurtaranın akıntıyı fark ettiği an ile sistemin fark ettiği anı karşılaştıracağım. Kazandırılan süre oradan çıkacak.</p><div class="t">"304 kişi ölmeyecekti" gibi bir cümle asla kurma.</div></div>
+
+<div class="q"><b><span class="k">5</span>Neden bu konuyu seçtin?</b><p>Kendi cümlelerinle cevapla: Kastamonu'da okuyorsun, Karadeniz'in boğulma haberleri sana yakın. Kısa ve kişisel tut; bir cümle yeter.</p></div>
+
+<h2><span class="n">B</span>Tahmin katmanı: veri ve formül</h2>
+
+<div class="q hot"><b><span class="k">6</span>Akıntı tahminini API mi veriyor? Sen ne yapıyorsun?</b><p>API'de akıntı diye bir veri yok. Open-Meteo bana yalnız dalga yüksekliği, periyodu, yönü ve rüzgârı veriyor. Akıntı tehlikesini plajın baktığı yöne göre ben hesaplıyorum. Aynı dalga Kandıra'da yüksek, kıyısı başka yöne bakan bir plajda düşük çıkıyor.</p></div>
+
+<div class="q hot"><b><span class="k">7</span>Formülü neye dayanarak yazdın?</b><p>Akıntıyı neyin oluşturduğunu oşinografi biliyor: dalga yüksekliği, periyot, dalganın kıyıya geliş açısı, karaya esen rüzgâr. ABD'nin resmî akıntı modeli de aynı değişkenleri kullanıyor (NOAA, Dusek &amp; Seim 2013). Ben bunları 0–100 arası bir "fizik temelli tehlike indeksi"nde çarptım.</p><div class="t">"Fizik denkleminden türettim" deme. "Fizik temelli indeks" de.</div></div>
+
+<div class="q hot"><b><span class="k">8</span>Formüldeki 0,3, 1,5, 3, 7, 30 sayıları nereden?</b><p>Fiziksel aralıklar olarak önceden konuldu, veriye uydurulmadı. 30 santimin altındaki dalga pratikte akıntı yapmaz, 1,5 metrede tehlike doyar. 3 saniye kısa rüzgâr çırpıntısı, 7 saniye uzun ve güçlü dalga. Dik geliş için kosinüs kare. Ağırlıklar benim kararım; sonra 361 gerçek olayla sınadım.</p></div>
+
+<div class="q"><b><span class="k">9</span>Neden toplama değil çarpma?</b><p>Hepsi birlikte gerekiyor. Dalga yoksa periyot ya da rüzgâr ne olursa olsun akıntı olmaz. Çarpımda dalga yüksekliği sıfırsa sonuç da sıfır. Diğer terimler 0,3 ya da 0,5'ten başladığı için tehlikeyi sıfırlamıyor, sadece büyütüp küçültüyor.</p></div>
+
+<div class="q"><b><span class="k">10</span>Plajın baktığı yönü nasıl buldun?</b><p>Natural Earth kıyı çizgisinden, plajın en yakın kıyı parçasının denize dik yönünü hesapladım; ABD'deki testte de aynı yöntem. İztuzu ve Ölüdeniz'de kaba kıyı çizgisi yanılttığı için yönü elle verdim.</p></div>
+
+<div class="q"><b><span class="k">11</span>Tehlike ile boğulma riski farkı ne?</b><p>Tehlike denizin durumu. Risk, tehlike çarpı denizdeki insan sayısı. Sıcak, tatil, güneşli, kuru gün kalabalık demek. Risk modeli 70 Karadeniz olayıyla eğitilmiş bir lojistik regresyon; veriden öğrenilen tek kısım bu. 2025 sınavında AUC 0,74.</p></div>
+
+<div class="q hot"><b><span class="k">12</span>Tehlike yüksek ama risk sıfır görünüyor, çelişki değil mi?</b><p>Tersine, sistemin doğru çalıştığını gösteriyor. Aralıkta dalga yüksek, yani akıntı tehlikesi var; ama hava 8 derece, denizde kimse yok. Yazın aynı dalga, sıcak bir cumartesi öğleden sonra en yüksek riske dönüşür. Bu ayrım il geneli yasaktan daha akıllı.</p></div>
+
+<div class="q hot"><b><span class="k">13</span>Yarınki tahmin ne kadar doğru?</b><p>Dürüst cevap: Doğrulamayı gerçekleşen dalgayla yaptım (hindcast). Bir gün önceki dalga tahmininin kendi hatasını ölçmedim, çünkü geçmiş tahminlerin arşivi yok. Pilotta her gün tahmini arşivleyip ertesi gün gerçekleşenle karşılaştıracağım.</p></div>
+
+<div class="q"><b><span class="k">14</span>Open-Meteo kapanırsa, paralı olursa, internet giderse?</b><p>Open-Meteo açık kaynak, kendi sunucumuza kurabiliyoruz; ticari planı da var. Formül veri kaynağına bağlı değil; aynı dört değişkeni veren her dalga modeliyle, örneğin Copernicus'la çalışır. İnternet giderse site son kaydı gösterip bunu ekranda yazıyor; kamera zaten cihazda, internetsiz çalışıyor.</p></div>
+
+<div class="q"><b><span class="k">15</span>ERA5 ne, neden onu kullandın?</b><p>Avrupa'nın iklim yeniden analiz verisi; geçmişte her saat denizde gerçekte ne olduğunun hesabı. 2018'den bugüne her yılı tutarlı kapsıyor. Geçmiş olay günlerinin dalgasını oradan aldım.</p></div>
+
+<div class="q"><b><span class="k">16</span>Saat saat mi, gün gün mü doğruladın?</b><p>Gün düzeyinde. Olayların çoğunda saat bilinmiyor. Site saat saat gösteriyor ama saatlik doğruluğu ölçmedim; bunu sınırlarda yazıyorum.</p></div>
+
+<h2><span class="n">C</span>İstatistik ve doğrulama</h2>
+
+<div class="q hot"><b><span class="k">17</span>Kalabalığın etkisini nasıl ayırdın?</b><p>Zaman tabakalı vaka-çapraz tasarımla. Her boğulma gününü aynı plajın, aynı yılın, aynı ayının, haftanın aynı günleriyle karşılaştırdım. Yer, mevsim ve hafta sonu etkisi böylece sabit kalıyor. Sıcaklık, tatil, güneş ve kuru gün de ayrıca düzeltildi. Geriye dalganın payı kalıyor.</p></div>
+
+<div class="q hot"><b><span class="k">18</span>×1,31 ne demek?</b><p>Tehlike puanı 10 arttığında boğulma ihtimali yaklaşık 1,31 katına çıkıyor, yani yaklaşık %31 artıyor. Teknik olarak bir odds oranı; olay nadir olduğu için olasılık artışına yaklaşık eşit.</p></div>
+
+<div class="q hot"><b><span class="k">19</span>Güven aralığı 1,09–1,58 ne anlatıyor?</b><p>Gerçek etki büyük ihtimalle bu aralıkta. Önemli olan alt ucun 1'in üstünde olması: "hiç etki yok" ihtimali aralığın dışında kalıyor.</p></div>
+
+<div class="q hot"><b><span class="k">20</span>p = 0,003 ne demek?</b><p>Tehlike ile boğulma arasında hiçbir ilişki olmasaydı, bu sonucu sırf şansla görme ihtimali binde 3. Bilimde genel sınır 0,05.</p><div class="t">"%99,7 eminim" deme; p değeri doğruluk oranı değildir.</div></div>
+
+<div class="q"><b><span class="k">21</span>Neden koşullu lojistik regresyon?</b><p>Vaka-çapraz tasarımın standart yöntemi bu. Her olay gününü yalnız kendi kontrol günleriyle, yani kendi tabakası içinde karşılaştırıyor. Plajlar arası farklar böylece hesaba hiç girmiyor.</p></div>
+
+<div class="q"><b><span class="k">22</span>70 olay az değil mi?</b><p>Az, bu yüzden güven aralığı geniş. İki şey sonucu güçlendiriyor. Birincisi, kurallar sonuca bakmadan yazıldı. İkincisi, aynı formül hiç değiştirilmeden ABD'nin 291 resmî kaydında da çalıştı: ×1,65 (GA 1,45–1,88).</p></div>
+
+<div class="q"><b><span class="k">23</span>ABD'de ×1,65, Türkiye'de ×1,31; neden farklı?</b><p>Güven aralıkları örtüşüyor, yani fark istatistik olarak net değil. Ayrıca kayıtlar farklı: ABD'deki olaylar kurtarmaları da içeriyor, Karadeniz'dekiler yalnız boğulma. Okyanus dalgası da genelde daha uzun periyotlu. Önemli olan iki yerde de etkinin aynı yönde çıkması.</p></div>
+
+<div class="q hot"><b><span class="k">24</span>Olayları haberlerden seçtin; "yüksek dalga" geçenleri seçtiysen sonuç tanım gereği çıkmaz mı?</b><p>İyi soru. Haberde dalga vurgusu olmayan olaylardan veriyle eşleyebildiğim ikisini ekleyince sonuç değişmiyor, ama bu kontrol sınırlı. Asıl bağımsız kanıt ABD: oradaki 291 olay haberden değil, ABD Ulusal Hava Servisi'nin resmî kayıtlarından geliyor ve etki orada da aynı yönde.</p></div>
+
+<div class="q"><b><span class="k">25</span>Haberlere yansımayan boğulmalar ne olacak?</b><p>Verimde yoklar; bu bir sınır. Ama sonuç onlara göre ters yöne kaymaz: tasarım her olay gününü kendi kontrol günleriyle kıyaslıyor. Eksik olaylar örneği küçültür, etkiyi yaratmaz.</p></div>
+
+<div class="q"><b><span class="k">26</span>Kandıra 29 Haziran 2025 örneğini seçerek mi gösteriyorsun?</b><p>O bir örnek, kanıt değil; kanıt 361 olayın tamamı. Kandıra o gün o plajın o yazki günlerinin %99'undan tehlikeliydi, öğleden sonra tehlike 81–83. Verinin içinde olduğunu da açıkça söylüyorum.</p></div>
+
+<div class="q"><b><span class="k">27</span>Makine öğrenmesi neden formülü geçemedi?</b><p>Aynı dört ham veriden ağırlıklarını kendi öğrenen bir model eğittim. Ölçüt eşleşmiş uyumdu: ölüm günü kendi kontrol günlerinden yüksek puan alıyor mu? Formül 0,59, öğrenen model 0,58. Kural önceden yazılıydı: geçemezse formül kalır. 70 olay karmaşık bir modelin öğrenmesi için az; fizik bilgisi bu boşluğu dolduruyor.</p></div>
+
+<div class="q"><b><span class="k">28</span>Formülün tahmin gücü ne kadar?</b><p>Ayar yapılırken hiç bakılmayan 2025 yılında (14 olay) eşleşmiş uyum 0,76. Yani ölüm günü, kendi kontrol günlerinin yaklaşık dörtte üçünden daha tehlikeli puan aldı. 14 olay az; aralık geniş.</p></div>
+
+<div class="q"><b><span class="k">29</span>Aşırı öğrenme (overfitting) var mı?</b><p>Formülde yok, çünkü ağırlıklar veriye uydurulmadı. Kamerada eşikler yalnız doğrulama videolarında seçildi, test yalnız raporlandı. Tahmin tarafında da son sınav yılı 2025 tasarım seçilirken kullanılmadı.</p></div>
+
+<h2><span class="n">D</span>Kamera ve yapay zekâ</h2>
+
+<div class="q hot"><b><span class="k">30</span>Yapay zekâ nerede? Basit bir eşik yetmez mi?</b><p>Kamerada yapay zekâ şart. Akıntının tek bir rengi ya da kuralı yok; kırılmayan dalga, koyu su ve sürüklenen köpüğün birlikte oluşturduğu bir desen. Ölçtüm: Yapay zekâsız klasik kural, yani açığa akan suyu optik akışla aramak, 10 akıntının 5'ini buldu ve saatte 163 yanlış alarm verdi. Model 8'ini buldu, saatte 22 yanlış alarmla.</p></div>
+
+<div class="q"><b><span class="k">31</span>Hangi modeli kullandın, nasıl eğittin?</b><p>YOLO11s-seg, Ultralytics'in bölütleme modeli. RipVIS veri setiyle (CVPR 2025) ince ayar yaptım. Tek sınıfı var: akıntı. Kutu çizmiyor, akıntının şeklini piksel piksel boyuyor.</p></div>
+
+<div class="q hot"><b><span class="k">32</span>Neden YOLO? Başka model denedin mi?</b><p>Plajda, cihazın üstünde, gerçek zamanlı çalışması gerekiyor. YOLO'nun hem hızlı hem küçük cihaza sığan sürümleri var. Küçük sürümü de eğittim: doğruluk aynı, hız iki kat. Daha ağır modelleri denemedim, çünkü uç cihaza sığmazlar.</p><div class="t">Denemediğin bir modeli denemiş gibi yapma.</div></div>
+
+<div class="q hot"><b><span class="k">33</span>mAP 0,68 nerede ölçüldü, ne demek?</b><p>RipVIS doğrulama kümesinin tamamında, 4.349 karede. Modelin çizdiği maske gerçek akıntıyla çoğunlukla en az yarı yarıya örtüşüyor. Model sürümünü de orada seçtiğim için biraz iyimser olabilir. Test etiketleri yayımlanmadığı için asıl testi olay düzeyinde, hiç görülmemiş videolarla yaptım.</p></div>
+
+<div class="q hot"><b><span class="k">34</span>Test çok küçük değil mi?</b><p>Evet. 10 akıntılı video var; 8/10'un güven aralığı %44 ile %97 arası. Bu yüzden pilotun ana çıktısı gerçek sahada ölçüm ve Türkiye kıyısından etiketli veri.</p></div>
+
+<div class="q hot"><b><span class="k">35</span>Model yurt dışı videolarla eğitildi; Karadeniz'de çalışır mı?</b><p>Haklı soru. RipVIS'te Türk kıyısı yok, bunu ölçmedim. Gölge mod tam bunun için: bir sezon İnebolu'da uyarı vermeden izleyip cankurtaranla karşılaştıracağım. Orada toplanan anonim Türk kıyısı verisiyle modeli yeniden eğitmek de planda.</p></div>
+
+<div class="q"><b><span class="k">36</span>Neden 3 saniye ve %60?</b><p>Köpük ve gölge birkaç saniyede gelip geçiyor, akıntı dakikalarca yerinde duruyor. Tek tanık yetmez, çoğunluk ister. Pencere uzarsa ilk uyarı gecikir, kısalırsa yanlış alarm artar. Etkisi: Akıntısız kayıtta tek kareyle 23 alarm başladı, 3 saniye kuralıyla 2.</p></div>
+
+<div class="q"><b><span class="k">37</span>Medyan 2,9 saniye; pencere zaten 3 saniye değil mi?</b><p>Evet, tam o yüzden. Çoğu akıntıyı pencere dolar dolmaz yakalıyor. En geç uyarı 15,1 saniyede geldi.</p></div>
+
+<div class="q"><b><span class="k">38</span>Kaçırılan 2 akıntı ne?</b><p>Model ikisinde akıntıyı ya hiç görmedi ya da 3 saniyelik oylamayı geçecek kadar tutarlı görmedi. Eşiği gevşetmek yanlış alarmı artırıyordu; cankurtaran sık öten bir sisteme güvenmez. O yüzden eşiği bilerek yüksek tuttum.</p></div>
+
+<div class="q hot"><b><span class="k">39</span>Model kartında yanlış alarm süresi %36 yazıyor, o ne?</b><p>Akıntısız bir drone videosunda model bir bölgeyi sürekli akıntı sandı. Alarm süresinin neredeyse tamamı o tek videodan geliyor; öbür 5 videoda oran %1. Küçük modelde bu hata yok. Kurulumda deniz alanını bir kez işaretlemek, kara üzerindeki bu tür hataları eliyor.</p></div>
+
+<div class="q"><b><span class="k">40</span>Kaçırmak mı kötü, yanlış alarm mı?</b><p>Kaçırmak daha ağır. Ama çok yanlış alarm da güveni öldürür: alarm yorgunluğu yüzünden cankurtaran bir saatte dinlemeyi bırakır, o zaman gerçek alarm da kaçar. Bu yüzden ikisini birlikte ölçtüm ve karar her zaman cankurtaranda.</p></div>
+
+<div class="q"><b><span class="k">41</span>Tehlike yüksekken kamera daha hassas olsa?</b><p>Denedim. Doğrulamada eşiği düşürmek hiçbir yeni akıntı yakalatmadı, yalnız yanlış alarm ekledi; testte de yakalama aynı kaldı. Eşiği sabit tuttum. Tahmin, uyarının önceliğini ve cankurtaransız plajdaki lambayı yönetiyor.</p></div>
+
+<div class="q"><b><span class="k">42</span>Akıntının hızını ölçüyor musun?</b><p>Hayır. Akıntının yerini ve şeklini gösteriyor; hız ölçmüyor. Cankurtaranın ihtiyacı "nerede?" sorusunun cevabı. Optik akış panelde gösteriliyor ama karar ona bağlı değil, çünkü bir klipte aslında dalgaların kıyıya gelişini ölçtüğünü gördüm.</p></div>
+
+<div class="q"><b><span class="k">43</span>Gece, sis, yağmur, kirli lens?</b><p>Görüntü karanlık ya da bulanıksa sistem "ölçüm yapılamıyor" yazıyor; susmuyor ve asla "güvenli" demiyor. Arızanın en kötü sonucu bugünkü duruma dönmek. Tahmin katmanı kameradan bağımsız çalışmaya devam ediyor.</p></div>
+
+<div class="q"><b><span class="k">44</span>Gerçek zamanlı mı?</b><p>Laptop GPU'sunda saniyede yaklaşık 20 kare, gerçek zamanlı. Küçük model laptop işlemcisinde saniyede 26 kare. Raspberry Pi'de henüz ölçmedim; hedef saniyede en az 5 kare, pilotun ilk ölçümü bu.</p></div>
+
+<h2><span class="n">E</span>Gizlilik, hukuk, etik</h2>
+
+<div class="q hot"><b><span class="k">45</span>Plajda mayolu insanlar var, KVKK?</b><p>Kaydetmesek bile görüntüyü işlemek KVKK'da işleme sayılıyor; "muafız" demiyorum, veriyi en aza indirdim. Kare cihazın belleğinde işlenip siliniyor, dışarı yalnız "Sektör 2, akıntı" metni çıkıyor. Modelin insan sınıfı bile yok. Veri sorumlusu belediye; dayanak belediyenin acil yardım ve kurtarma görevi (5393 s. Kanun m.14). Plaj girişinde aydınlatma levhası var.</p></div>
+
+<div class="q"><b><span class="k">46</span>Eğitim için veri toplarken ne olacak?</b><p>Saklanacak karelerde insanlar diske yazılmadan cihazda bulanıklaştırılıyor. Elle kontrol ettiğim örneklerde 22 kişinin 22'si bulanıklaştı. Uzaktaki çok küçük figürler için kum ve yürüyüş yolu kalıcı gizlilik bölgesi; orası her karede bulanık.</p></div>
+
+<div class="q"><b><span class="k">47</span>Sistem kaçırırsa sorumlu kim?</b><p>Sistem cankurtaranın yerine geçmeyen bir karar destek aracı ve asla "güvenli" demiyor. Belediyeyle, bilinen hata oranlarını ve kullanım şeklini yazan bir pilot protokolü imzalanacak. Sorumluluğu kaldırmıyor ama sistemin ne yapıp ne yapmadığını açıkça tanımlıyor.</p></div>
+
+<div class="q"><b><span class="k">48</span>"Düşük" yazınca insanlar güvenli sanmaz mı?</b><p>Bu yüzden ekranda "Düşük tehlike güvenli anlamına gelmez" yazıyor ve sistem halka "girin" demiyor. Kamera göremediğinde de susmuyor, "ölçüm yapılamıyor" diyor.</p></div>
+
+<div class="q"><b><span class="k">49</span>Sorumlu yapay zekâ için ne yaptın?</b><p>Üç şey. Birincisi, sistem asla "güvenli" demiyor, karar cankurtaranda. İkincisi gizlilik: kayıt yok, insan sınıfı yok, saklanan kare önce anonimleştiriliyor. Üçüncüsü şeffaflık: model kartında ne için olduğu, ne için olmadığı ve ölçülmüş hataları yazıyor; kod açık.</p></div>
+
+<div class="q"><b><span class="k">50</span>Lisanslar? Belediyeye satabilir misin?</b><p>Pilot ticari olmayan bir kamu Ar-Ge projesi. YOLO11 AGPL-3.0, kod ve ağırlıklar açık. RipVIS yalnız ticari olmayan kullanıma açık. Ticarileşme olursa pilotta toplanan Türk kıyısı verisiyle yeniden eğitim ve lisans uyumlu bir modele geçiş gerekiyor.</p></div>
+
+<div class="q"><b><span class="k">51</span>Cihaz çalınırsa ya da hacklenirse?</b><p>Cihazda saklanan görüntü yok; kare bellekte işlenip siliniyor. Dışarı giden tek şey kısa bir uyarı metni. Çalınan cihazdan kişisel veri çıkmaz.</p></div>
+
+<h2><span class="n">F</span>Saha, uygulama, maliyet</h2>
+
+<div class="q hot"><b><span class="k">52</span>Kamerayı nereye kuracaksın? Alçak kuleden görünür mü?</b><p>Görünmez; göz hizasından öndeki kırılan dalga arkadaki koridoru örtüyor. Kıyı gerisinde en az 10–15 metrelik ruhsatlı bir direğe ya da binaya, 102 derece geniş açılı lensle kuruyorum; kamera başına 100–150 metre kumsal. Kıyıya yeni direk dikmiyorum, Kıyı Kanunu izin vermiyor.</p></div>
+
+<div class="q hot"><b><span class="k">53</span>Cankurtaran ekrana mı bakacak?</b><p>Hayır, gözcü cankurtaran suya bakar. Pilotun ikinci fazında uyarı kuledeki telsize sesli gidiyor: "Sektör 2, dalgakıran doğusu." Ekran plaj amirinde duruyor.</p></div>
+
+<div class="q hot"><b><span class="k">54</span>Cankurtaranın olmadığı plajda ne olacak?</b><p>İki iş var. Bir gün önce tahmin, valiliğe ve belediyeye hangi plajda hangi saatlerin tehlikeli olduğunu veriyor. O anda kamera akıntı görürse direkteki kırmızı lamba yanıyor ve belediye ekranına uyarı düşüyor. Lamba yalnız tahmin de "yüksek" diyorsa yanıyor. Siren bilerek yok; insansız yerde sık çalan siren ciddiye alınmaz.</p></div>
+
+<div class="q hot"><b><span class="k">55</span>Ne kadar tutar?</b><p>Bir plaj için donanım yaklaşık 23 bin TL: Raspberry Pi 5, Hailo-8L hızlandırıcı, kamera, dış mekân kutusu, 4G modem. Montaj ve saha kalemleriyle yaklaşık 35 bin TL. Veri ayda 52 TL, çünkü video değil yalnız uyarı gidiyor. Plajda belediye kamerası varsa daha ucuz.</p></div>
+
+<div class="q"><b><span class="k">56</span>Her sahile kaç metrede bir cihaz? Donanıma muhtaç değil mi?</b><p>Tahmin hiçbir donanım istemiyor; 71 plajda şu an çalışıyor. Kamera her yere değil: Doğruladığım 80 boğulmanın 40'ı yalnız 5 ilçede (Atakum, Kandıra, Karasu, Şile, Akçakoca). İlk yıl Karadeniz'de birkaç düzine cihazdan söz ediyoruz, binlerceden değil.</p></div>
+
+<div class="q"><b><span class="k">57</span>Neden Raspberry Pi? Jetson daha güçlü değil mi?</b><p>Jetson Orin Nano kiti yaklaşık 38.600 TL, gerekmiyor. Küçük model Pi + Hailo'ya sığacak boyutta. Pi'de hız henüz ölçülmedi; tutmazsa Jetson yedek seçenek.</p></div>
+
+<div class="q"><b><span class="k">58</span>Ölümler Atakum'da, Kandıra'da; pilot neden Kastamonu?</b><p>Kastamonu'da akıntıya kapılanların yüzde 60'tan fazlası ölüyor ve üniversite orada, sahaya yakınız. Pilotun işi yöntemi ölçmek. Ölçütler tutarsa yaygınlaştırma doğrudan o 5 ilçeye.</p></div>
+
+<div class="q"><b><span class="k">59</span>Pilotta başarıyı nasıl ölçeceksin?</b><p>Ölçütleri önceden yazdım. Türk kıyısında akıntıların en az %80'ini yakalamak, saatte en fazla 2 yanlış alarm, medyan 5 saniyenin altında ilk uyarı, Raspberry Pi'de saniyede en az 5 kare, sezonun %95'inde çalışan cihaz. Fark etme süresi kazancı gölge modda ölçülecek.</p></div>
+
+<h2><span class="n">G</span>Özgünlük, akıllı şehir, vatandaş</h2>
+
+<div class="q hot"><b><span class="k">60</span>Benzerleri yok mu? Özgünlüğün ne?</b><p>Parçalar var. ABD'nin NOAA modeli ve Kore'nin Haeundae sistemi dalgadan tahmin ediyor; İsrail'de SightBit, ABD'de WebCOOS kamerada arıyor. Bildiğim kadarıyla gün öncesi tahmini, kamerada anlık tespiti ve cankurtarana uyarıyı tek sistemde birleştiren doğrulanmış bir örnek yok. Farkım bu birleşim, tahmini Karadeniz'in kendi boğulma kayıtlarıyla sınamam ve Türk kıyısından veri üretecek olmam.</p></div>
+
+<div class="q hot"><b><span class="k">61</span>Akıllı şehirle ne ilgisi var?</b><p>Plaj güvenliği belediyenin işi. Sistem belediyenin direğine takılıyor, açık veriyle çalışıyor. Uyarı belediye ekranına ve telsize gidiyor; valilik il geneli yasak yerine plaj ve saat ayrımı yapabiliyor; vatandaş aynı tahmini telefondan görüyor. Veriyle karar veren bir kıyı hizmeti.</p></div>
+
+<div class="q"><b><span class="k">62</span>Vatandaş nasıl kullanır? Sadece Karadeniz mi?</b><p>akinti-radari.betweenus-app.workers.dev: 4 denizden 71 plaj, saat saat; posterdeki QR'dan açılıyor. Kod açık: github.com/Soap2647/akinti-radari. Formülü Karadeniz ve ABD'de sınadım; Marmara, Ege, Akdeniz'de henüz değil ve site bunu o plajlarda yazıyor.</p></div>
+
+<div class="q"><b><span class="k">63</span>Bunu insanlar telefonla yapamaz mı?</b><p>Tahmini evet, site telefonda açılıyor. Tespiti hayır: kumsaldan göz hizasında koridor görünmüyor, birinin saatlerce suya kamera tutması gerekir. Kamera yüksekten, yorulmadan, bütün sektörlere aynı anda bakıyor.</p></div>
+
+<div class="q"><b><span class="k">64</span>Proje ne kadar olgun? TRL?</b><p>Fikir aşamasında değil. Hiç görmediği gerçek videolarda ölçülmüş, laptopta gerçek zamanlı çalışan bir prototip var: TRL 4, yani bileşenler laboratuvarda gerçek veriyle doğrulandı. 2027 İnebolu–Abana pilotu TRL 5–6'yı hedefliyor.</p></div>
+
+<h2><span class="n">H</span>Kişisel ve tuzak sorular</h2>
+
+<div class="q hot"><b><span class="k">65</span>Kodu sen mi yazdın? Yapay zekâ araçları kullandın mı?</b><p>Kod yazarken yapay zekâ asistanından yardım aldım; bugün herkes alıyor. Ama tasarım kararları benim: vaka-çapraz tasarım, kuralları önceden yazmak, eşiği doğrulamaya taşımak, makine öğrenmesi geçemeyince formülü korumak. Her parçayı açıklayabilirim.</p><div class="t">Bu cevabın gücü son cümlede. Defter notlarını bitirirsen doğru olur.</div></div>
+
+<div class="q"><b><span class="k">66</span>Tek başına mı yaptın?</b><p>Evet, tek başıma. Alan uzmanlığı gereken yerlerde (kıyı bilimi, cankurtaranlık, hukuk) kaynak tarayıp kendi denetimimi yaptım. Pilotta cankurtaran ve belediyeyle çalışmak şart.</p></div>
+
+<div class="q"><b><span class="k">67</span>Neyi yanlış yaptın? Hangi tuzaklara düştün?</b><p>Üç tuzak yakaladım, hiçbiri hata mesajı vermiyordu. Birincisi: optik akışın akıntıyı değil, dalgaların kıyıya gelişini ölçtüğünü gördüm; alarmı bölütlemeye bağladım. İkincisi: dalga yüksekliğinde bir birim hatası buldum, düzelttim, sonuç yine anlamlı. Üçüncüsü: kamera eşiğini önce test videolarında seçmiştim, doğrulamaya taşıyıp yeniden ölçtüm.</p></div>
+
+<div class="q"><b><span class="k">68</span>Belediyeyle ya da kurumla görüştün mü?</b><p>Gerçek durumu söyle. Görüşmediysen: "Henüz resmî bir görüşme yok. Bu finalden sonraki ilk adımım Kastamonu'daki belediyelerle pilot protokolü konuşmak."</p><div class="t">Olmayan bir görüşmeyi varmış gibi anlatma.</div></div>
+
+<div class="q"><b><span class="k">69</span>Ödülü alırsan ne yapacaksın?</b><p>Kendi planına göre uyarla. Önerim: "2027 pilotunun donanımına. İki plaj için kurulumla yaklaşık 70 bin TL."</p></div>
+
+<div class="q"><b><span class="k">70</span>Bir cümleyle projen ne?</b><p class="hl">"Hava durumu gibi önceden haber veriyor, nöbetçi göz gibi olduğu anda görüyor; ikisini de gerçek verilerle sınadım ve nerede zayıf olduğunu da söylüyorum."</p></div>
+
+</div>
+</body>
+</html>
