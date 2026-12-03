@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akıntı · Türkiye plajları için çeken akıntı tahmini</title>
+<meta name="description" content="Türkiye'deki 71 plaj için saat saat çeken akıntı tehlikesi. Dalga ve rüzgâr tahmininden hesaplanır.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1418" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Akıntı">
+<meta property="og:title" content="Akıntı · Türkiye plajları için çeken akıntı tahmini">
+<meta property="og:description" content="Denize girmeden önce bak: plajın için saat saat akıntı tehlikesi.">
+<link rel="preload" href="fonts/Inter.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Archivo"; src: url("fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+  :root {
+    --bg: #f4f1ea; --surface: #fffdf8; --line: #e3ddd0; --ink: #13181c; --ink2: #47515a; --mute: #7a838b;
+    --sea: #0f5f73; --low: #1f7a5c; --mid: #e59b12; --high: #cf2a1e; --none: #8a9299;
+    --low-ink: #fff; --mid-ink: #1d1503; --high-ink: #fff;
+    --shadow: 0 1px 2px rgba(19,24,28,.06), 0 8px 24px -12px rgba(19,24,28,.18);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1418; --surface: #151e23; --line: #253139; --ink: #eef2f3; --ink2: #b4bec4; --mute: #7f8b92;
+            --sea: #5cc3d6; --low: #2a9c76; --mid: #f0ab2c; --high: #e2412f; --none: #5d666c;
+            --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.7); color-scheme: dark; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg);
+         font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right)); }
+  .num { font-family: "Archivo", "Inter", sans-serif; font-stretch: 92%; font-variant-numeric: tabular-nums; }
+
+  /* üst bar */
+  .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px);
+         -webkit-backdrop-filter: blur(12px); padding: calc(10px + env(safe-area-inset-top)) 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.01em; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand small { display: block; font-weight: 500; font-size: 11.5px; color: var(--mute); letter-spacing: 0; margin-top: -2px; }
+  .pick { display: flex; align-items: center; gap: 6px; padding: 9px 12px 9px 14px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow);
+          font-weight: 650; font-size: 15px; border: 1px solid var(--line); max-width: 58%; }
+  .pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick svg { flex: none; width: 16px; height: 16px; opacity: .65; }
+
+  /* durum kartı */
+  .hero { margin-top: 6px; border-radius: 26px; padding: 22px 22px 20px; position: relative; overflow: hidden; color: var(--hero-ink, #fff);
+          background: var(--hero, var(--none)); box-shadow: 0 18px 40px -22px var(--hero, #000); transition: background .35s ease; }
+  .hero[data-l="Düşük"] { --hero: var(--low); --hero-ink: var(--low-ink); }
+  .hero[data-l="Orta"] { --hero: var(--mid); --hero-ink: var(--mid-ink); }
+  .hero[data-l="Yüksek"] { --hero: var(--high); --hero-ink: var(--high-ink); }
+  .hero .waves { position: absolute; inset: auto -10% -8px -10%; height: 90px; opacity: .16; pointer-events: none; }
+  .hero .when { font-size: 14px; font-weight: 600; opacity: .85; display: flex; justify-content: space-between; gap: 8px; }
+  .hero .lvl { margin-top: 14px; font-family: "Archivo", sans-serif; font-stretch: 88%; font-weight: 800; font-size: 46px; line-height: .95; letter-spacing: -.02em; }
+  .hero .lvl small { display: block; font-family: "Inter", sans-serif; font-weight: 600; font-size: 16px; letter-spacing: 0; opacity: .9; margin-bottom: 6px; }
+  .hero .why { margin-top: 12px; font-size: 16px; line-height: 1.42; font-weight: 500; max-width: 34ch; }
+  .hero .score { position: absolute; top: 20px; right: 22px; text-align: right; font-size: 12px; font-weight: 600; opacity: .85; }
+  .hero .score b { display: block; font-family: "Archivo", sans-serif; font-stretch: 90%; font-size: 30px; line-height: 1; opacity: 1; }
+  .advice { margin-top: 16px; padding: 13px 14px; border-radius: 16px; background: rgba(255,255,255,.16); font-size: 15px; line-height: 1.4; font-weight: 500; display: flex; gap: 10px; }
+  .hero[data-l="Orta"] .advice { background: rgba(255,255,255,.34); }
+  .advice svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+
+  /* gün seçimi */
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 18px; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .days button { padding: 9px 4px 8px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .days button i { width: 26px; height: 5px; border-radius: 3px; background: var(--none); opacity: .9; }
+  .days button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+  /* saat grafiği */
+  .card { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .card .sub { font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+  .hours { margin-top: 14px; display: grid; grid-template-columns: repeat(24, 1fr); align-items: end; gap: 3px; height: 112px; position: relative; touch-action: pan-y; }
+  .hours button { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0; position: relative; }
+  .hours button i { display: block; border-radius: 4px 4px 2px 2px; min-height: 4px; background: var(--c, var(--none)); transition: opacity .2s; }
+  .hours button.night i { opacity: .38; }
+  .hours button.past i { opacity: .25; }
+  .hours button[aria-pressed="true"] i { outline: 2.5px solid var(--ink); outline-offset: 2px; opacity: 1; }
+  .hours .now-tick { position: absolute; top: -2px; width: 2px; height: calc(100% + 4px); background: var(--ink); opacity: .5; border-radius: 1px; pointer-events: none; }
+  .hlabels { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: 6px; font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .calm { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink2); }
+  .calm b { color: var(--ink); }
+  .calm .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; }
+
+  /* neden */
+  .factors { margin-top: 12px; display: grid; gap: 0; }
+  .f { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .f:first-child { border-top: 0; }
+  .f .k { font-weight: 600; font-size: 15px; }
+  .f .v { font-weight: 700; font-size: 15px; text-align: right; }
+  .f .d { grid-column: 1 / -1; font-size: 13.5px; color: var(--mute); }
+  .meter { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .meter i { display: block; height: 100%; background: var(--ink2); border-radius: 3px; }
+  .why-top { display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: center; margin-top: 14px; }
+  .why-top svg { width: 116px; height: 116px; }
+  .why-top p { font-size: 14.5px; color: var(--ink2); }
+  .legend { display: flex; gap: 12px; margin-top: 8px; font-size: 12.5px; color: var(--mute); flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  /* kapılırsan */
+  .rip { margin-top: 14px; border-radius: 22px; padding: 18px; background: var(--ink); color: var(--bg); }
+  .rip h2 { font-size: 19px; font-weight: 750; letter-spacing: -.01em; }
+  .rip svg.ill { width: 100%; height: auto; margin: 14px 0 6px; border-radius: 14px; display: block; }
+  .rip ol { list-style: none; counter-reset: s; display: grid; gap: 12px; margin-top: 12px; }
+  .rip li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .rip li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 16%, transparent); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .rip li b { color: var(--bg); }
+  .rip li span { opacity: .78; }
+  .call { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px; border-radius: 16px;
+          background: var(--high); color: #fff; font-weight: 750; font-size: 17px; text-decoration: none; }
+  .call svg { width: 20px; height: 20px; }
+
+  /* kıyılar */
+  .map { width: 100%; height: auto; display: block; margin-top: 12px; border-radius: 14px; background: color-mix(in srgb, var(--sea) 13%, var(--surface)); }
+  .valid { margin-top: 12px; font-size: 13px; font-weight: 600; opacity: .9; display: flex; gap: 7px; align-items: flex-start; line-height: 1.35; }
+  .valid i { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; background: currentColor; }
+  .valid.no i { background: none; border: 1.5px solid currentColor; }
+  .grp { position: sticky; top: 0; background: var(--surface); padding: 14px 2px 6px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); z-index: 1; }
+  .list { margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 2px; border-top: 1px solid var(--line); font-size: 15px; }
+  .row .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .row .nm { font-weight: 600; }
+  .row .nm small { display: block; font-weight: 500; font-size: 12.5px; color: var(--mute); }
+  .row .lv { font-size: 13.5px; font-weight: 600; color: var(--ink2); }
+  .row svg { width: 16px; height: 16px; opacity: .45; }
+  .more { margin-top: 6px; width: 100%; padding: 12px; border-radius: 14px; border: 1px solid var(--line); font-weight: 600; font-size: 14.5px; color: var(--ink2); }
+
+  footer { margin-top: 22px; font-size: 13px; color: var(--mute); line-height: 1.5; display: grid; gap: 10px; }
+  footer b { color: var(--ink2); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink2); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--low); }
+  .status.off i { background: var(--mid); }
+
+  /* plaj seçici */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(8,12,14,.45); z-index: 20; opacity: 0; transition: opacity .25s; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 520px; margin: 0 auto; max-height: 86dvh; display: flex; flex-direction: column;
+           background: var(--surface); border-radius: 24px 24px 0 0; transform: translateY(102%); transition: transform .32s cubic-bezier(.2,.8,.2,1);
+           padding: 8px max(16px, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-right)); box-shadow: 0 -10px 40px -10px rgba(0,0,0,.35); }
+  .sheet.open { transform: none; } .sheet-bg.open { opacity: 1; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 12px; }
+  .sheet h3 { font-size: 19px; font-weight: 750; }
+  .search { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+  .search input { flex: 1; border: 0; background: none; font: inherit; color: var(--ink); padding: 12px 0; outline: none; font-size: 16px; }
+  .search svg { width: 18px; height: 18px; opacity: .5; }
+  .locate { margin-top: 10px; display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--sea) 12%, transparent); color: var(--sea); font-weight: 650; font-size: 15px; }
+  .locate svg { width: 18px; height: 18px; }
+  .sheet .scroll { overflow-y: auto; margin-top: 8px; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .loading { padding: 70px 0; text-align: center; color: var(--mute); font-size: 15px; }
+  .loading .sp { width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--sea); animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" aria-label="Akıntı">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M5 20c3-2.4 5.2-2.4 8 0s5 2.4 8 0 5-2.4 6 0" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 23V9m0 0-4 4m4-4 4 4" fill="none" stroke="#e2412f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>Akıntı<small>Türkiye plajları</small></div>
+    </div>
+    <button class="pick" id="pick" aria-haspopup="dialog"><span id="pick-name">Plaj seç</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </header>
+
+  <div id="app" hidden>
+    <section class="hero" id="hero" data-l="">
+      <svg class="waves" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c33-18 67-18 100 0s67 18 100 0 67-18 100 0 67 18 100 0V90H0z" fill="currentColor"/><path d="M0 62c33-14 67-14 100 0s67 14 100 0 67-14 100 0 67 14 100 0V90H0z" fill="currentColor" opacity=".6"/></svg>
+      <div class="when"><span id="h-when"></span></div>
+      <div class="score"><b id="h-score" class="num"></b>/ 100</div>
+      <div class="lvl"><small>Çeken akıntı tehlikesi</small><span id="h-lvl"></span></div>
+      <p class="why" id="h-why"></p>
+      <div class="advice"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.6v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg><span id="h-adv"></span></div>
+      <p class="valid" id="h-valid"></p>
+    </section>
+
+    <nav class="days" id="days" aria-label="Gün"></nav>
+
+    <section class="card">
+      <h2 id="c-title">Saat saat</h2>
+      <p class="sub">Bir saate dokun, ayrıntısı yukarıda görünür.</p>
+      <div class="hours" id="hours" role="group" aria-label="Saatlik tehlike"></div>
+      <div class="hlabels"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+      <div class="calm" id="calm"></div>
+    </section>
+
+    <section class="card">
+      <h2>Bu tahmin nereden geliyor?</h2>
+      <div class="why-top">
+        <svg id="compass" viewBox="-60 -60 120 120" aria-label="Plajın baktığı yön, dalga ve rüzgâr yönü"></svg>
+        <div>
+          <p>Hava servisi yalnız dalga ve rüzgârı verir; akıntıyı vermez. Tehlikeyi bu dört bilgiden, <b>plajın baktığı yöne göre</b> biz hesaplıyoruz.</p>
+          <div class="legend"><span><i style="background:var(--sea)"></i>dalga</span><span><i style="background:var(--mid)"></i>rüzgâr</span></div>
+        </div>
+      </div>
+      <div class="factors" id="factors"></div>
+    </section>
+
+    <section class="rip">
+      <h2>Akıntıya kapılırsan</h2>
+      <svg class="ill" viewBox="0 0 340 150" aria-label="Kıyıya paralel yüzmeyi gösteren çizim">
+        <rect width="340" height="150" fill="#16404d"/>
+        <path d="M0 118 C60 112 110 122 170 118 S280 110 340 118 V150 H0Z" fill="#e8dcc0"/>
+        <g stroke="#bfe7ee" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75">
+          <path d="M14 64q10-5 20 0t20 0 20 0 20 0 20 0"/><path d="M216 64q10-5 20 0t20 0 20 0 20 0 20 0"/>
+          <path d="M22 82q10-5 20 0t20 0 20 0 20 0"/><path d="M226 82q10-5 20 0t20 0 20 0 20 0"/>
+        </g>
+        <path d="M150 116 C148 90 146 60 140 30 C150 22 190 22 200 30 C194 60 192 90 190 116Z" fill="#e2412f" opacity=".55"/>
+        <path d="M170 108V36" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M164 42l6-8 6 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="170" cy="72" r="6" fill="#ffd27a"/>
+        <path d="M178 72 H262" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/><path d="M254 65l9 7-9 7" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M268 76 C280 92 284 104 282 114" stroke="#ffd27a" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+        <text x="170" y="17" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Inter, sans-serif">akıntı seni açığa çeker</text>
+        <text x="222" y="98" text-anchor="middle" fill="#ffd27a" font-size="11" font-weight="700" font-family="Inter, sans-serif">kıyıya paralel yüz</text>
+      </svg>
+      <ol>
+        <li><div><b>Akıntıya karşı yüzme.</b> <span>En güçlü yüzücü bile yorulur. Akıntı seni dibe çekmez, açığa taşır.</span></div></li>
+        <li><div><b>Kıyıya paralel yüz,</b> <span>akıntının dışına çıkınca kıyıya dön. Akıntı genelde birkaç on metre geniştir.</span></div></li>
+        <li><div><b>Yüzemiyorsan sırtüstü süzül,</b> <span>bir kolunu sallayıp bağırarak yardım iste.</span></div></li>
+        <li><div><b>Birini kurtarmak için suya atlama.</b> <span>112'yi ara, yüzen bir şey at, cankurtarana haber ver.</span></div></li>
+      </ol>
+      <a class="call" href="tel:112"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.2 2.5l2 3.6-1.5 1.6c.8 1.9 2.2 3.4 4.1 4.3l1.6-1.5 3.6 2-1 3.2c-.3.8-1.1 1.3-2 1.2C7.6 16.3 3.7 12.4 3.1 6.9c-.1-.9.4-1.7 1.2-2z" fill="currentColor"/></svg>112 Acil Çağrı</a>
+    </section>
+
+    <section class="card">
+      <h2 id="m-title">Türkiye bugün</h2>
+      <p class="sub">Günün en yüksek tehlikesi (09.00–20.00). Bir plaja dokun.</p>
+      <svg class="map" id="map" role="img" aria-label="Türkiye kıyı haritası"></svg>
+      <div class="list" id="list"></div>
+      <button class="more" id="more">Tüm plajları göster</button>
+    </section>
+
+    <footer>
+      <div><span class="status" id="status"><i></i><span id="status-t"></span></span></div>
+      <p><b>Bu bir üniversite prototipidir, resmî uyarı değildir.</b> "Düşük" hiçbir zaman "güvenli" demek değildir. Plajdaki bayrak ve cankurtaranın uyarısı her zaman önce gelir; yalnız cankurtaranlı alanda yüz.</p>
+      <p>Tahmin, Open-Meteo'nun dalga ve rüzgâr verisinden (CC BY 4.0) Çeken Akıntı Radarı'nın formülüyle telefonunda hesaplanır. Formül Karadeniz'de ve ABD'de 361 gerçek akıntı olayında sınandı; Marmara, Ege ve Akdeniz'de henüz doğrulanmadı. Kamera pilotu Karadeniz'de. GAZİ AI TECH 2026.</p>
+      <p><a href="hikaye/" style="color:var(--ink2);font-weight:600">Projenin hikâyesi: kamera akıntıyı nasıl görüyor? →</a></p>
+    </footer>
+  </div>
+
+  <div class="loading" id="loading"><div class="sp"></div>Dalga ve rüzgâr tahmini alınıyor…</div>
+</div>
+
+<div class="sheet-bg" id="sheet-bg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Plaj seç" hidden>
+  <div class="grab"></div>
+  <h3>Hangi plaja gideceksin?</h3>
+  <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Plaj ya da ilçe ara" autocomplete="off" enterkeyhint="search"></label>
+  <button class="locate" id="locate"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" fill="currentColor"/><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="locate-t">Bana en yakın plajı bul</span></button>
+  <div class="scroll" id="sheet-list"></div>
+</div>
+
+<script src="tahmin_core.js"></script>
+<script src="kiyilar.js"></script>
+<script>
+(() => {
+  const C = window.RadarCore, M = window.KIYILAR, B = M.beaches;
+  const $ = (id) => document.getElementById(id);
+  const K = Math.cos((M.LAT0 * Math.PI) / 180);
+  const X = (lon) => (lon - M.L0) * K * 100, Y = (lat) => (M.B1 - lat) * 100;
+  const fmt = (x, d = 1) => x.toFixed(d).replace(".", ",");
+  const COL = { "Düşük": "var(--low)", "Orta": "var(--mid)", "Yüksek": "var(--high)" };
+  const slug = (s) => s.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]+/g, "-");
+  const DAYFMT = new Intl.DateTimeFormat("tr-TR", { weekday: "long", timeZone: "UTC" });
+  const DATEFMT = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" });
+  const istNow = () => new Date().toLocaleString("sv-SE", { timeZone: "Europe/Istanbul" }).slice(0, 13).replace(" ", "T") + ":00";
+
+  const REGIONS = [["Karadeniz", "Karadeniz · pilot bölge"], ["Marmara", "Marmara"], ["Ege", "Ege"], ["Akdeniz", "Akdeniz"]];
+  let times = [], sel = 0, day = null, hour = null, showAll = false, meta = {};
+
+  // ---------- veri: Open-Meteo'dan ham dalga ve rüzgâr, sonra formül ----------
+  const Q = (o) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  const common = { latitude: B.map((b) => b.lat).join(","), longitude: B.map((b) => b.lon).join(","), timezone: "Europe/Istanbul", forecast_days: 3 };
+  const URLS = ["https://marine-api.open-meteo.com/v1/marine?" + Q({ ...common, hourly: "wave_height,wave_period,wave_direction" }),
+                "https://api.open-meteo.com/v1/forecast?" + Q({ ...common, hourly: "wind_speed_10m,wind_direction_10m,temperature_2m" })];
+  async function load() {
+    try {
+      const [m, w] = await Promise.all(URLS.map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+      const pack = { marine: m, forecast: w, saved: new Date().toISOString() };
+      try { localStorage.setItem("akinti_veri_tr", JSON.stringify(pack)); } catch (e) {}
+      return { ...pack, live: true };
+    } catch (e) {
+      let pack = null;
+      try { pack = JSON.parse(localStorage.getItem("akinti_veri_tr")); } catch (_) {}
+      if (!pack) pack = await fetch("tahmin_yedek.json").then((r) => r.json());
+      return { ...pack, live: false };
+    }
+  }
+  function build(pack) {
+    const ms = [].concat(pack.marine), ws = [].concat(pack.forecast);
+    times = ms[0].hourly.time;
+    B.forEach((b, i) => {
+      const m = ms[i], w = ws[i], wi = new Map(w.hourly.time.map((t, j) => [t, j]));
+      b.rows = times.map((t, j) => {
+        const k = wi.get(t);
+        return { wave_height: m.hourly.wave_height[j], wave_period: m.hourly.wave_period[j], wave_direction: m.hourly.wave_direction[j],
+                 wind_speed_10m: k === undefined ? null : w.hourly.wind_speed_10m[k], wind_direction_10m: k === undefined ? null : w.hourly.wind_direction_10m[k] };
+      });
+      b.hz = b.rows.map((r) => C.hazard(r, b.normal));
+    });
+    meta = { live: pack.live, saved: new Date(pack.saved) };
+  }
+  const days = () => { const today = istNow().slice(0, 10); return [...new Set(times.map((t) => t.slice(0, 10)))].filter((d) => d >= today).slice(0, 3); };
+  const idx = (d, h) => times.indexOf(`${d}T${String(h).padStart(2, "0")}:00`);
+  function dayMax(b, d) { // gündüz (09-20) en yüksek tehlike
+    let best = null;
+    for (let h = 9; h <= 20; h++) { const z = b.hz[idx(d, h)]; if (z && (!best || z.score > best.score)) best = { ...z, h }; }
+    return best;
+  }
+
+  // ---------- metin ----------
+  const sideOf = (rel) => { const a = Math.abs(rel); return a < 25 ? "kıyıya neredeyse dik" : a < 55 ? "kıyıya çapraz" : a < 90 ? "kıyıya yandan" : "karadan denize doğru"; };
+  function why(z, r) {
+    const H = r.wave_height, a = Math.abs(z.relWave);
+    if (z.score <= 25 && H < 0.5) return `Deniz sakin: dalgalar ${fmt(H)} m. Çeken akıntı için gereken dalga enerjisi düşük.`;
+    let s = `Dalgalar ${fmt(H)} m, ${Math.round(r.wave_period)} saniye arayla ve ${sideOf(z.relWave)} geliyor.`;
+    if (z.score > 50) s += a < 40 ? " Bu, kıyıda biriken suyun dar bir şeritten açığa kaçtığı koşul." : " Dalga enerjisi yüksek.";
+    else if (z.score > 25) s += " Akıntı oluşabilir, özellikle iskele ve kaya çevresinde.";
+    return s;
+  }
+  const ADV = {
+    "Yüksek": "Bu saatte denize girme. Girersen yalnız cankurtaranlı alanda kal, belin geçecek kadar açılma.",
+    "Orta": "Yalnız cankurtaranlı alanda gir. Dalganın kırılmadığı sakin, koyu şeritlerden uzak dur.",
+    "Düşük": "Düşük tehlike güvenli demek değildir. Cankurtaranlı alanda yüz, bayrağa uy.",
+  };
+
+  // ---------- çizim ----------
+  function paintDays() {
+    const b = B[sel];
+    $("days").innerHTML = days().map((d, k) => {
+      const mx = dayMax(b, d), lab = k === 0 ? "Bugün" : k === 1 ? "Yarın" : cap(DAYFMT.format(new Date(d + "T12:00Z")));
+      return `<button data-d="${d}" aria-pressed="${d === day}"><span>${lab}</span><i style="background:${mx ? COL[C.hazardLevel(mx.score)] : "var(--none)"}"></i></button>`;
+    }).join("");
+    $("days").querySelectorAll("button").forEach((x) => x.onclick = () => { day = x.dataset.d; hour = day === istNow().slice(0, 10) ? +istNow().slice(11, 13) : 12; paint(); });
+  }
+  const cap = (s) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
+
+  function paintHero() {
+    const b = B[sel], i = idx(day, hour), z = b.hz[i], r = b.rows[i], hero = $("hero");
+    const isNow = times[i] === istNow();
+    const dl = day === istNow().slice(0, 10) ? "Bugün" : cap(DAYFMT.format(new Date(day + "T12:00Z")));
+    $("h-when").textContent = `${isNow ? "Şu an" : dl}, ${String(hour).padStart(2, "0")}.00 · ${b.ad}`;
+    if (!z) { hero.dataset.l = ""; $("h-lvl").textContent = "Veri yok"; $("h-score").textContent = "–"; $("h-why").textContent = "Bu saat için dalga verisi gelmedi."; $("h-adv").textContent = ADV["Düşük"]; return; }
+    const L = C.hazardLevel(z.score);
+    hero.dataset.l = L; $("h-lvl").textContent = L; $("h-score").textContent = Math.ceil(z.score);
+    $("h-why").textContent = why(z, r); $("h-adv").textContent = ADV[L];
+    const ok = b.bolge === "Karadeniz";
+    $("h-valid").className = ok ? "valid" : "valid no";
+    $("h-valid").innerHTML = ok ? "<i></i><span>Pilot bölge: formül Karadeniz'deki boğulma kayıtlarıyla sınandı.</span>"
+                                : `<i></i><span>${b.bolge} kıyısında henüz doğrulanmadı. Formül Karadeniz ve ABD kayıtlarıyla sınandı.</span>`;
+  }
+
+  function paintHours() {
+    const b = B[sel], now = istNow();
+    let html = "";
+    for (let h = 0; h < 24; h++) {
+      const i = idx(day, h), z = i >= 0 ? b.hz[i] : null, t = times[i];
+      const cls = [(h < 7 || h > 20) ? "night" : "", t && t < now ? "past" : ""].join(" ");
+      html += `<button class="${cls}" data-h="${h}" aria-pressed="${h === hour}" aria-label="${h}.00 ${z ? C.hazardLevel(z.score) : "veri yok"}"><i style="height:${z ? Math.max(4, z.score) : 4}%;--c:${z ? COL[C.hazardLevel(z.score)] : "var(--none)"}"></i></button>`;
+    }
+    $("hours").innerHTML = html;
+    if (day === now.slice(0, 10)) { const h = +now.slice(11, 13); const tick = document.createElement("div"); tick.className = "now-tick"; tick.style.left = `calc(${(h + 0.5) / 24 * 100}% - 1px)`; $("hours").appendChild(tick); }
+    $("hours").querySelectorAll("button").forEach((x) => x.onclick = () => { hour = +x.dataset.h; paintHero(); paintHours(); paintFactors(); });
+    const dl = day === now.slice(0, 10) ? "Bugün" : day === days()[1] ? "Yarın" : cap(DAYFMT.format(new Date(day + "T12:00Z")));
+    $("c-title").textContent = `${dl} saat saat · ${DATEFMT.format(new Date(day + "T12:00Z"))}`;
+    // en sakin gündüz aralığı (en az 2 saat, 08-20)
+    const sc = []; for (let h = 8; h <= 20; h++) { const z = b.hz[idx(day, h)]; sc.push(z ? z.score : 999); }
+    let best = null; for (let s = 0; s < sc.length; s++) for (let e = s + 1; e < sc.length; e++) { const mx = Math.max(...sc.slice(s, e + 1)); if (mx < 999 && (!best || mx < best.mx - 3 || (Math.abs(mx - best.mx) <= 3 && e - s > best.e - best.s))) best = { s, e, mx }; }
+    const mx = dayMax(b, day);
+    if (best && mx) {
+      const L = C.hazardLevel(best.mx), Lm = C.hazardLevel(mx.score);
+      const rng = `<b>${String(best.s + 8).padStart(2, "0")}.00–${String(best.e + 9).padStart(2, "0")}.00</b>`;
+      $("calm").innerHTML = `<span class="dot" style="background:${COL[Lm]}"></span><span>` + (Lm === L
+        ? (L === "Düşük" ? `Gündüz boyunca düşük tehlike. Yine de yalnız cankurtaranlı alanda yüz.` : `Gündüz boyunca <b>${L.toLocaleLowerCase("tr")}</b> tehlike; en az ${rng} arası.`)
+        : `Gündüz en sakin aralık ${rng} (${L.toLocaleLowerCase("tr")}). En riskli saat <b>${String(mx.h).padStart(2, "0")}.00</b> (${Lm.toLocaleLowerCase("tr")}).`) + `</span>`;
+    } else $("calm").textContent = "";
+  }
+
+  function paintFactors() {
+    const b = B[sel], i = idx(day, hour), z = b.hz[i], r = b.rows[i];
+    if (!z) { $("factors").innerHTML = ""; $("compass").innerHTML = ""; return; }
+    const onshore = z.onshoreWind;
+    const rows = [
+      ["Dalga yüksekliği", `${fmt(r.wave_height)} m`, r.wave_height < 0.5 ? "Küçük dalga az su taşır." : r.wave_height < 1.2 ? "Orta dalga: kıyıya su yığar." : "Büyük dalga: kıyıya çok su yığar, akıntı güçlenir.", z.height],
+      ["Dalga aralığı", `${Math.round(r.wave_period)} sn`, r.wave_period >= 7 ? "Uzun aralıklı dalga uzaktan gelir, daha güçlüdür." : "Kısa aralıklı rüzgâr dalgası.", z.period],
+      ["Geliş açısı", `${Math.round(Math.abs(z.relWave))}°`, `Dalga ${sideOf(z.relWave)} geliyor. Dik gelen dalga akıntıyı en çok besler.`, z.normal],
+      ["Rüzgâr", `${Math.round(r.wind_speed_10m)} km/sa`, onshore > 8 ? "Denizden kıyıya esiyor, dalgayı büyütür." : onshore < -5 ? "Karadan esiyor; dalgayı biraz bastırır." : "Kıyıya göre yandan ya da zayıf.", z.onshore],
+    ];
+    $("factors").innerHTML = rows.map(([k, v, d, p]) => `<div class="f"><span class="k">${k}</span><span class="v num">${v}</span><span class="d">${d}</span><span class="meter"><i style="width:${Math.round(p * 100)}%"></i></span></div>`).join("");
+    compass(b, r);
+  }
+
+  function compass(b, r) {
+    const pt = (deg, rad) => { const a = (deg - 90) * Math.PI / 180; return [Math.cos(a) * rad, Math.sin(a) * rad]; };
+    const n = b.normal, [sx, sy] = pt(n + 90, 60), [ex, ey] = pt(n - 90, 60);
+    // deniz plajın baktığı yönde; kara karşı tarafta
+    let s = `<defs><clipPath id="cc"><circle r="54"/></clipPath><marker id="aw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--sea)"/></marker><marker id="ai" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--mid)"/></marker></defs>`;
+    s += `<g clip-path="url(#cc)"><circle r="54" fill="color-mix(in srgb, var(--sea) 16%, var(--surface))"/>`;
+    const land = pt(n + 180, 90);
+    s += `<path d="M${sx * 2},${sy * 2} L${ex * 2},${ey * 2} L${land[0] * 2},${land[1] * 2} Z" fill="#e3d3ad"/></g>`;
+    s += `<circle r="54" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+    s += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#b49a63" stroke-width="1.6"/>`;
+    const [lx, ly] = pt(n + 180, 30); s += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#6d5a2f">plaj</text>`;
+    const [kx, ky] = pt(0, 46); s += `<text x="${kx}" y="${ky + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--mute)">K</text>`;
+    const [wx, wy] = pt(r.wave_direction, 50), [wx2, wy2] = pt(r.wave_direction, 8);
+    s += `<line x1="${wx}" y1="${wy}" x2="${wx2}" y2="${wy2}" stroke="var(--sea)" stroke-width="3.4" stroke-linecap="round" marker-end="url(#aw)"/>`;
+    if (r.wind_direction_10m != null) { const [ax, ay] = pt(r.wind_direction_10m, 50), [ax2, ay2] = pt(r.wind_direction_10m, 18); s += `<line x1="${ax}" y1="${ay}" x2="${ax2}" y2="${ay2}" stroke="var(--mid)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#ai)"/>`; }
+    $("compass").innerHTML = s;
+  }
+
+  function paintMap() {
+    const today = days()[0];
+    $("m-title").textContent = day === today ? "Türkiye bugün" : `Türkiye · ${cap(DAYFMT.format(new Date(day + "T12:00Z")))}`;
+    $("map").setAttribute("viewBox", `0 0 ${M.W} ${M.H}`);
+    let s = `<path d="${M.land}" fill="color-mix(in srgb, #c9b98f 45%, var(--surface))" stroke="color-mix(in srgb, var(--ink) 30%, var(--surface))" stroke-width="1"/>`;
+    s += `<text x="${X(31.2)}" y="${Y(42.02)}" text-anchor="middle" font-size="30" font-style="italic" fill="var(--mute)" font-family="Inter, sans-serif">Karadeniz</text>`;
+    s += `<text x="${X(29.9)}" y="${Y(35.95)}" text-anchor="middle" font-size="30" font-style="italic" fill="var(--mute)" font-family="Inter, sans-serif">Akdeniz</text>`;
+    s += `<text x="${X(25.6) + 18}" y="${Y(37.9)}" font-size="30" font-style="italic" fill="var(--mute)" font-family="Inter, sans-serif">Ege</text>`;
+    B.forEach((b, i) => {
+      const mx = dayMax(b, day), c = mx ? COL[C.hazardLevel(mx.score)] : "var(--none)";
+      s += `<g data-i="${i}" style="cursor:pointer"><circle cx="${X(b.lon)}" cy="${Y(b.lat)}" r="16" fill="transparent"/>`;
+      if (i === sel) s += `<circle cx="${X(b.lon)}" cy="${Y(b.lat)}" r="16" fill="none" stroke="var(--ink)" stroke-width="3.5"/>`;
+      s += `<circle cx="${X(b.lon)}" cy="${Y(b.lat)}" r="9" fill="${c}" stroke="var(--surface)" stroke-width="2.5"/></g>`;
+    });
+    const sb = B[sel], below = sb.bolge === "Karadeniz" && Y(sb.lat) < 60;
+    s += `<text x="${Math.min(M.W - 70, Math.max(70, X(sb.lon)))}" y="${Y(sb.lat) + (below ? 46 : -26)}" text-anchor="middle" font-size="28" font-weight="750" fill="var(--ink)" stroke="var(--surface)" stroke-width="6" paint-order="stroke" stroke-linejoin="round" font-family="Inter, sans-serif">${sb.ad}</text>`;
+    $("map").innerHTML = s;
+    $("map").querySelectorAll("g[data-i]").forEach((g) => g.onclick = () => choose(+g.dataset.i, true));
+    const order = B.map((b, i) => ({ b, i, mx: dayMax(b, day) })).sort((a, c) => (c.mx?.score ?? -1) - (a.mx?.score ?? -1));
+    const shown = showAll ? order : order.slice(0, 6);
+    $("list").innerHTML = shown.map(rowHTML).join("");
+    $("list").querySelectorAll(".row").forEach((x) => x.onclick = () => choose(+x.dataset.i, true));
+    $("more").textContent = showAll ? "Daha az göster" : `Tüm ${B.length} plajı göster`;
+  }
+  function rowHTML({ b, i, mx }) {
+    const L = mx ? C.hazardLevel(mx.score) : null;
+    return `<button class="row" data-i="${i}"><span class="dot" style="background:${L ? COL[L] : "var(--none)"}"></span><span class="nm">${b.ad}<small>${b.il} · ${b.bolge}</small></span><span class="lv">${L ? `${L} · ${Math.ceil(mx.score)}` : "veri yok"}</span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  }
+
+  function paintStatus() {
+    const t = meta.saved.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    $("status").classList.toggle("off", !meta.live);
+    $("status-t").textContent = meta.live ? `Canlı veri · ${t}` : `Çevrimdışı · son kayıt ${t}`;
+  }
+
+  function paint() { $("pick-name").textContent = B[sel].ad; paintDays(); paintHero(); paintHours(); paintFactors(); paintMap(); }
+
+  function choose(i, scroll) {
+    sel = i; try { localStorage.setItem("akinti_plaj", B[i].ad); } catch (e) {}
+    history.replaceState(null, "", "#" + slug(B[i].ad));
+    closeSheet(); paint(); if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ---------- plaj seçici ----------
+  function sheetList(q = "") {
+    const n = q.trim().toLocaleLowerCase("tr");
+    const hit = (t) => t.toLocaleLowerCase("tr").includes(n) || slug(t).includes(slug(n));
+    const items = B.map((b, i) => ({ b, i, mx: dayMax(b, day) })).filter(({ b }) => !n || hit(b.ad) || hit(b.il));
+    const html = REGIONS.map(([r, title]) => {
+      const g = items.filter((x) => x.b.bolge === r).sort((a, c) => r === "Ege" ? c.b.lat - a.b.lat : a.b.lon - c.b.lon);
+      return g.length ? `<div class="grp">${title}</div>` + g.map(rowHTML).join("") : "";
+    }).join("");
+    $("sheet-list").innerHTML = html || `<p class="sub" style="padding:18px 2px">Bu adla bir plaj yok. Şimdilik ${B.length} kıyı noktası var; en yakın ilçeyi dene.</p>`;
+    $("sheet-list").querySelectorAll(".row").forEach((x) => x.onclick = () => choose(+x.dataset.i, true));
+  }
+  function openSheet() { $("sheet").hidden = $("sheet-bg").hidden = false; sheetList($("q").value); requestAnimationFrame(() => { $("sheet").classList.add("open"); $("sheet-bg").classList.add("open"); }); }
+  function closeSheet() { $("sheet").classList.remove("open"); $("sheet-bg").classList.remove("open"); setTimeout(() => { $("sheet").hidden = $("sheet-bg").hidden = true; }, 300); }
+  $("pick").onclick = openSheet; $("sheet-bg").onclick = closeSheet;
+  $("q").oninput = (e) => sheetList(e.target.value);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+  $("locate").onclick = () => {
+    if (!navigator.geolocation) { $("locate-t").textContent = "Konum bu tarayıcıda yok"; return; }
+    $("locate-t").textContent = "Konum alınıyor…";
+    navigator.geolocation.getCurrentPosition((p) => {
+      const { latitude: la, longitude: lo } = p.coords;
+      let best = 0, bd = Infinity;
+      B.forEach((b, i) => { const d = Math.hypot((b.lat - la) * 111, (b.lon - lo) * 111 * Math.cos(la * Math.PI / 180)); if (d < bd) { bd = d; best = i; } });
+      $("locate-t").textContent = `En yakın: ${B[best].ad} (${Math.round(bd)} km)`;
+      choose(best, true);
+    }, () => { $("locate-t").textContent = "Konum izni verilmedi; listeden seç"; }, { timeout: 10000, maximumAge: 600000 });
+  };
+  $("more").onclick = () => { showAll = !showAll; paintMap(); };
+
+  async function start() {
+    build(await load());
+    const now = istNow();
+    day = days()[0]; hour = +now.slice(11, 13);
+    const h = decodeURIComponent(location.hash.slice(1));
+    let pick = B.findIndex((b) => slug(b.ad) === h);
+    if (pick < 0) { try { const s = localStorage.getItem("akinti_plaj"); pick = B.findIndex((b) => b.ad === s); } catch (e) {} }
+    sel = pick >= 0 ? pick : B.findIndex((b) => b.ad === "Kilyos");
+    $("loading").hidden = true; $("app").hidden = false;
+    paintStatus(); paint();
+    if (pick < 0) openSheet();
+  }
+  window.addEventListener("hashchange", () => { const i = B.findIndex((b) => slug(b.ad) === location.hash.slice(1)); if (i >= 0 && i !== sel) choose(i); });
+  start().catch((e) => { $("loading").innerHTML = "Tahmin yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."; console.error(e); });
+})();
+</script>
+</body>
+</html>

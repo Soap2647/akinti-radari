@@ -1,0 +1,6 @@
+{
+  // Vatandaş için mobil akıntı tahmini: yayin/ klasörü Workers static assets olarak yayınlanır
+  "name": "akinti-radari",
+  "compatibility_date": "2026-11-29",
+  "assets": { "directory": "./yayin" }
+}

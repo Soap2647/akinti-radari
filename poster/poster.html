@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çeken Akıntı Radarı · Poster</title>
+<style>
+  @font-face { font-family: "Sitka"; src: url("fonts/SitkaVF.ttf") format("truetype"); font-weight: 400 700; font-style: normal; }
+  @font-face { font-family: "Sitka"; src: url("fonts/SitkaVF-Italic.ttf") format("truetype"); font-weight: 400 700; font-style: italic; }
+  @font-face { font-family: "Inter"; src: url("fonts/Inter.ttf") format("truetype"); font-weight: 100 900; }
+  @page { size: 594mm 841mm; margin: 0; }
+  :root {
+    --paper: #f6f4ef; --ink: #16181b; --ink2: #3b3f45; --mute: #6b6f75; --rule: #c7c2b8; --hair: #dcd7cc;
+    --red: #c4221a; --red-soft: #f3d9d5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 594mm; height: 841mm; }
+  body { background: var(--paper); color: var(--ink); font-family: "Sitka", Georgia, serif; font-optical-sizing: auto;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 594mm; height: 841mm; padding: 16mm 20mm 0; display: flex; flex-direction: column; overflow: hidden; }
+  b, strong { font-weight: 700; }
+  .sans { font-family: "Inter", Arial, sans-serif; }
+
+  /* üst künye */
+  .mast { display: flex; align-items: center; justify-content: space-between; border-top: 1.6mm solid var(--ink); border-bottom: .3mm solid var(--ink); padding: 2.6mm 0; }
+  .mast .ev { font-family: "Inter", sans-serif; font-size: 4.2mm; font-weight: 600; letter-spacing: .02em; }
+  .mast .ev span { color: var(--mute); font-weight: 400; }
+  .mast .logos { display: flex; gap: 5mm; align-items: center; }
+  .mast .logos img { height: 17mm; }
+
+  /* başlık */
+  .head { padding: 5mm 0 0; }
+  h1 { font-size: 40mm; line-height: .92; font-weight: 700; letter-spacing: -.012em; }
+  h1 .red { color: var(--red); }
+  .deck { font-style: italic; font-size: 9.4mm; line-height: 1.2; color: var(--ink2); margin-top: 3.5mm; max-width: 540mm; }
+  .byline { font-family: "Inter", sans-serif; font-size: 4mm; color: var(--ink2); margin-top: 4.5mm; padding: 2.2mm 0; border-top: .3mm solid var(--rule); border-bottom: .3mm solid var(--rule); }
+  .byline b { color: var(--ink); }
+  .byline .sep { color: var(--rule); margin: 0 3mm; }
+
+  /* ana fotoğraf */
+  .hero { margin-top: 5mm; }
+  .hero svg { display: block; width: 554mm; height: 150mm; }
+  .cap { font-family: "Inter", sans-serif; font-size: 3.5mm; line-height: 1.4; color: var(--mute); margin-top: 2mm; }
+  .cap b { color: var(--ink); font-weight: 600; }
+
+  /* ızgara */
+  .row { display: grid; gap: 0 10mm; margin-top: 5mm; padding-top: 3.5mm; border-top: .3mm solid var(--ink); }
+  .col { min-width: 0; }
+  .col + .col { border-left: .3mm solid var(--hair); padding-left: 10mm; margin-left: -.3mm; }
+  .kick { font-family: "Inter", sans-serif; font-size: 3.6mm; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
+  h2 { font-size: 9.4mm; line-height: 1.04; font-weight: 700; margin: 1mm 0 2.4mm; text-wrap: balance; }
+  h3 { font-size: 6mm; line-height: 1.15; font-weight: 700; margin: 3.4mm 0 1.2mm; }
+  p { font-size: 4.35mm; line-height: 1.36; color: var(--ink2); }
+  p + p { margin-top: 2mm; }
+  p b { color: var(--ink); }
+  .num { font-weight: 700; font-variant-numeric: lining-nums; }
+
+  /* problem */
+  .r-prob { grid-template-columns: 182mm 1fr; }
+  .stat { display: flex; align-items: flex-end; gap: 4mm; margin: 1mm 0 3mm; }
+  .stat .num { font-size: 34mm; line-height: .8; color: var(--red); }
+  .stat .lbl { font-size: 5.4mm; line-height: 1.2; padding-bottom: 1mm; }
+  .src { font-family: "Inter", sans-serif; font-size: 3.2mm; color: var(--mute); }
+  .map svg { display: block; width: 100%; height: auto; margin-top: 1mm; }
+
+  /* nasıl çalışır */
+  .r-how { grid-template-columns: 1fr 236mm; }
+  .step { display: grid; grid-template-columns: 11mm 1fr; gap: 0 2mm; padding: 2.6mm 0; border-top: .25mm solid var(--hair); }
+  .step:first-of-type { border-top: 0; padding-top: 0; }
+  .step .i { font-size: 10mm; line-height: .9; font-weight: 700; color: var(--red); }
+  .step h3 { margin: 0 0 .8mm; }
+  .step .when { font-family: "Inter", sans-serif; font-size: 3.3mm; font-weight: 600; color: var(--mute); margin-left: 2mm; letter-spacing: .02em; }
+  .pull { margin-top: 3mm; padding: 1mm 0 1mm 5mm; border-left: 1.2mm solid var(--red); font-style: italic; font-size: 6.4mm; line-height: 1.25; color: var(--ink); }
+  .pull span { display: block; font-style: normal; font-family: "Inter", sans-serif; font-size: 3.3mm; color: var(--mute); margin-top: 1.4mm; }
+  .shot img { display: block; width: 100%; border: .3mm solid var(--ink); }
+
+  /* kanıt */
+  .r-ev { grid-template-columns: 1fr 1fr 1fr; }
+  .units { margin-top: 2mm; font-family: "Inter", sans-serif; }
+  .units .lab { font-size: 3.4mm; font-weight: 600; color: var(--ink2); margin: 2.6mm 0 1mm; }
+  .units .u { display: grid; grid-template-columns: 34mm 1fr 10mm; align-items: center; gap: 2mm; font-size: 3.5mm; margin: .9mm 0; }
+  .units .u .v { font-family: "Sitka", serif; font-size: 6.2mm; font-weight: 700; text-align: right; }
+  .sq { display: flex; gap: 1.1mm; }
+  .sq i { width: 5.4mm; height: 5.4mm; border: .3mm solid var(--ink); }
+  .sq i.on { background: var(--ink); }
+  .sq.ai i.on { background: var(--red); border-color: var(--red); }
+  .ticks { display: flex; gap: 1mm; }
+  .ticks i { width: 1.4mm; height: 6mm; background: var(--mute); }
+  .ticks.ai i { background: var(--red); }
+  .big2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin: 2mm 0 2.4mm; }
+  .big2 .num { font-size: 19mm; line-height: .9; color: var(--ink); }
+  .big2 .num.r { color: var(--red); }
+  .big2 .d { font-family: "Inter", sans-serif; font-size: 3.5mm; line-height: 1.35; color: var(--ink2); margin-top: 1.4mm; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin: 2mm 0 2mm; }
+  .pair figure { position: relative; }
+  .pair img { display: block; width: 100%; }
+  .pair figcaption { font-family: "Inter", sans-serif; font-size: 3.2mm; color: var(--ink2); margin-top: 1mm; }
+  .pair figcaption b { color: var(--ink); }
+
+  /* özgünlük + saha */
+  .r-field { grid-template-columns: 182mm 1fr; }
+  table.cmp { width: 100%; border-collapse: collapse; font-family: "Inter", sans-serif; font-size: 3.6mm; margin-top: 1mm; }
+  table.cmp th { text-align: center; font-weight: 600; font-size: 3.3mm; color: var(--ink2); padding: 0 1mm 1.6mm; border-bottom: .3mm solid var(--ink); vertical-align: bottom; }
+  table.cmp th small { display: block; font-weight: 400; color: var(--mute); }
+  table.cmp th.us { color: var(--red); }
+  table.cmp td { padding: 1.7mm 1mm; border-bottom: .25mm solid var(--hair); text-align: center; color: var(--mute); }
+  table.cmp td:first-child { text-align: left; color: var(--ink); }
+  table.cmp td.us { color: var(--red); font-weight: 700; }
+  .field-grid { display: grid; grid-template-columns: 1fr 118mm; gap: 0 9mm; }
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2mm 0 3mm; border-top: .5mm solid var(--ink); }
+  .tl div { padding: 2mm 3mm 0 0; font-family: "Inter", sans-serif; font-size: 3.4mm; line-height: 1.35; color: var(--ink2); position: relative; }
+  .tl div::before { content: ""; position: absolute; top: -1.75mm; left: 0; width: 3mm; height: 3mm; border-radius: 50%; background: var(--paper); border: .5mm solid var(--ink); }
+  .tl div.now::before { background: var(--red); border-color: var(--red); }
+  .tl b { display: block; font-family: "Sitka", serif; font-size: 5mm; color: var(--ink); margin-bottom: .4mm; }
+  table.kpi { width: 100%; border-collapse: collapse; font-family: "Inter", sans-serif; font-size: 3.5mm; }
+  table.kpi td { padding: 1.5mm 0; border-bottom: .25mm solid var(--hair); color: var(--ink2); vertical-align: top; }
+  table.kpi td.v { font-family: "Sitka", serif; font-weight: 700; font-size: 5mm; color: var(--ink); white-space: nowrap; padding-right: 3mm; }
+  table.kpi tr:first-child td { border-top: .3mm solid var(--ink); }
+  .cost { font-size: 15mm; font-weight: 700; line-height: 1; margin: 1mm 0 1mm; }
+
+  /* sorular */
+  .r-faq { grid-template-columns: repeat(4, 1fr); }
+  .r-faq h3 { margin-top: 0; }
+  .r-faq p { font-size: 4.2mm; }
+
+  /* alt bant */
+  .foot { margin-top: auto; background: var(--ink); color: #f1eee7; margin-left: -20mm; margin-right: -20mm; padding: 5.5mm 20mm 5mm; display: grid; grid-template-columns: 1fr 44mm; gap: 10mm; }
+  .figs { display: grid; grid-template-columns: repeat(6, 1fr); border-top: .3mm solid #5d6066; }
+  .figs > div { padding: 2.6mm 5mm 0 0; }
+  .figs .num { font-size: 10mm; line-height: 1; color: #fff; }
+  .figs .num.r { color: #ff6a5c; }
+  .figs .d { font-family: "Inter", sans-serif; font-size: 3.6mm; line-height: 1.35; color: #c4c0b8; margin-top: 1.4mm; }
+  .figs .d b { display: block; color: #fff; font-weight: 650; margin-bottom: .4mm; }
+  .contrib { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 3mm; }
+  .contrib p { color: #d9d5cc; font-size: 4.1mm; margin: 0; }
+  .contrib p b { color: #fff; font-family: "Inter", sans-serif; font-size: 3.3mm; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .6mm; }
+  .refs { font-family: "Inter", sans-serif; font-size: 3mm; color: #8f8c86; margin-top: 3mm; padding-top: 2mm; border-top: .3mm solid #3a3d42; display: flex; justify-content: space-between; gap: 8mm; }
+  .refs i { font-style: italic; }
+  .qr { text-align: center; font-family: "Inter", sans-serif; }
+  .qr .box { background: #fff; padding: 2mm; }
+  .qr img { display: block; width: 100%; }
+  .qr p { color: #f1eee7; font-size: 3.4mm; line-height: 1.3; margin-top: 2mm; font-family: "Inter", sans-serif; }
+  .qr p b { display: block; font-size: 3.8mm; color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="mast">
+    <div class="ev">GAZİ AI TECH 2026 · Final sergisi <span>· çalışan prototip, stantta canlı</span></div>
+    <div class="logos"><img src="logo_kastamonu.png" alt="Kastamonu Üniversitesi"><img src="logo_gazi.png" alt="Gazi Üniversitesi"></div>
+  </header>
+
+  <section class="head">
+    <h1>Çeken Akıntı Radarı</h1>
+    <p class="deck">Denizde en sakin görünen yer, çoğu zaman en tehlikelisidir. Radar o yeri bir gün önceden hava verisiyle öngörür, o anda kamerada kırmızıyla çizer; kararı cankurtarana bırakır.</p>
+    <div class="byline">Proje yürütücüsü <b id="name">[Ad Soyad]</b><span class="sep">|</span>Kastamonu Üniversitesi, <span id="dept">[Bölüm]</span><span class="sep">|</span>Başvuru kodu <span id="code">[kod]</span><span class="sep">|</span>Alan <span id="field">[Alan]</span></div>
+  </section>
+
+  <figure class="hero">
+    <svg viewBox="0 255 1280 347" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <image href="hero_raw_048.jpg" x="0" y="0" width="1280" height="720" preserveAspectRatio="none"/>
+      <path d="M649,427 L645,422 L639,420 L619,420 L573,435 L520,448 L379,448 L336,456 L299,456 L284,460 L267,460 L220,472 L199,472 L184,476 L159,476 L127,486 L109,495 L80,499 L73,506 L72,522 L74,527 L80,532 L142,550 L172,554 L186,548 L199,547 L208,550 L220,558 L240,559 L280,543 L353,522 L398,500 L420,499 L451,491 L492,491 L530,476 L549,474 L620,449 L643,437 L648,432 Z" fill="#e0261d" fill-opacity=".46" stroke="#ff3b30" stroke-width="3.2" stroke-linejoin="round"/>
+      <g font-family="Inter, sans-serif" style="paint-order: stroke" stroke="#0b0d10" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round">
+        <line x1="652" y1="428" x2="748" y2="392" stroke="#fff" stroke-opacity="1" stroke-width="1.6"/>
+        <circle cx="652" cy="428" r="4" fill="#fff" stroke-width="0"/>
+        <text x="750" y="300" fill="#fff" font-family="Sitka, Georgia, serif" font-size="40" font-weight="700">Akıntı koridoru</text>
+        <text x="750" y="330" fill="#fff" font-size="17.5" font-weight="500">Dalga burada kırılmıyor; su sakin görünüyor</text>
+        <text x="750" y="352" fill="#fff" font-size="17.5" font-weight="500">ve yüzücüyü açığa çekiyor.</text>
+        <text x="750" y="381" fill="#ff8a7e" font-size="15.5" font-weight="700">Model bu videoyu eğitimde görmedi · 2,9 sn'de işaretledi</text>
+      </g>
+    </svg>
+    <figcaption class="cap"><b>Şekil 1.</b> Kameranın gördüğü: RipVIS test videosu 048, 4. saniye. Kırmızı alan yapay zekânın 3 saniye boyunca tutarlı bulduğu akıntı koridoru; ekran ve telsiz cankurtarana yalnız "Sektör 2, akıntı" der, görüntü kaydedilmez.</figcaption>
+  </figure>
+
+  <!-- PROBLEM -->
+  <section class="row r-prob">
+    <div class="col">
+      <div class="kick">Sorun</div>
+      <div class="stat"><span class="num">304</span><span class="lbl">can kaybı<br><span class="src">Karadeniz, 2012–2022</span></span></div>
+      <p>12 kıyı ilinde 648 kişi çeken akıntıya kapıldı; üçte biri çocuktu <span class="src">(Abdüsselam, 2023)</span>.</p>
+      <p>Akıntıda dalga kırılmaz, su <b>sakin görünür</b>; yüzücü en tehlikeli yeri en güvenli sanır. İl geneli yasak hangi plajın, hangi saatin tehlikeli olduğunu ayıramaz; cankurtaran da geniş kumsalın tamamına aynı anda bakamaz.</p>
+    </div>
+    <div class="col map">
+      <h2>Ölümler kıyıya eşit dağılmıyor</h2>
+      <svg viewBox="-12 -30 990 172" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+        <path d="M961.4,54.7 L955.4,65.5 L950.3,69.9 L949.2,74.2 L946.7,77.1 L943.1,77.7 L940.7,78.9 L931.8,85.4 L928.5,86.0 L925.0,87.6 L920.7,91.8 L917.3,93.2 L914.5,93.9 L909.7,96.2 L905.4,94.9 L899.3,99.2 L893.9,105.8 L890.5,106.5 L886.6,109.3 L882.2,111.4 L877.4,110.0 L861.6,119.1 L857.2,121.4 L853.3,122.7 L849.0,122.4 L842.5,116.8 L836.0,118.6 L833.3,119.2 L827.5,115.0 L825.2,114.9 L822.4,113.3 L819.3,114.3 L814.9,114.2 L807.6,108.5 L804.6,104.9 L799.0,104.0 L798.3,104.8 L793.8,107.6 L791.4,108.2 L788.1,110.0 L784.2,107.7 L780.3,107.0 L777.5,108.9 L770.8,110.7 L760.8,111.2 L758.4,113.1 L751.5,114.8 L750.9,115.7 L748.5,117.8 L747.1,119.1 L745.7,119.7 L743.6,120.1 L741.9,117.9 L740.5,117.4 L737.1,118.7 L733.2,122.3 L726.7,123.3 L721.9,122.3 L717.6,123.2 L712.9,120.0 L707.9,120.9 L700.4,119.0 L687.9,115.5 L683.7,114.4 L681.9,112.6 L676.7,109.0 L674.7,103.1 L672.9,103.5 L670.2,102.6 L668.2,101.9 L665.8,104.8 L664.0,109.1 L662.9,110.4 L661.4,111.3 L657.2,111.3 L653.9,108.8 L650.6,107.2 L647.5,104.2 L644.4,103.6 L642.0,102.6 L637.6,100.2 L626.6,99.7 L622.1,97.5 L620.4,95.1 L619.0,87.5 L605.7,79.9 L593.3,78.4 L590.4,77.6 L588.4,78.4 L588.1,80.6 L587.7,81.5 L586.4,84.3 L581.8,88.7 L576.8,91.0 L574.7,89.8 L572.6,89.4 L571.5,87.8 L570.2,86.9 L568.7,86.1 L568.4,83.9 L567.8,82.7 L562.0,80.1 L558.3,74.4 L553.1,68.8 L552.0,65.6 L552.2,61.8 L553.1,59.2 L552.0,52.2 L545.8,44.9 L541.3,42.0 L540.2,42.8 L538.1,45.8 L537.2,50.4 L536.4,48.7 L537.7,44.1 L539.0,43.3 L539.8,42.1 L538.1,41.8 L533.3,44.9 L523.6,48.5 L516.1,51.1 L511.3,52.0 L504.5,50.5 L499.4,46.7 L494.9,45.3 L489.3,42.6 L484.9,38.8 L483.2,35.9 L483.8,34.5 L479.8,30.4 L475.5,23.7 L475.1,20.3 L476.1,15.8 L478.4,13.0 L484.3,13.3 L482.8,11.2 L480.9,10.6 L478.9,12.1 L475.9,12.8 L471.4,9.8 L471.8,8.5 L470.4,6.9 L469.3,5.8 L468.5,5.9 L467.4,5.9 L464.2,5.1 L462.0,11.4 L457.1,15.8 L453.0,18.8 L445.2,20.4 L432.7,18.9 L429.4,17.5 L418.0,20.2 L383.7,17.6 L380.3,17.2 L360.5,14.2 L350.8,13.9 L342.6,13.1 L318.9,23.3 L312.8,26.8 L306.7,27.7 L303.2,29.0 L300.0,29.1 L294.3,31.4 L291.3,30.6 L287.6,32.3 L285.6,33.3 L283.5,33.9 L277.4,37.3 L274.7,40.1 L273.1,40.6 L272.1,39.4 L271.4,40.1 L270.5,41.2 L269.8,42.1 L263.1,43.0 L261.6,45.7 L255.5,53.8 L246.4,57.4 L242.9,60.0 L217.9,75.2 L205.8,79.8 L204.2,82.1 L200.4,82.7 L197.9,84.6 L199.6,86.4 L199.8,88.2 L198.9,91.1 L198.6,94.8 L196.9,97.5 L190.3,103.2 L186.7,104.8 L186.4,105.6 L185.4,105.7 L184.3,105.2 L180.4,105.7 L177.9,105.2 L175.3,106.5 L149.6,105.8 L146.0,102.8 L118.8,94.9 L114.8,93.4 L113.0,95.4 L111.6,95.8 L110.6,97.7 L108.9,98.6 L106.0,100.3 L85.0,100.1 L50.2,93.6 L34.9,91.1 L33.7,92.1 L28.5,93.8 L23.9,99.7 L25.3,102.1 L23.4,107.4 L20.7,111.2 L19.8,113.2 L20.5,115.7 L21.2,116.4 L21.1,116.6 L25.0,119.0 L28.0,122.3 L33.8,125.6 L36.8,126.7 L38.5,128.0 L40.0,129.8 L40,170 L962,170 L962,54.7 Z" fill="#e7e2d7"/>
+        <path d="M11.9,88.3 L19.7,90.2 L20.1,90.6 L21.1,90.5 L22.1,89.4 L25.8,90.4 L26.2,94.0 L23.9,97.5 L21.8,98.6 L22.6,100.0 L23.5,101.6 L24.0,102.0 L23.6,103.0 L23.1,105.0 L21.9,108.4 L20.5,110.1 L18.5,111.0 L17.8,112.4 L17.9,113.3 L18.2,114.2 L17.4,114.8 L15.1,114.1 L14.3,114.3 L13.4,115.4 L11.2,116.6 L7.5,117.5 L6.7,118.2 L5.4,118.8 L2.7,118.4 L1.5,117.1 L1.5,117.1 L-12,117 L-12,88 Z" fill="#e7e2d7"/>
+        <path d="M961.4,54.7 L955.4,65.5 L950.3,69.9 L949.2,74.2 L946.7,77.1 L943.1,77.7 L940.7,78.9 L931.8,85.4 L928.5,86.0 L925.0,87.6 L920.7,91.8 L917.3,93.2 L914.5,93.9 L909.7,96.2 L905.4,94.9 L899.3,99.2 L893.9,105.8 L890.5,106.5 L886.6,109.3 L882.2,111.4 L877.4,110.0 L861.6,119.1 L857.2,121.4 L853.3,122.7 L849.0,122.4 L842.5,116.8 L836.0,118.6 L833.3,119.2 L827.5,115.0 L825.2,114.9 L822.4,113.3 L819.3,114.3 L814.9,114.2 L807.6,108.5 L804.6,104.9 L799.0,104.0 L798.3,104.8 L793.8,107.6 L791.4,108.2 L788.1,110.0 L784.2,107.7 L780.3,107.0 L777.5,108.9 L770.8,110.7 L760.8,111.2 L758.4,113.1 L751.5,114.8 L750.9,115.7 L748.5,117.8 L747.1,119.1 L745.7,119.7 L743.6,120.1 L741.9,117.9 L740.5,117.4 L737.1,118.7 L733.2,122.3 L726.7,123.3 L721.9,122.3 L717.6,123.2 L712.9,120.0 L707.9,120.9 L700.4,119.0 L687.9,115.5 L683.7,114.4 L681.9,112.6 L676.7,109.0 L674.7,103.1 L672.9,103.5 L670.2,102.6 L668.2,101.9 L665.8,104.8 L664.0,109.1 L662.9,110.4 L661.4,111.3 L657.2,111.3 L653.9,108.8 L650.6,107.2 L647.5,104.2 L644.4,103.6 L642.0,102.6 L637.6,100.2 L626.6,99.7 L622.1,97.5 L620.4,95.1 L619.0,87.5 L605.7,79.9 L593.3,78.4 L590.4,77.6 L588.4,78.4 L588.1,80.6 L587.7,81.5 L586.4,84.3 L581.8,88.7 L576.8,91.0 L574.7,89.8 L572.6,89.4 L571.5,87.8 L570.2,86.9 L568.7,86.1 L568.4,83.9 L567.8,82.7 L562.0,80.1 L558.3,74.4 L553.1,68.8 L552.0,65.6 L552.2,61.8 L553.1,59.2 L552.0,52.2 L545.8,44.9 L541.3,42.0 L540.2,42.8 L538.1,45.8 L537.2,50.4 L536.4,48.7 L537.7,44.1 L539.0,43.3 L539.8,42.1 L538.1,41.8 L533.3,44.9 L523.6,48.5 L516.1,51.1 L511.3,52.0 L504.5,50.5 L499.4,46.7 L494.9,45.3 L489.3,42.6 L484.9,38.8 L483.2,35.9 L483.8,34.5 L479.8,30.4 L475.5,23.7 L475.1,20.3 L476.1,15.8 L478.4,13.0 L484.3,13.3 L482.8,11.2 L480.9,10.6 L478.9,12.1 L475.9,12.8 L471.4,9.8 L471.8,8.5 L470.4,6.9 L469.3,5.8 L468.5,5.9 L467.4,5.9 L464.2,5.1 L462.0,11.4 L457.1,15.8 L453.0,18.8 L445.2,20.4 L432.7,18.9 L429.4,17.5 L418.0,20.2 L383.7,17.6 L380.3,17.2 L360.5,14.2 L350.8,13.9 L342.6,13.1 L318.9,23.3 L312.8,26.8 L306.7,27.7 L303.2,29.0 L300.0,29.1 L294.3,31.4 L291.3,30.6 L287.6,32.3 L285.6,33.3 L283.5,33.9 L277.4,37.3 L274.7,40.1 L273.1,40.6 L272.1,39.4 L271.4,40.1 L270.5,41.2 L269.8,42.1 L263.1,43.0 L261.6,45.7 L255.5,53.8 L246.4,57.4 L242.9,60.0 L217.9,75.2 L205.8,79.8 L204.2,82.1 L200.4,82.7 L197.9,84.6 L199.6,86.4 L199.8,88.2 L198.9,91.1 L198.6,94.8 L196.9,97.5 L190.3,103.2 L186.7,104.8 L186.4,105.6 L185.4,105.7 L184.3,105.2 L180.4,105.7 L177.9,105.2 L175.3,106.5 L149.6,105.8 L146.0,102.8 L118.8,94.9 L114.8,93.4 L113.0,95.4 L111.6,95.8 L110.6,97.7 L108.9,98.6 L106.0,100.3 L85.0,100.1 L50.2,93.6 L34.9,91.1 L33.7,92.1 L28.5,93.8 L23.9,99.7 L25.3,102.1 L23.4,107.4 L20.7,111.2 L19.8,113.2 L20.5,115.7 L21.2,116.4 L21.1,116.6 L25.0,119.0 L28.0,122.3 L33.8,125.6 L36.8,126.7 L38.5,128.0 L40.0,129.8" fill="none" stroke="#16181b" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M11.9,88.3 L19.7,90.2 L20.1,90.6 L21.1,90.5 L22.1,89.4 L25.8,90.4 L26.2,94.0 L23.9,97.5 L21.8,98.6 L22.6,100.0 L23.5,101.6 L24.0,102.0 L23.6,103.0 L23.1,105.0 L21.9,108.4 L20.5,110.1 L18.5,111.0 L17.8,112.4 L17.9,113.3 L18.2,114.2 L17.4,114.8 L15.1,114.1 L14.3,114.3 L13.4,115.4 L11.2,116.6 L7.5,117.5 L6.7,118.2 L5.4,118.8 L2.7,118.4 L1.5,117.1 L1.5,117.1" fill="none" stroke="#16181b" stroke-width="1.1"/>
+        <text x="300" y="-8" fill="#9aa1a8" font-family="Sitka, Georgia, serif" font-style="italic" font-size="17">Karadeniz</text>
+        <g fill="#c4221a" fill-opacity=".85">
+          <circle cx="64.4" cy="97" r="13.3"/><circle cx="104.9" cy="99" r="18"/><circle cx="145.3" cy="104.5" r="14.4"/><circle cx="177.5" cy="106" r="12.1"/><circle cx="560.2" cy="81.5" r="18"/>
+        </g>
+        <g font-size="10.5" fill="#16181b">
+          <text x="40" y="134" text-anchor="middle"><tspan font-weight="700">Şile</tspan> 6</text>
+          <text x="100" y="70" text-anchor="middle"><tspan font-weight="700">Kandıra</tspan> 11</text>
+          <text x="150" y="137" text-anchor="middle"><tspan font-weight="700">Karasu</tspan> 7</text>
+          <text x="200" y="84"><tspan font-weight="700">Akçakoca</tspan> 5</text>
+          <text x="560" y="121" text-anchor="middle"><tspan font-weight="700">Atakum</tspan> 11</text>
+        </g>
+        <circle cx="385" cy="17.2" r="6" fill="#f6f4ef" stroke="#16181b" stroke-width="1.8"/>
+        <line x1="385" y1="10" x2="385" y2="-14" stroke="#16181b" stroke-width=".8"/>
+        <text x="390" y="-17" font-size="10.5" fill="#16181b"><tspan font-weight="700">Pilot: İnebolu–Abana</tspan></text>
+        <g font-size="9.6" fill="#3b3f45">
+          <text x="640" y="-12"><tspan font-weight="700" fill="#16181b">Pilot neden burada?</tspan> Pilotun işi yöntemi ölçmek:</text>
+          <text x="640" y="2">üniversite sahaya yakın; Kastamonu'da kapılanların</text>
+          <text x="640" y="16">%60'tan fazlası ölüyor. Ölçütler tutarsa kamera</text>
+          <text x="640" y="30">doğrudan bu 5 ilçeye gider.</text>
+        </g>
+      </svg>
+      <p class="cap" style="margin-top:1.2mm"><b>Şekil 2.</b> Konum için haberlerden tek tek doğruladığımız 80 boğulma, 2018–2025 yazları (yukarıdaki 304'ten ayrı bir derleme). En çok olay görülen 5 ilçe: <b>80 olayın 40'ı bu ilçelerde.</b> Kamera her metreye değil, bu plajlara.</p>
+    </div>
+  </section>
+
+  <!-- NASIL ÇALIŞIR -->
+  <section class="row r-how">
+    <div class="col">
+      <div class="kick">Çözüm</div>
+      <h2>İki katman, tek karar ekranı</h2>
+      <div class="step"><div class="i">1</div><div><h3>Tahmin<span class="when">bir gün önce · tüm kıyı · cihazsız</span></h3>
+        <p>Hava servisi (Open-Meteo) yalnız ham dalga ve rüzgâr verir, akıntı vermez. Tehlikeyi <b>kendi formülümüz</b> hesaplar: plajın baktığı yön, dalganın geliş açısı, periyot ve rüzgâr. Yeni kıyı eklemek bir koordinat demek.</p></div></div>
+      <div class="step"><div class="i">2</div><div><h3>Kamera<span class="when">gün boyu · yalnız sıcak noktalar</span></h3>
+        <p>Yapay zekâ akıntıyı piksel piksel işaretler; <b>3 saniye</b> tutarlı değilse alarm yok, köpük ve gölge elenir. Kamera kıyı gerisinde 10–15 m yükseğe, mevcut bir yapıya bağlanır.</p></div></div>
+      <div class="step"><div class="i">3</div><div><h3>Cankurtaran<span class="when">anında · karar insanda</span></h3>
+        <p>Ekranda kırmızı koridor, telsize sektör anonsu. Tahmin "yarın 14.00 Kandıra yüksek" diye önceliği söyler. Sistem <b>asla "güvenli" demez</b>.</p></div></div>
+      <blockquote class="pull">Tahmin kamerayı susturmaz, yalnız önceliği söyler. Kamera eşiğini tahmine göre düşürmeyi denedik; yanlış alarm ekledi, eşik sabit kaldı.<span>İki katmanın birbirine karışmaması bilinçli bir tasarım kararı.</span></blockquote>
+    </div>
+    <div class="col shot">
+      <img src="site_canli.png" alt="Canlı kıyı tahmini sitesi">
+      <p class="cap"><b>Şekil 3.</b> Stantta açık canlı site: 29 Karadeniz kıyısı, 96 saat, 0 donanım. Sağda bir sayının nasıl hesaplandığı adım adım görünür: API'den gelen ham dalga ve rüzgâr, kıyı yönü, formülün her terimi. Boğulma riski ayrıca sıcaklık ve tatille çarpılır; aralıkta tehlike yüksek olsa da denizde kimse olmadığı için risk sıfır çıkar.</p>
+    </div>
+  </section>
+
+  <!-- KANIT -->
+  <section class="row r-ev">
+    <div class="col">
+      <div class="kick">Yapay zekânın rolü</div>
+      <h2>Kural yetmiyor, model görüyor</h2>
+      <p>Akıntının tek bir rengi ya da eşiği yok. Aynı test videolarında, aynı 3 saniye kuralıyla yapay zekâsız klasik yöntemle (optik akış) yarıştırdık.</p>
+      <div class="units">
+        <div class="lab">10 akıntılı test videosunda bulunan</div>
+        <div class="u"><span>Klasik kural</span><span class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="v">5</span></div>
+        <div class="u"><b>Yapay zekâ</b><span class="sq ai"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="v" style="color:var(--red)">8</span></div>
+        <div class="lab">Akıntısız 5,5 dakikada boşuna alarm</div>
+        <div class="u"><span>Klasik kural</span><span class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="v">15</span></div>
+        <div class="u"><b>Yapay zekâ</b><span class="ticks ai"><i></i><i></i></span><span class="v" style="color:var(--red)">2</span></div>
+      </div>
+      <p style="margin-top:2.4mm">Model 18 bin akıntı karesiyle eğitildi, tek sınıfı akıntı. Küçük sürümü aynı 8 akıntıyı iki kat hızlı buldu.</p>
+    </div>
+    <div class="col">
+      <div class="kick">Tahmin tutuyor mu?</div>
+      <h2>Tehlike arttıkça boğulma artıyor</h2>
+      <div class="big2">
+        <div><div class="num r">×1,31</div><div class="d">Tehlike 10 puan arttığında Karadeniz'de boğulma olasılığı (70 olay, p = 0,003)</div></div>
+        <div><div class="num">×1,65</div><div class="d">Aynı formül, hiç dokunmadan ABD resmî kayıtlarında (291 olay)</div></div>
+      </div>
+      <p>Her olayı aynı plajın aynı ayı ve haftanın aynı günüyle kıyasladık; böylece "kalabalık gün zaten çok boğulma demek" tuzağına düşmedik.</p>
+      <p><b>Hibrit yapay zekâ:</b> dalga tehlikesini fizik formülü hesaplar, çünkü az veriyle öğrenen modeller onu geçemedi. Boğulma riskini ise Karadeniz kayıtlarından <b>öğrenen bir model</b> hesaplar: tehlikeyi sıcaklık, tatil ve güneşle birleştirir.</p>
+    </div>
+    <div class="col">
+      <div class="kick">Sorumlu yapay zekâ</div>
+      <h2>Kimse kaydedilmez, kimse tanınmaz</h2>
+      <div class="pair">
+        <figure><img src="gizlilik_yakin_once.jpg" alt="Ham kare"><figcaption><b>Cihaz belleğinde.</b> İşlenir, silinir.</figcaption></figure>
+        <figure><img src="gizlilik_yakin_sonra.jpg" alt="Kişileri bulanık kare"><figcaption><b>Diske yazılan.</b> Kişiler bulanık.</figcaption></figure>
+      </div>
+      <p>Canlı tespit hiçbir kare kaydetmez; dışarı yalnız uyarı metni çıkar. Akıntı modelinin insan sınıfı yok.</p>
+      <p>Veri seti için saklanacak karede kişiler cihazda, diske yazılmadan bulanıklaştırılır: bu karede <b>13/13</b>, elle kontrolde <b>22/22</b>. Uzaktaki küçük figürler için kumsala kalıcı gizlilik bölgesi çizilir.</p>
+    </div>
+  </section>
+
+  <!-- ÖZGÜNLÜK + SAHA -->
+  <section class="row r-field">
+    <div class="col">
+      <div class="kick">Özgünlük</div>
+      <h2>İkisini birleştiren ilk sistem</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>Tahmin<small>NOAA, Haeundae</small></th><th>Kamera<small>SightBit, WebCOOS</small></th><th class="us">Radar<small>bu proje</small></th></tr></thead>
+        <tbody>
+          <tr><td>Gün öncesi saatlik tahmin</td><td>var</td><td>yok</td><td class="us">var</td></tr>
+          <tr><td>Anlık koridor haritası</td><td>yok</td><td>var</td><td class="us">var</td></tr>
+          <tr><td>Karadeniz ölümleriyle sınandı</td><td>yok</td><td>yok</td><td class="us">var</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col">
+      <div class="kick">Uygulanabilirlik</div>
+      <h2>2027 yazı: önce gölgede ölç, sonra uyar</h2>
+      <div class="field-grid">
+        <div>
+          <div class="tl">
+            <div class="now"><b>Montaj</b>Mevcut ruhsatlı yapıya, 1 günde; kumsala direk yok.</div>
+            <div><b>Faz 1</b>Gölge mod: uyarı vermez, cankurtaranla kıyaslanır.</div>
+            <div><b>Faz 2</b>Ölçütler tutarsa telsiz ve uyarı lambası.</div>
+            <div><b>Yayılma</b>Olayların toplandığı 5 ilçe.</div>
+          </div>
+          <div class="cost">~35 bin ₺ <span class="src" style="font-size:3.6mm; font-weight:400">plaj başına, kurulu</span></div>
+          <p style="font-size:4mm">Çekirdek donanım ≈22.800 ₺; veri ≈52 ₺/ay, çünkü video gitmez, yalnız metin gider.</p>
+        </div>
+        <div>
+          <table class="kpi">
+            <tr><td class="v">≥ %80</td><td>akıntı yakalama</td></tr>
+            <tr><td class="v">≤ 2 / saat</td><td>yanlış alarm; testte 5,5 dakikada 2 idi, sahada saatlik ölçülecek</td></tr>
+            <tr><td class="v">≤ 5 sn</td><td>ilk uyarı (testte medyan 2,9 sn)</td></tr>
+            <tr><td class="v">%100</td><td>saklanan karede anonimlik</td></tr>
+          </table>
+          <p class="src" style="margin-top:1.6mm">Açık sınır: Türk kıyısında sabit kamera verisi, gerçek menzil ve uç cihaz hızı pilotta ölçülecek.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SORULAR -->
+  <section class="row r-faq">
+    <div class="col"><h3>Her sahile cihaz mı kurulacak?</h3><p><b>Hayır.</b> Tahmin tüm kıyıyı cihazsız kapsar. Kamera yalnız olayların toplandığı plajlara: olayların yarısı 5 ilçede.</p></div>
+    <div class="col"><h3>Kamera ne kadar uzağı görür?</h3><p>10–15 m yükseklikten, 102° geniş açılı lensle hedef kamera başına <b>100–150 m</b> kumsal. Gerçek menzil pilotun ilk ölçümü.</p></div>
+    <div class="col"><h3>Neden Karadeniz?</h3><p>Çünkü ölümler burada. Yöntem denize bağlı değil: aynı formül ABD'nin 68 kıyısında <b>291 olayda</b> da çalıştı.</p></div>
+    <div class="col"><h3>Telefonla yapılamaz mı?</h3><p>Göz hizasından koridor kırılan dalganın arkasında kalır ve biri saatlerce izlemeli. Kamera yüksekten, yorulmadan bakar; telefon uyarının geldiği yerdir.</p></div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <div class="figs">
+        <div><div class="num r">29 plaj</div><div class="d"><b>Cihaz kurmadan tahmin.</b>Karadeniz'de 29 plaj için yarının akıntı tehlikesi, saat saat.</div></div>
+        <div><div class="num">10'da 8</div><div class="d"><b>İlk kez gördüğü videoda.</b>Yapay zekâ, eğitimde hiç görmediği 10 akıntının 8'ini yakaladı.</div></div>
+        <div><div class="num">~3 sn</div><div class="d"><b>Hızlı uyarı.</b>Akıntı görüntüye girdikten sonra uyarı genelde 3 saniye içinde geliyor.</div></div>
+        <div><div class="num">15 → 2</div><div class="d"><b>Boşuna öten alarm az.</b>Akıntısız kayıtta klasik yöntem 15 kez yanlış alarm verdi, yapay zekâ 2 kez.</div></div>
+        <div><div class="num r">%31</div><div class="d"><b>Tahmin gerçekle örtüşüyor.</b>Tehlike puanı 10 arttığında Karadeniz'de boğulma olasılığı %31 artıyor.</div></div>
+        <div><div class="num">35 bin ₺</div><div class="d"><b>Bir plaj için.</b>Kamera kurulu hâliyle yaklaşık bu kadar; aylık veri gideri 52 ₺.</div></div>
+      </div>
+      <div class="contrib">
+        <p><b>Toplumsal katkı</b>Cankurtaranın sakin görünen koridoru birkaç saniye erken fark etmesi can kurtarır; kör il geneli yasağın yerine plaj ve saat ayrımı gelir.</p>
+        <p><b>Bilimsel katkı</b>Türkiye kıyısından ilk açık, etiketli ve anonim akıntı video veri seti; kod açık kaynak.</p>
+      </div>
+      <div class="refs"><div><b>Kaynaklar:</b> Abdüsselam M.S. (2023) <i>Afet ve Risk Dergisi</i> 6(2):535–547 · Dumitriu A. ve ark. (2025) <i>RipVIS</i>, CVPR · NOAA NCEI Storm Events · ERA5 ve Open-Meteo (CC BY 4.0) · Ultralytics YOLO11 (AGPL-3.0). Teknik ayrıntılar A4 teknik özette.</div><div>TRL 4 · 2026</div></div>
+    </div>
+    <div class="qr">
+      <div class="box" id="qr"><img src="qr_navy.png" alt="Uygulama, proje sayfası ve kaynak kod QR kodu"></div>
+      <p><b>Telefonla okutun</b>uygulama · proje · kod</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

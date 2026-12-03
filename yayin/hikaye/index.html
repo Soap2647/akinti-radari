@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="icon" href="../ikon.svg" type="image/svg+xml">
+<meta name="description" content="Çeken Akıntı Radarı: plajlar için gün öncesi akıntı tahmini ve anlık kamera tespiti. GAZİ AI TECH 2026.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çeken Akıntı Radarı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Düzen: üstte yapışkan WebGL sahnesi, üstünden kayan sahne kartları (ham video → teknik çizim → su altı → plan);
+     ardından kanıtlar düz akışta. Tek görsel dünya: derin su ve mavi kopya kâğıdı, cankurtaran bayrağının kırmızı/sarısı. */
+  :root {
+    color-scheme: dark;
+    --abyss: #031726;   /* derin su: sayfa zemini */
+    --sheet: #0a2f52;   /* mavi kopya kâğıdı */
+    --line: #d6f1ff;    /* çizim çizgisi, ana metin */
+    --mist: #8fb3c9;    /* ikincil metin */
+    --rip: #ff4b3e;     /* akıntı koridoru (paneldeki kırmızı) */
+    --flag: #ffd23f;    /* cankurtaran bayrağı sarısı */
+    --panel: rgba(3, 23, 38, 0.8);
+    --rule: rgba(214, 241, 255, 0.22);
+    --font-display: "Big Shoulders Display", "Arial Narrow", "Segoe UI", sans-serif;
+    --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  html { background: var(--abyss); }
+  body { background: var(--abyss); color: var(--line); font-family: var(--font-body); font-size: 17px; line-height: 1.55; }
+  a { color: var(--line); }
+  a:focus-visible, button:focus-visible, video:focus-visible { outline: 2px solid var(--flag); outline-offset: 3px; }
+  .mono { font-family: var(--font-mono); }
+
+  .cta { display: inline-block; margin: 6px 0 14px; padding: 11px 16px; border-radius: 12px; background: var(--rip); color: #fff; font-weight: 600; text-decoration: none; }
+  /* ---------- Hikâye sahnesi ---------- */
+  #story { position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abyss);
+           --bp: 0; --map: 0; --under: 0; --plan: 0; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fallback { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+  .no-gl .fallback { display: block; }
+  #src-video { display: none; }
+
+  /* Teknik çizim çerçevesi: bölge harfleri/rakamları, antet kutusu, oylama grafiği (yalnız --bp ile görünür) */
+  .frame { position: absolute; pointer-events: none; opacity: var(--bp);
+           inset: calc(env(safe-area-inset-top, 0px) + 10px) max(10px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px));
+           border: 1px solid var(--rule); }
+  .frame .zones { position: absolute; display: flex; justify-content: space-around; font: 500 10px var(--font-mono); color: var(--mist); }
+  .frame .zones.top { inset: 2px 0 auto 0; }
+  .frame .zones.side { inset: 0 auto 0 4px; flex-direction: column; }
+  .titleblock { position: absolute; pointer-events: none; opacity: var(--bp);
+                top: calc(env(safe-area-inset-top, 0px) + 28px); left: max(28px, calc(env(safe-area-inset-left, 0px) + 18px));
+                width: 21rem; background: rgba(10, 47, 82, 0.88); border: 1px solid var(--line);
+                font: 400 11px/1.3 var(--font-mono); color: var(--line); display: grid; grid-template-columns: 5.2rem 1fr; }
+  .titleblock > * { padding: 4px 8px; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .titleblock .k { color: var(--mist); border-right: 1px solid var(--rule); letter-spacing: 0.06em; }
+  .titleblock .head { grid-column: 1 / -1; font: 800 20px/1 var(--font-display); letter-spacing: 0.04em; padding: 8px; }
+  .titleblock > :nth-last-child(-n+2) { border-bottom: 0; }
+  .votebox { position: absolute; pointer-events: none; opacity: var(--bp);
+             left: max(28px, calc(env(safe-area-inset-left, 0px) + 18px)); top: calc(env(safe-area-inset-top, 0px) + 224px); width: 21rem;
+             background: rgba(10, 47, 82, 0.88); border: 1px solid var(--line); padding: 8px 10px; display: grid; gap: 6px;
+             font: 400 11px/1.3 var(--font-mono); color: var(--mist); }
+  .votebox b { color: var(--line); font-weight: 600; }
+  #votes { position: relative; height: 46px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--rule); }
+  #votes i { flex: 1; height: 50%; background: var(--mist); opacity: 0.45; }
+  #votes i.on { background: var(--rip); opacity: 1; }
+  #votes::after { content: ""; position: absolute; left: 0; right: 0; bottom: 25%; border-top: 1px dashed var(--flag); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .sw { display: inline-block; width: 18px; height: 9px; vertical-align: middle; margin-right: 5px; }
+  .sw.hatch { background: repeating-linear-gradient(135deg, var(--rip) 0 2px, transparent 2px 5px); outline: 1.5px solid var(--rip); }
+  .sw.dash { border-top: 2px dashed var(--flag); height: 0; }
+  .maplegend { position: absolute; pointer-events: none; opacity: var(--map); left: max(28px, calc(env(safe-area-inset-left, 0px) + 18px)); bottom: 28px;
+               background: rgba(10, 47, 82, 0.88); border: 1px solid var(--line); padding: 8px 10px; font: 400 11px/1.4 var(--font-mono); color: var(--mist); }
+  .maplegend .sw.iso { border-top: 1px solid var(--line); height: 0; }
+  .maplegend .sw.shore { border-top: 2px solid var(--flag); height: 0; }
+
+  /* 3B etiketler: konumu motor verir (transform), içerik kendi ofsetini taşır */
+  .tag { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+  .tag::before { content: ""; position: absolute; width: 7px; height: 7px; left: -3.5px; top: -3.5px; border-radius: 50%; background: var(--line); }
+  .tag span { position: absolute; left: 0; bottom: 10px; transform: translateX(-50%); white-space: nowrap;
+              font: 500 12px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--line);
+              background: rgba(3, 23, 38, 0.82); border: 1px solid var(--rule); padding: 5px 7px; }
+  .tag.rip::before { background: var(--rip); } .tag.rip span { border-color: var(--rip); }
+  .tag.flag::before { background: var(--flag); } .tag.flag span { border-color: var(--flag); color: var(--flag); }
+
+  /* Sahne kartları */
+  .steps { position: relative; margin-top: -100vh; margin-top: -100svh; z-index: 2; pointer-events: none; }
+  .step { min-height: 115vh; min-height: 115svh; display: flex; align-items: center;
+          padding-block: 12vh; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .card { pointer-events: auto; max-width: 28rem; margin-left: auto; margin-right: clamp(0px, 4vw, 64px); background: var(--panel);
+          -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--rule); padding: 20px 22px; display: grid; gap: 10px; min-width: 0; }
+  .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--flag); }
+  .card h2 { font: 800 clamp(1.9rem, 4.2vw, 2.7rem)/1.02 var(--font-display); letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+  .card p { margin: 0; max-width: 62ch; }
+  .card .note { font: 400 13px/1.45 var(--font-mono); color: var(--mist); }
+  .card .note .sw { margin-left: 2px; }
+  .rip-t { color: var(--rip); } .flag-t { color: var(--flag); }
+
+  .step.hero { position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100svh; align-items: flex-end; padding-block: 8vh 9vh; }
+  .hero-in { pointer-events: auto; display: grid; gap: 14px; max-width: 46rem; margin-left: clamp(0px, 4vw, 64px); }
+  .hero-in::before { content: ""; position: absolute; inset: auto 0 0 0; height: 60%; z-index: -1; pointer-events: none;
+                     background: linear-gradient(to top, rgba(3, 23, 38, 0.92), rgba(3, 23, 38, 0)); }
+  .kicker { font: 500 13px/1 var(--font-mono); letter-spacing: 0.14em; color: var(--flag); }
+  .hero h1 { font: 800 clamp(3.2rem, 9vw, 6.6rem)/0.86 var(--font-display); letter-spacing: 0.005em; margin: 0; text-wrap: balance; }
+  .hero .ask { font: 500 clamp(1.15rem, 2.4vw, 1.5rem)/1.35 var(--font-body); margin: 0; max-width: 34ch; }
+  .kiosk-start { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; color: var(--mist); background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 8px 14px; cursor: pointer; justify-self: start; }
+  html.kiosk .hint, html.kiosk .kiosk-start { display: none; }
+  html.kiosk, html.kiosk * { cursor: none; }
+  html.kiosk #kiosk-bar, html.kiosk #kiosk-bar * { cursor: pointer; }
+  .hint { font: 500 12px/1 var(--font-mono); letter-spacing: 0.14em; color: var(--mist); display: flex; align-items: center; gap: 10px; }
+  .hint::after { content: ""; width: 1px; height: 26px; background: var(--mist); transform-origin: top; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hint::after { animation: drop 1.8s ease-in-out infinite; }
+    @keyframes drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  }
+
+  /* ---------- Hikâye sonrası: kanıtlar ---------- */
+  .after { position: relative; z-index: 3; background: var(--abyss); border-top: 1px solid var(--rule); }
+  .wrap { max-width: 68rem; margin: 0 auto; padding-block: 72px 56px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+          display: grid; gap: 72px; }
+  section.block { display: grid; gap: 22px; min-width: 0; }
+  .label { font: 500 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--flag); }
+  .after h2 { font: 800 clamp(2rem, 4.6vw, 3.2rem)/1 var(--font-display); margin: 0; text-wrap: balance; max-width: 22ch; }
+  .after p { margin: 0; max-width: 65ch; }
+  .muted { color: var(--mist); }
+  .src { font: 400 12.5px/1.5 var(--font-mono); color: var(--mist); }
+
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); border-top: 1px solid var(--rule); }
+  .fig { padding: 18px 20px 18px 0; display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .fig + .fig { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .fig .v { font: 800 clamp(3.2rem, 7vw, 4.6rem)/0.9 var(--font-display); font-variant-numeric: tabular-nums; }
+  .fig .v.rip-t { color: var(--rip); }
+  .fig .l { font-size: 0.95rem; color: var(--mist); }
+  .fig .l b { color: var(--line); font-weight: 600; }
+
+  .chartbox { background: var(--sheet); border: 1px solid var(--rule); padding: 16px 16px 10px; display: grid; gap: 10px; min-width: 0; }
+  .chartscroll { overflow-x: auto; }
+  #hazard { display: block; width: 100%; min-width: 34rem; height: auto; }
+  .chartlegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12px/1.4 var(--font-mono); color: var(--mist); }
+  .chartlegend .sw.hi { background: var(--rip); } .chartlegend .sw.mid { background: var(--flag); }
+  .chartlegend .sw.lo { background: var(--mist); } .chartlegend .sw.risk { border-top: 2px dashed var(--line); height: 0; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 28px; align-items: start; }
+  .two > * { min-width: 0; }
+  figure { margin: 0; display: grid; gap: 8px; }
+  .after video { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border: 1px solid var(--rule); }
+  figcaption { font: 400 13px/1.5 var(--font-mono); color: var(--mist); }
+  .rule-line { border-left: 3px solid var(--rip); padding: 6px 0 6px 16px; font: 800 clamp(1.5rem, 3.2vw, 2.1rem)/1.1 var(--font-display); max-width: 30ch; }
+  ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 65ch; }
+  ul.plain li::marker { color: var(--flag); }
+  footer.refs { border-top: 1px solid var(--rule); padding-top: 18px; display: grid; gap: 8px; font: 400 12.5px/1.5 var(--font-mono); color: var(--mist); }
+  footer.refs a { color: var(--mist); }
+
+  /* ---------- Telefon ---------- */
+  @media (max-width: 700px) {
+    body { font-size: 16px; }
+    .step { align-items: flex-end; padding-block: 8vh 5vh; }
+    .card { margin-left: 0; padding: 16px; }
+    .titleblock { top: calc(env(safe-area-inset-top, 0px) + 22px); left: max(22px, calc(env(safe-area-inset-left, 0px) + 14px)); right: auto;
+                  width: auto; max-width: calc(100% - 44px); grid-template-columns: 4.4rem 1fr; font-size: 10px; }
+    .titleblock .head { font-size: 16px; }
+    .titleblock .opt { display: none; }
+    .votebox { display: none; }
+    .maplegend { top: calc(env(safe-area-inset-top, 0px) + 22px); bottom: auto; right: auto; left: max(22px, calc(env(safe-area-inset-left, 0px) + 14px)); }
+    .frame .zones { display: none; }
+    .fig + .fig { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .tag span { font-size: 10.5px; }
+  }
+</style>
+
+<section id="story" aria-label="Çeken akıntı: kameradan suyun altına">
+  <div class="stage" data-act="0">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <img class="fallback" src="poster_048.jpg" alt="Plaj kamerası görüntüsünde çeken akıntı koridoru kırmızıyla işaretlenmiş">
+    <video id="src-video" src="sahil_048.mp4" muted playsinline loop preload="auto"></video>
+
+    <div class="frame" aria-hidden="true">
+      <div class="zones top"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+      <div class="zones side"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+    </div>
+    <div class="titleblock" aria-hidden="true">
+      <div class="head">ÇEKEN AKINTI RADARI</div>
+      <div class="k">ÇİZİM</div><div>test_RipVIS-048</div>
+      <div class="k">KARE</div><div id="tb-frame">001 / 120</div>
+      <div class="k opt">ZAMAN</div><div class="opt" id="tb-time">t = 0,00 sn</div>
+      <div class="k">GÜVEN</div><div id="tb-conf">0,00</div>
+      <div class="k opt">MODEL</div><div class="opt">YOLO11s-seg · mAP50 0,68</div>
+      <div class="k opt">OYLAMA</div><div class="opt">45 kare (3 sn) · eşik %60</div>
+    </div>
+    <div class="votebox" aria-hidden="true">
+      <div>SON 45 KARE · HER KAREDE MODELİN GÜVENİ</div>
+      <div id="votes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b id="vote-count">45 / 45</b> kare akıntı görüyor · alarm için en az 27 · <span class="flag-t">- - -</span> güven eşiği 0,25</div>
+    </div>
+    <div class="maplegend" aria-hidden="true">
+      <div><span class="sw iso"></span>eş derinlik çizgisi, her 50 cm</div>
+      <div><span class="sw shore"></span>kıyı çizgisi (0 m)</div>
+    </div>
+
+    <div class="tag" data-tag="breakers"><span>Dalgalar sette kırılıyor</span></div>
+    <div class="tag rip" data-tag="channel"><span>Kanal: dalga kırılmıyor</span></div>
+    <div class="tag" data-tag="bar"><span>Kum seti</span></div>
+    <div class="tag" data-tag="feeder"><span>Besleyici akıntı</span></div>
+    <div class="tag rip" data-tag="neck"><span>Akıntı boynu</span></div>
+    <div class="tag rip" data-tag="head"><span>Akıntı başı</span></div>
+    <div class="tag rip" data-tag="wrong"><span>Kıyıya düz yüzme</span></div>
+    <div class="tag flag" data-tag="escape"><span>Paralel yüz, sonra kıyıya dön</span></div>
+  </div>
+
+  <div class="steps">
+    <article class="step hero">
+      <div class="hero-in">
+        <div class="kicker">GAZİ AI TECH 2026 · FİNAL</div>
+        <h1>ÇEKEN AKINTI RADARI</h1>
+        <p class="ask">Bir plaj kamerası, kıyıda insanlar var. Burada yüzecek olsanız nereye girerdiniz?</p>
+        <div class="hint">AŞAĞI KAYDIRIN</div>
+        <button id="kiosk-start" class="kiosk-start" type="button">Sergi modu: kendi kendine oynat</button>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="card">
+        <div class="eyebrow">1 / 5 · Görünen</div>
+        <h2>Çoğumuz sakin görünen yeri seçeriz.</h2>
+        <p>Dalgaların kırılmadığı o koyu şerit, suyun açığa kaçtığı yol. Çeken akıntı tam orası. 2012–2022 arasında Karadeniz kıyılarında 648 kişi bu sulara kapıldı, 304'ü geri dönmedi.</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="card">
+        <div class="eyebrow">2 / 5 · Modelin gördüğü</div>
+        <h2>Kamera koridoru çiziyor, tek kareye güvenmiyor.</h2>
+        <p>Her kare bir bölütleme modelinden geçiyor (YOLO11s-seg). Bir bölge son 3 saniyenin, yani 45 karenin en az %60'ında akıntı olarak görünürse alarm çalıyor. Köpük ve gölgeden gelen anlık alarmlar bu süreyi geçemiyor: hiç görülmemiş test videolarında alarm başlangıcı 23'ten 2'ye indi.</p>
+        <p class="note"><span class="sw hatch"></span>3 saniyelik oylamayı geçen koridor &nbsp; <span class="sw dash"></span>o anki karenin maskesi</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="card">
+        <div class="eyebrow">3 / 5 · Suyun altı</div>
+        <h2>Su neden tam oradan kaçıyor?</h2>
+        <p>Cevap deniz tabanında. Kıyıya paralel uzanan kum seti dalgaları kırar; setteki bir boşluk ise daha derindir, orada dalga kırılmaz. Videodaki sakin şerit bu boşluğun üstü.</p>
+        <p class="note">Şematik model: eş derinlik çizgileri her 50 cm'de bir.</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="card">
+        <div class="eyebrow">4 / 5 · Akıntı hücresi</div>
+        <h2>Dalgalar suyu kıyıya yığar, su boşluktan geri döner.</h2>
+        <p>Kırılan dalgalar setin üstünden kıyıya su taşır. Biriken su kıyı boyunca akar, boşlukta birleşir ve dar bir boyundan açığa fırlar. <span class="rip-t">Kırmızı çizgiler</span> en hızlı suyu gösteriyor.</p>
+        <p class="note" id="speed-note">Bu akıntı genelde saniyede 0,3–0,6 metre akar, saniyede 2,4 metreye kadar çıkabilir (NOAA).</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="card">
+        <div class="eyebrow">5 / 5 · Kapılırsanız</div>
+        <h2>Akıntıya karşı yüzmeyin.</h2>
+        <p>Sakin olun, akıntı sizi dibe çekmez, açığa taşır. <span class="flag-t">Kıyı boyunca yüzerek</span> akıntıdan çıkın, sonra açıyla kıyıya dönün. Çıkamıyorsanız sırtüstü süzülün, bağırın ve el sallayın.</p>
+        <p>Radar bu anı beklemiyor: koridoru cankurtaranın ekranına önceden çiziyor.</p>
+        <p class="note">Tavsiyeler: NOAA Ulusal Hava Servisi.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<main class="after">
+  <div class="wrap">
+    <section class="block">
+      <div class="label">Neden önemli</div>
+      <h2>Karadeniz'de akıntıya kapılanların neredeyse yarısı geri dönmedi.</h2>
+      <div class="figures">
+        <div class="fig"><div class="v">648</div><div class="l">kişi 2012–2022 arasında Karadeniz kıyılarında akıntıya kapıldı.</div></div>
+        <div class="fig"><div class="v rip-t">304</div><div class="l">kişi hayatını kaybetti.</div></div>
+        <div class="fig"><div class="v">1/3</div><div class="l">kapılanların üçte biri 18 yaşından küçük.</div></div>
+      </div>
+      <p class="src">Abdüsselam (2023), Afet ve Risk Dergisi 6(2); Sahil Güvenlik kayıtları.</p>
+    </section>
+
+    <section class="block">
+      <div class="label">Bir gün önce · tahmin katmanı</div>
+      <h2>Yarın hangi saatte tehlikeli olacağını dalga tahmininden okuyoruz.</h2>
+      <p>Dalga yüksekliği, periyodu, kıyıya geliş açısı ve rüzgârdan her plaj için saat saat bir akıntı tehlikesi çıkıyor (0–100). Boğulma riski ayrıca hesaplanıyor, çünkü o kalabalığa da bağlı. Tahmin hangi saatlerde dikkat edileceğini, kamera o anda nerede tehlike olduğunu söylüyor; tahmin ayrıca uyarının önceliğini ve cankurtaransız plajdaki uyarı lambasını yönetiyor.</p>
+      <p><a class="cta" href="../">Türkiye'deki 71 plajın canlı tahminini aç →</a></p>
+      <div class="chartbox">
+        <div class="chartscroll"><svg id="hazard" viewBox="0 0 720 300" role="img" aria-label="Kandıra, 29 Haziran 2025: saat saat akıntı tehlikesi ve boğulma riski"></svg></div>
+        <div class="chartlegend">
+          <span><span class="sw hi"></span>tehlike yüksek (&gt;50)</span>
+          <span><span class="sw mid"></span>orta (26–50)</span>
+          <span><span class="sw lo"></span>düşük (≤25)</span>
+          <span><span class="sw risk"></span>boğulma riski (kalabalık dahil)</span>
+          <span>düşük tehlike, güvenli anlamına gelmez</span>
+        </div>
+      </div>
+      <p class="muted">Kandıra, 29 Haziran 2025, pazar. O gün Kandıra'da bir kişi akıntıya kapılıp boğuldu. Tehlike sabah yükselip öğleden sonra boyunca 80'in üstünde kaldı; o gün, o yazın en tehlikeli günlerinden biriydi (yaz günlerinin %99'undan yüksek). Grafikteki değerler panelin o gün için hesapladığı değerler (ERA5 dalga verisi).</p>
+    </section>
+
+    <section class="block">
+      <div class="label">Ölçülmüş sonuçlar</div>
+      <h2>Dalga, kalabalığın üstüne anlamlı bir risk ekliyor.</h2>
+      <div class="figures">
+        <div class="fig"><div class="v">×1,31</div><div class="l">Tehlike 10 puan artınca boğulma olasılığı, <b>Karadeniz</b>, 70 doğrulanmış olay, %95 GA 1,09–1,58, p = 0,003. Her olay aynı plajın aynı ayında, haftanın aynı günüyle karşılaştırıldı; sıcaklık, tatil, güneş ve yağış düzeltildi. Boğulmanın gününü en çok kalabalık belirliyor, dalga bunun üstüne risk ekliyor.</div></div>
+        <div class="fig"><div class="v">×1,65</div><div class="l">Aynı test <b>ABD okyanus kıyılarında</b>, 291 olay. Olaylar haberden değil, Ulusal Hava Servisi'nin resmî akıntı kayıtlarından. Panelin canlı dalga modeliyle Karadeniz'de ×1,26.</div></div>
+        <div class="fig"><div class="v rip-t">23 → 2</div><div class="l">Hiç görülmemiş test videolarında, akıntısız 5,5 dakikada <b>alarm başlangıcı</b>: tek kareye bakan karar 23, 3 saniyelik oylama 2. Biri tepeden çekilmiş bir drone videosunda kalıcı bir hata; sabit kamera bu açıyı görmüyor. 3 saniyeden uzun 10 akıntılı videonun 8'i [%95 GA 44–97], çoğunlukla pencere dolar dolmaz (medyan 2,9 sn) yakalandı. Akıntısız kaydın %36'sında alarm açıktı, neredeyse tamamı o drone videosunda; diğerlerinde %1. Yapay zekâsız klasik bir kural (optik akışta açığa doğru hareket, eşiği önceden doğrulamada seçildi) aynı videolarda 10 akıntının 5'ini yakaladı ve saatte 163 yanlış alarm başlattı; modelin 8'i ve 21,8'iyle karşılaştırın. Test küçük; gerçek oranları pilot ölçecek.</div></div>
+      </div>
+    </section>
+
+    <section class="block two">
+      <div style="display:grid; gap:16px;">
+        <div class="label">Panelin gerçek çıktısı</div>
+        <h2>Cankurtaranın ekranında böyle görünüyor.</h2>
+        <p>Videonun üstündeki kırmızı koridor, oylamayı geçen bölge. Sarı ince çizgi o anki kare. Sistem hiçbir zaman "burası güvenli" demez; yalnızca tehlikeyi gösterir. Görüntü cihazda işlenip silinir, sistem insanı değil suyu izler.</p>
+      </div>
+      <figure>
+        <video src="demo_048.mp4" poster="poster_048.jpg" controls muted playsinline loop preload="none"></video>
+        <figcaption>test_RipVIS-048 · model bu videoyu eğitimde hiç görmedi · maske mAP50 0,68 (doğrulama kümesi)</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <div class="label">Sorumlu yapay zekâ</div>
+      <h2>Suyu izler, insanı değil.</h2>
+      <ul class="plain">
+        <li>Karar her zaman cankurtaranda; sistem asla "burası güvenli" demez, yalnızca tehlikeyi gösterir.</li>
+        <li>Canlı tespit hiçbir görüntü kaydetmez. Akıntı modelinin tek sınıfı "akıntı"; kimseyi tanımaz, saymaz, izlemez.</li>
+        <li>Pilotta veri seti için saklanacak karelerde insanlar, daha diske yazılmadan cihaz üzerinde bulanıklaştırılır. Bu kod bugün çalışıyor:</li>
+      </ul>
+      <figure>
+        <img src="anonimlestirme_ornegi.jpg" alt="Kumsaldaki insanlar: solda kayıt öncesi, sağda bulanıklaştırılmış hali" style="width:100%; height:auto; display:block; border:1px solid var(--rule)">
+        <figcaption>Solda kayıt öncesi kare, sağda diske yazılan anonim kare. Demo videosundaki 12 kişi otomatik bulanıklaştırıldı. Elle kontrolde, insanların seçilebildiği karelerde saydığımız 22 kişinin 22'si bulanıklaştı; geniş drone çekimlerindeki birkaç piksellik figürler kaçtı. O boyda yüz seçilmez, yine de kurulumda kum ve yürüyüş yolu kalıcı gizlilik bölgesi olarak işaretlenir ve her karede bulanık tutulur.</figcaption>
+      </figure>
+      <p class="muted">KVKK: veri sorumlusu belediye, plaj girişinde aydınlatma levhası. Modelin amacı, kapsam dışı kullanımları, ölçülmüş hata oranları ve sınırları bir model kartında açıkça yazılı; kod ve model ağırlıkları açık kaynak olacak.</p>
+    </section>
+
+    <section class="block">
+      <div class="label">Dünyada ne var, biz ne ekliyoruz</div>
+      <ul class="plain">
+        <li>ABD'nin NOAA modeli ve Kore'nin Haeundae sistemi akıntı riskini dalga tahmininden öngörüyor; İsrail'deki SightBit ve ABD'deki WebCOOS kamerada arıyor.</li>
+        <li>Bildiğimiz kadarıyla gün öncesi tahmini, kamerada anlık tespiti ve cankurtarana uyarıyı tek sistemde birleştiren doğrulanmış bir örnek yok.</li>
+        <li>Biz bunları uç cihaz için tasarlanmış tek bir sistemde birleştirdik, tahmini Karadeniz'in kendi boğulma kayıtlarıyla vaka-çapraz tasarımla sınadık ve Türkiye kıyısından etiketli veri üreteceğiz.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <div class="label">Sırada ne var</div>
+      <div class="rule-line">2027 yazı: Kastamonu, İnebolu ve Abana'da gerçek kamerayla pilot.</div>
+      <ul class="plain">
+        <li>Bir plaj için yaklaşık 23 bin TL donanım (Raspberry Pi 5, yapay zekâ hızlandırıcı, geniş açı kamera, 4G), ayda yaklaşık 52 TL veri; kurulum bir gün, devreye alma bir hafta. Kamera kıyı gerisinde 10–15 m'lik ruhsatlı bir yapıya takılır. Uç cihaz için eğittiğimiz küçük model test videolarında aynı 10 akıntının 8'ini buldu (maske mAP50 0,677) ve laptop işlemcisinde iki kat hızlı; Raspberry Pi'deki hızı pilotta ölçülecek.</li>
+        <li>İki aşama. Önce gölge mod: sistem uyarı vermeden çalışır, cankurtaranın ve sistemin akıntıyı fark ettiği an karşılaştırılır; hiçbir gün mevcut güvenlik önlemi geri çekilmez. Aşağıdaki hedefler tutarsa ikinci aşamada cankurtarana telsiz anonsu ve uyarı lambası açılır.</li>
+        <li>Kastamonu bilerek seçildi: orada akıntıya kapılanların yarıdan fazlası hayatını kaybediyor.</li>
+        <li>Pilot hedefleri, önceden yazıldı: akıntıların en az %80'ini yakalamak, saatte en fazla 2 yanlış alarm, 5 saniyenin altında ilk uyarı, Raspberry Pi 5'te saniyede en az 5 kare, saklanan karelerin %100'ü anonim.</li>
+        <li>Pilotun çıktısı: Türkiye kıyısından etiketli çeken akıntı video veri seti ve kod, açık erişimde.</li>
+      </ul>
+    </section>
+
+    <footer class="refs">
+      <div>Abdüsselam M.S. (2023), Çeken Akıntılar ve Karadeniz'de Boğulma Olaylarının İncelenmesi, Afet ve Risk Dergisi 6(2):535–547. <a href="https://doi.org/10.35341/afet.1213842">doi:10.35341/afet.1213842</a></div>
+      <div>Dumitriu A. ve ark. (2025), RipVIS, CVPR. <a href="https://arxiv.org/abs/2504.01128">arXiv:2504.01128</a>. Video verisi CC BY-NC 4.0 ile, ticari olmayan amaçla kullanıldı.</div>
+      <div id="noaa-ref">NOAA / National Weather Service, Rip Current Science (akıntı hızları). <a href="https://www.weather.gov/safety/ripcurrent-science">weather.gov/safety/ripcurrent-science</a> · Dangerous Currents, What to Do (kaçış tavsiyeleri). <a href="https://www.weather.gov/safety/dangerous-currents">weather.gov/safety/dangerous-currents</a></div>
+      <div>NOAA NCEI Storm Events Database · ERA5 (Copernicus, CC BY 4.0) · Open-Meteo.com (CC BY 4.0) · Tespit modeli Ultralytics YOLO11 (AGPL-3.0). Su altı sahnesi şematiktir; ölçüleri gerçek bir plajın ölçümü değildir.</div>
+    </footer>
+  </div>
+</main>
+
+<script>
+/* Sergi modu (#kiosk): hikâye kendi kendine kayar; ses yalnız dokununca açılır, koridor çizilince uyarı sesi */
+(() => {
+  const story = document.getElementById("story");
+  if (!story) { window.radarFx = { tick() {} }; return; }
+  const steps = [...story.querySelectorAll(".steps .step")];
+  const mk = (tag, id, css, text = "") => {
+    const el = document.createElement(tag);
+    if (id) el.id = id;
+    el.style.cssText = css;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const pill = "background:rgba(2,7,13,.75);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer";
+  const fade = mk("div", "kiosk-fade", "position:fixed;inset:0;background:#02070d;z-index:50;opacity:0;pointer-events:none;transition:opacity 0.8s ease");
+  const bar = mk("div", "kiosk-bar", "position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:8px;font:13px/1.2 system-ui,-apple-system,sans-serif;color:#fff");
+  const hint = mk("span", "", "font-size:12px;opacity:.85;background:rgba(2,7,13,.65);padding:6px 10px;border-radius:999px;pointer-events:none", "Sesi açmak için dokunun");
+  const soundBtn = mk("button", "", pill), stopBtn = mk("button", "", pill, "Durdur");
+  soundBtn.type = stopBtn.type = "button"; bar.append(hint, soundBtn, stopBtn); document.body.append(fade, bar);
+
+  let active = false, paused = false, raf = 0, resumeId = 0, targets = [], phase = "hold", idx = 0, phaseStart = 0, fromY = 0;
+  let soundOn = false, hadPageTap = false, skipTouch = false, ctx = null, filter = null, master = null, prevP = null, armed = true;
+
+  const updateBar = () => {
+    soundBtn.textContent = soundOn ? "Ses: açık" : "Ses: kapalı";
+    hint.style.display = active && !soundOn ? "" : "none";
+    bar.style.display = active ? "flex" : "none";
+  };
+  function ensureAudio() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0, v = 0; i < len; i++) { v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02; ch[i] = v * 3.5 * Math.min(1, i / 128, (len - i) / 128); }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 750;
+    const wave = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    wave.gain.value = 0.45; lfo.frequency.value = 0.09; depth.gain.value = 0.35;
+    master = ctx.createGain(); master.gain.value = 0;
+    lfo.connect(depth).connect(wave.gain);
+    src.connect(filter).connect(wave).connect(master).connect(ctx.destination);
+    src.start(); lfo.start();
+  }
+  function setSound(on) {
+    soundOn = on; updateBar(); if (on) ensureAudio(); if (!ctx) return;
+    if (on && ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(on ? 0.35 : 0, t + 0.3);
+  }
+  function playAlarm() {
+    if (!ctx || !soundOn) return;
+    const t0 = ctx.currentTime;
+    for (const [freq, off, dur] of [[880, 0, 0.16], [880, 0.28, 0.16], [1175, 0.56, 0.22]]) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(), s = t0 + off;
+      osc.type = "triangle"; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.25, s + 0.01);
+      g.gain.setValueAtTime(0.25, s + dur - 0.06); g.gain.linearRampToValueAtTime(0, s + dur);
+      osc.connect(g).connect(master); osc.start(s); osc.stop(s + dur + 0.01);
+    }
+  }
+  const jump = (y) => window.scrollTo({ top: y, behavior: "instant" });
+  const holdMs = (i) => (i === 0 ? 5000 : i === 1 ? 9000 : 7000);
+  function computeTargets() {
+    const sy = window.scrollY, top = story.getBoundingClientRect().top + sy;
+    const max = Math.max(top, top + story.offsetHeight - window.innerHeight);
+    targets = steps.map((el) => { const r = el.getBoundingClientRect(); return Math.min(max, Math.max(top, r.top + sy + (r.height - window.innerHeight) / 2)); });
+  }
+  function pause() {
+    if (!active) return;
+    paused = true; fade.style.opacity = "0"; clearTimeout(resumeId);
+    resumeId = setTimeout(() => {
+      if (!active) return;
+      paused = false; computeTargets(); if (!targets.length) return;
+      idx = targets.reduce((b, y, i) => (Math.abs(y - window.scrollY) < Math.abs(targets[b] - window.scrollY) ? i : b), 0);
+      fromY = window.scrollY; phaseStart = performance.now();
+      phase = Math.abs(targets[idx] - fromY) < 4 ? "hold" : "move";
+    }, 25000);
+  }
+  function loop(now) {
+    if (!active) return;
+    if (!paused && targets.length) {
+      const dt = now - phaseStart;
+      if (phase === "hold" && dt >= holdMs(idx)) {
+        if (idx < targets.length - 1) { fromY = targets[idx++]; phase = "move"; phaseStart = now; }
+        else { fade.style.opacity = "1"; phase = "fadeOut"; phaseStart = now; }
+      } else if (phase === "move") {
+        const t = Math.min(1, dt / 4500);
+        jump(fromY + (targets[idx] - fromY) * (0.5 - 0.5 * Math.cos(Math.PI * t)));
+        if (t >= 1) { phase = "hold"; phaseStart = now; }
+      } else if (phase === "fadeOut" && dt >= 850) {
+        jump(targets[0]); phase = "black"; phaseStart = now;
+      } else if (phase === "black" && dt >= 900) {
+        fade.style.opacity = "0"; idx = 0; phase = "hold"; phaseStart = now;
+      }
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (active) return;
+    active = true; paused = false; hadPageTap = false;
+    document.documentElement.classList.add("kiosk");
+    computeTargets(); idx = 0; phase = "hold"; phaseStart = performance.now();
+    if (targets.length) jump(targets[0]);
+    updateBar(); raf = requestAnimationFrame(loop);
+  }
+  function stop() {
+    if (!active) return;
+    active = false; paused = false; cancelAnimationFrame(raf); clearTimeout(resumeId);
+    document.documentElement.classList.remove("kiosk");
+    fade.style.opacity = "0"; if (soundOn) setSound(false); updateBar();
+  }
+
+  soundBtn.addEventListener("click", () => setSound(!soundOn));
+  stopBtn.addEventListener("click", () => { history.replaceState(null, "", location.pathname + location.search); stop(); });
+  document.getElementById("kiosk-start")?.addEventListener("click", () => { location.hash = "kiosk"; start(); });
+  window.addEventListener("resize", () => { if (active) computeTargets(); });
+  window.addEventListener("hashchange", () => (location.hash === "#kiosk" ? start() : stop()));
+  ["wheel", "keydown"].forEach((ev) => window.addEventListener(ev, pause, { passive: true }));
+  window.addEventListener("touchstart", (e) => { if (active && !bar.contains(e.target) && !skipTouch) pause(); }, { passive: true });
+  window.addEventListener("pointerdown", (e) => {
+    if (!active || bar.contains(e.target)) return;
+    const wasFirst = !soundOn && !hadPageTap;
+    if (!soundOn) setSound(true); hadPageTap = true;
+    if (wasFirst) { skipTouch = true; setTimeout(() => { skipTouch = false; }, 0); return; }
+    pause();
+  });
+  window.radarFx = {
+    tick(p, under) {
+      if (filter && ctx) filter.frequency.setTargetAtTime(750 - Math.max(0, Math.min(1, under || 0)) * 520, ctx.currentTime, 0.3);
+      if (p < 0.15) armed = true;
+      else if (armed && prevP !== null && prevP < 0.26 && p >= 0.26 && soundOn) { armed = false; playAlarm(); }
+      prevP = p;
+    }
+  };
+  if (location.hash === "#kiosk") start();
+})();
+</script>
+
+<script>
+  /* Kandıra 29 Haziran 2025 saatlik değerler: data/offline/Kandıra_geçmiş_olay_örneği_2025-06-29.csv */
+  (() => {
+    const haz = [10,11,15,23,29,34,42,54,68,74,72,78,81,82,83,83,82,82,82,79,77,72,66,62];
+    const risk = [33.6,35.2,39.3,47.2,53.0,57.6,65.7,78.0,91.1,97.7,95.4,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,95.0,89.5,85.9];
+    const svg = document.getElementById("hazard");
+    const W = 720, H = 300, L = 44, R = 12, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+    const x = (i) => L + (i * pw) / 24, y = (v) => T + ph - (v / 100) * ph;
+    const col = (v) => (v > 50 ? "var(--rip)" : v > 25 ? "var(--flag)" : "var(--mist)");
+    let s = "";
+    for (const v of [0, 25, 50, 75, 100]) {
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-opacity="${v === 25 || v === 50 ? 0.35 : 0.12}" ${v === 25 || v === 50 ? 'stroke-dasharray="3 4"' : ""}/>`;
+      s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" fill="var(--mist)" font-family="IBM Plex Mono, monospace" font-size="11">${v}</text>`;
+    }
+    haz.forEach((v, i) => {
+      const bw = pw / 24 - 4;
+      s += `<rect x="${x(i) + 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" fill="${col(v)}"><title>${String(i).padStart(2, "0")}:00 · tehlike ${v}</title></rect>`;
+      if (i % 3 === 0) s += `<text x="${x(i) + 2 + bw / 2}" y="${H - 12}" text-anchor="middle" fill="var(--mist)" font-family="IBM Plex Mono, monospace" font-size="11">${String(i).padStart(2, "0")}</text>`;
+    });
+    const pts = risk.map((v, i) => `${(x(i) + pw / 48).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s += `<text x="${W - R}" y="${y(risk[23]) + 16}" text-anchor="end" fill="var(--line)" font-family="IBM Plex Mono, monospace" font-size="11">boğulma riski</text>`;
+    const im = haz.indexOf(Math.max(...haz));
+    s += `<text x="${x(im) - 40}" y="${y(haz[im]) - 22}" fill="var(--rip)" font-family="IBM Plex Mono, monospace" font-size="11">tehlike ${haz[im]} (${String(im).padStart(2, "0")}:00)</text>`;
+    s += `<text x="${W - R}" y="${H - 12}" text-anchor="end" fill="var(--mist)" font-family="IBM Plex Mono, monospace" font-size="11">saat</text>`;
+    svg.innerHTML = s;
+  })();
+</script>
+
+<script type="module">
+// three.js: CDN; internetsiz sergi bilgisayarında yerel kopyaya düşer (web/vendor, yalnız yerelde var)
+const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")
+  .catch(() => import("./vendor/three.module.js"));
+
+/* ==========================================================================
+   0) YARDIMCILAR
+   ========================================================================== */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const sstep = (a, b, x) => {
+  if (b <= a) return x >= a ? 1 : 0;
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const fmtTR = (v, d) => v.toFixed(d).replace(".", ",");
+const pad3 = (n) => String(n).padStart(3, "0");
+
+// Görsel dikey abartma: sığ suda akıntı katmanı görünsün diye geometri derinliği ×2,2 (fizik ve eş derinlik çizgileri gerçek derinlikle)
+const VEX = 2.2;
+// Derinlik (JS) — GLSL sürümüyle birebir aynı
+function depthAt(x, s) {
+  const a = (s - 55) / 11, b = x / 9, c = x / 10, e = (s - 45) / 22, f = (s - 22) / 7;
+  return 0.4 + 0.05 * s
+    - 1.7 * Math.exp(-a * a) * (1 - 0.92 * Math.exp(-b * b))   // kum seti, ortasında boşluk
+    + 0.6 * Math.exp(-c * c) * Math.exp(-e * e)                  // kanal oyuğu
+    + 0.35 * Math.exp(-f * f)                                     // iç çukur
+    + 0.12 * Math.sin(x * 0.21 + s * 0.05) * sstep(10, 60, s);  // küçük düzensizlik
+}
+
+// Görünürlük penceresi [a,b,c,d]
+function windowFade(P, w) {
+  const fin = sstep(w[0], w[1], P);
+  const fout = w[3] <= w[2] ? (P > w[3] ? 0 : 1) : 1 - sstep(w[2], w[3], P);
+  return fin * fout;
+}
+
+// sRGB hex → doğrusal GLSL vec3
+const _tc = new THREE.Color();
+function glc(hex) {
+  _tc.set(hex);
+  return `vec3(${_tc.r.toFixed(5)}, ${_tc.g.toFixed(5)}, ${_tc.b.toFixed(5)})`;
+}
+
+/* ==========================================================================
+   1) ORTAK GLSL
+   ========================================================================== */
+const GLSL_COLORS = /* glsl */ `
+const vec3 C_BG    = ${glc(0x031726)};
+const vec3 C_PAPER = ${glc(0x0a2f52)};
+const vec3 C_DRY   = ${glc(0x12385c)};
+const vec3 C_GRID  = ${glc(0xbfe6ff)};
+const vec3 C_EDGE  = ${glc(0xd6f1ff)};
+const vec3 C_SCAN  = ${glc(0x8fe3ff)};
+const vec3 C_YEL   = ${glc(0xffd23f)};
+const vec3 C_SAND  = ${glc(0xc9b48a)};
+const vec3 C_SANDD = ${glc(0x7f8f78)};
+const vec3 C_CAUST = ${glc(0xbff6ff)};
+const vec3 C_SHAL  = ${glc(0x1d8a8c)};
+const vec3 C_DEEP  = ${glc(0x0b4f66)};
+const vec3 C_HAZE  = ${glc(0x9ec7d6)};
+const vec3 C_UWB   = ${glc(0x6fd0dc)};
+const vec3 C_UWF   = ${glc(0x0b4a5c)};
+const vec3 C_SKYT  = ${glc(0x5e9cc6)};
+const vec3 C_SKYH  = ${glc(0xd3e4ea)};
+const vec3 C_SHALW = ${glc(0x3fbab2)};
+const vec3 C_DEEPW = ${glc(0x0c4a5e)};
+const vec3 C_PLUME = ${glc(0x8a8a5c)};
+const vec3 C_SSS   = ${glc(0x5fe3c9)};
+`;
+
+const GLSL_COMMON = /* glsl */ `
+float sq(float v) { return v * v; }
+// Derinlik (GLSL) — JS ile birebir
+float depthFn(float x, float s) {
+  float d = 0.4 + 0.05 * s;
+  d -= 1.7 * exp(-sq((s - 55.0) / 11.0)) * (1.0 - 0.92 * exp(-sq(x / 9.0)));
+  d += 0.6 * exp(-sq(x / 10.0)) * exp(-sq((s - 45.0) / 22.0));
+  d += 0.35 * exp(-sq((s - 22.0) / 7.0));
+  d += 0.12 * sin(x * 0.21 + s * 0.05) * smoothstep(10.0, 60.0, s);
+  return d;
+}
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash12(i);
+  float b = hash12(i + vec2(1.0, 0.0));
+  float c = hash12(i + vec2(0.0, 1.0));
+  float d = hash12(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+// ACES Filmic (three ile aynı eğri) — yalnız gerçekçi görünümde
+vec3 acesFit(vec3 v) {
+  vec3 a = v * (v + 0.0245786) - 0.000090537;
+  vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081;
+  return a / b;
+}
+vec3 acesTM(vec3 c) {
+  const mat3 IM = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
+  const mat3 OM = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
+  c *= 1.0 / 0.6;
+  c = IM * c;
+  c = acesFit(c);
+  c = OM * c;
+  return clamp(c, 0.0, 1.0);
+}
+`;
+
+/* ==========================================================================
+   2) SHADER'LAR
+   ========================================================================== */
+// --- 2D pafta ---
+const SHEET_VS = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+const SHEET_FS = GLSL_COLORS + GLSL_COMMON + /* glsl */ `
+uniform sampler2D uVideo;
+uniform sampler2D uOverlay;
+uniform float uScan;
+uniform float uDraw;
+uniform float uOpacity;
+uniform float uTime;
+uniform vec2 uRes;
+uniform vec4 uVidRect;
+varying vec2 vUv;
+
+float lumAt(vec2 p) {
+  vec3 c = texture2D(uVideo, clamp(p, 0.0, 1.0)).rgb;
+  return dot(sqrt(max(c, vec3(0.0))), vec3(0.2126, 0.7152, 0.0722));
+}
+float gridLine(vec2 px, float stp) {
+  vec2 g = abs(fract(px / stp + 0.5) - 0.5) * stp;
+  return 1.0 - smoothstep(0.4, 1.1, min(g.x, g.y));
+}
+void main() {
+  vec2 uv = vUv;
+  vec2 px = uv * uRes;
+  vec2 vuv = (uv - uVidRect.xy) / uVidRect.zw;
+  float inV = step(0.0, vuv.x) * step(vuv.x, 1.0) * step(0.0, vuv.y) * step(vuv.y, 1.0);
+  vec2 cv = clamp(vuv, 0.0, 1.0);
+
+  // ham video
+  vec3 vid = texture2D(uVideo, cv).rgb;
+  float vig = mix(1.0, 0.6, smoothstep(0.3, 0.85, length((uv - 0.5) * vec2(1.0, 0.85))));
+  vec3 rawC = mix(C_BG, vid * 0.85 * vig, inV);
+  vec3 col = rawC;
+
+  float dy = (uv.y - (1.0 - uScan)) * uRes.y;
+  if (uScan > 0.0) {
+    // mavi kopya kağıdı + ızgara
+    vec3 bp = C_PAPER * (0.955 + 0.09 * hash12(floor(px)));
+    bp = mix(bp, C_GRID, 0.07 * gridLine(px, 24.0));
+    bp = mix(bp, C_GRID, 0.16 * gridLine(px, 120.0));
+
+    // Sobel kenar
+    vec2 tx = vec2(1.0 / 1280.0, 1.0 / 720.0);
+    float a = lumAt(cv + tx * vec2(-1.0,  1.0));
+    float b = lumAt(cv + tx * vec2( 0.0,  1.0));
+    float c = lumAt(cv + tx * vec2( 1.0,  1.0));
+    float d = lumAt(cv + tx * vec2(-1.0,  0.0));
+    float e = lumAt(cv);
+    float f = lumAt(cv + tx * vec2( 1.0,  0.0));
+    float g = lumAt(cv + tx * vec2(-1.0, -1.0));
+    float h = lumAt(cv + tx * vec2( 0.0, -1.0));
+    float k = lumAt(cv + tx * vec2( 1.0, -1.0));
+    float gx = (c + 2.0 * f + k) - (a + 2.0 * d + g);
+    float gy = (a + 2.0 * b + c) - (g + 2.0 * h + k);
+    float edge = smoothstep(0.06, 0.28, length(vec2(gx, gy)));
+
+    // parlaklık eş-çizgileri
+    float avg = (a + b + c + d + e + f + g + h + k) / 9.0;
+    float lv = avg * 7.0;
+    float fw = max(fwidth(lv), 1e-4);
+    float isoL = 1.0 - smoothstep(0.0, 1.5 * fw, abs(fract(lv) - 0.5));
+    isoL *= 1.0 - smoothstep(0.2, 0.45, fw);
+
+    vec3 inside = mix(bp, C_GRID, 0.18 * isoL);
+    inside = mix(inside, C_EDGE, edge * 0.95);
+    vec4 ov = texture2D(uOverlay, cv) * step(0.0001, uDraw);
+    inside = inside * (1.0 - ov.a) + ov.rgb;   // ön-çarpımlı alfa
+    bp = mix(bp, inside, inV);
+
+    float m = uScan >= 1.0 ? 1.0 : smoothstep(-0.75, 0.75, dy);
+    col = mix(rawC, bp, m);
+
+    // tarama çizgisi + parıltı
+    if (uScan < 1.0) {
+      float ln = 1.0 - smoothstep(1.0, 2.0, abs(dy));
+      float gw = dy < 0.0 ? 1.0 - smoothstep(0.0, 18.0, -dy) : 0.0;
+      col = mix(col, C_SCAN, ln);
+      col += C_SCAN * gw * gw * 0.35;
+    }
+  }
+  gl_FragColor = vec4(col, uOpacity);
+  #include <colorspace_fragment>
+}
+`;
+
+// --- Deniz tabanı ---
+const SEABED_VS = /* glsl */ `
+varying vec3 vWorld;
+varying vec3 vNrm;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorld = wp.xyz;
+  vNrm = normal;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const SEABED_FS = GLSL_COLORS + GLSL_COMMON + /* glsl */ `
+uniform float uIso;
+uniform float uTime;
+uniform float uWorldIn;
+uniform float uUnder;
+uniform float uFogDensity;
+uniform vec3 uFogColor;
+uniform vec3 uEdgeColor;
+varying vec3 vWorld;
+varying vec3 vNrm;
+
+float caust(vec2 p, float t) {
+  vec2 q = p;
+  q += 0.65 * vec2(sin(p.y * 0.83 + t * 0.9), sin(p.x * 0.91 - t * 0.7));
+  q += 0.45 * vec2(sin(q.y * 1.37 - t * 1.1), sin(q.x * 1.23 + t * 0.8));
+  float a = 0.5 * (sin(q.x * 1.7 + t * 0.5) + sin(q.y * 1.9 - t * 0.4));
+  float b = 0.5 * (sin((q.x + q.y) * 1.2 - t * 0.6) + sin((q.x - q.y) * 1.3 + t * 0.55));
+  float r1 = pow(1.0 - abs(a), 7.0);
+  float r2 = pow(1.0 - abs(b), 7.0);
+  return r1 + 0.8 * r2;
+}
+float lineAA(float v, float w0, float w1) {
+  float fw = max(fwidth(v), 1e-5);
+  float f = abs(fract(v - 0.5) - 0.5) / fw;
+  return (1.0 - smoothstep(w0, w1, f)) * (1.0 - smoothstep(0.22, 0.45, fw));
+}
+void main() {
+  float x = vWorld.x;
+  float s = 40.0 - vWorld.z;
+  float d = depthFn(x, s);
+
+  // eş-derinlik çizgileri
+  float l05 = lineAA(d / 0.5, 0.5, 1.5);
+  float l2 = lineAA(d / 2.0, 1.0, 2.2);
+  float fz = abs(d) / max(fwidth(d), 1e-5);
+  float lz = 1.0 - smoothstep(1.0, 2.4, fz);
+  float dry = 1.0 - smoothstep(-0.03, 0.03, d);
+
+  // izobat haritası görünümü
+  vec3 mapC = mix(C_PAPER, C_DRY, dry);
+  mapC = mix(mapC, C_GRID, l05 * 0.35);
+  mapC = mix(mapC, C_GRID, l2 * 0.8);
+  mapC = mix(mapC, C_YEL, lz);
+
+  vec3 col = mapC;
+  if (uIso < 0.999) {
+    // gerçekçi kum
+    vec3 sand = mix(C_SAND, C_SANDD, clamp(d / 8.0, 0.0, 1.0));
+    vec2 rq = mat2(0.8, -0.6, 0.6, 0.8) * vWorld.xz;
+    float rnA = 1.0 - smoothstep(0.08, 0.3, length(fwidth(rq)));
+    float rp = mix(0.5, vnoise(rq * vec2(2.2, 0.9)) * 0.6 + vnoise(rq * 6.0) * 0.4, rnA);
+    sand *= 0.9 + 0.12 * rp;
+    float wetB = smoothstep(-0.7, -0.2, d) * (1.0 - smoothstep(0.1, 0.5, d));
+    sand *= mix(1.0, 0.7, wetB);
+    sand = mix(sand, sand * vec3(0.92, 0.88, 0.8), dry);
+    vec3 N = normalize(vNrm);
+    float ndl = max(dot(N, normalize(vec3(0.35, 1.0, 0.25))), 0.0);
+    vec3 real = sand * (0.5 + 0.55 * ndl);
+    real *= mix(vec3(1.0), vec3(0.45, 0.78, 0.85), clamp(d / 7.0, 0.0, 1.0));
+    // kostikler
+    vec2 cp = vWorld.xz / 0.35;
+    float aa = 1.0 - smoothstep(0.12, 0.5, length(fwidth(cp)));
+    float ca = caust(cp, uTime * 0.6) * exp(-max(d, 0.0) * 0.18) * step(0.0, d) * aa;
+    real += C_CAUST * ca * 0.45;
+    real = mix(real, C_GRID, (l05 * 0.5 + l2) * 0.08);
+    real = acesTM(real);
+    col = mix(real, mapC, uIso);
+  }
+  // sis (su altında ışık dalga boyuna göre soğurulur: önce kırmızı)
+  float cd = length(vWorld - cameraPosition);
+  col *= mix(vec3(1.0), exp(-cd * vec3(0.05, 0.012, 0.009)), uUnder);
+  float fd = uFogDensity * cd;
+  col = mix(col, uFogColor, 1.0 - exp(-fd * fd));
+  // kenar sönümü + dünya girişi
+  float ef = (1.0 - smoothstep(90.0, 99.5, abs(x))) * smoothstep(-150.0, -125.0, vWorld.z) * (1.0 - smoothstep(46.0, 50.0, vWorld.z));
+  col = mix(uEdgeColor, col, ef * uWorldIn);
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+// --- Su yüzeyi ---
+const WATER_VS = GLSL_COMMON + /* glsl */ `
+uniform float uTime;
+varying vec3 vWorld;
+varying float vDepth;
+varying float vPhase;
+varying float vBrk;
+varying float vH;
+varying vec3 vN;
+// Gerstner bileşeni: d yön (kıyıya doğru +z), L dalga boyu (m), a genlik payı, q diklik
+void gw(vec2 d, float L, float a, float q, vec2 xz, float A, float t, inout vec3 P, inout vec3 N, out float ph) {
+  float k = 6.28318 / L;
+  float w = sqrt(9.81 * k);
+  ph = k * dot(d, xz) - w * t;
+  float S = sin(ph), C = cos(ph), WA = k * A * a;
+  P.x += q * A * a * d.x * C;
+  P.z += q * A * a * d.y * C;
+  P.y += A * a * S;
+  N.x -= d.x * WA * C;
+  N.z -= d.y * WA * C;
+  N.y -= q * WA * S;
+}
+void main() {
+  vec3 p = position;
+  float s = 40.0 - p.z;
+  float d = depthFn(p.x, s);
+  // sığlaşma ve kırılma: genlik sığda büyür ama 0,39 x derinliği geçemez (H/h ~ 0,78)
+  float A0 = 0.6 * min(pow(4.0 / max(d, 0.3), 0.25), 1.5);
+  float Amax = 0.39 * max(d, 0.0);
+  float A = min(A0, Amax);
+  float brk = smoothstep(0.85, 1.25, A0 / max(Amax, 1e-3)) * step(0.05, d);
+  vec3 P = vec3(0.0);
+  vec3 N = vec3(0.0, 1.0, 0.0);
+  float ph1, ph;
+  float q0 = 0.45 + 0.35 * brk;
+  gw(vec2(0.0, 1.0), 26.0, 0.55, q0, p.xz, A, uTime, P, N, ph1);
+  gw(normalize(vec2(0.26, 1.0)), 17.0, 0.25, q0 * 0.9, p.xz, A, uTime, P, N, ph);
+  gw(normalize(vec2(-0.32, 1.0)), 11.0, 0.12, 0.45, p.xz, A, uTime, P, N, ph);
+  gw(normalize(vec2(0.7, 1.0)), 6.0, 0.06, 0.4, p.xz, A, uTime, P, N, ph);
+  gw(normalize(vec2(-0.9, 1.0)), 3.2, 0.03, 0.3, p.xz, A, uTime, P, N, ph);
+  p += P;
+  vN = normalize(N);
+  vDepth = d;
+  vPhase = ph1;
+  vBrk = brk;
+  vH = P.y / max(A, 0.05);
+  vec4 wp = modelMatrix * vec4(p, 1.0);
+  vWorld = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const WATER_FS = GLSL_COLORS + GLSL_COMMON + /* glsl */ `
+uniform float uTime;
+uniform float uIso;
+uniform float uPlan;
+uniform float uWorldIn;
+uniform float uFogDensity;
+uniform vec3 uFogColor;
+uniform vec3 uEdgeColor;
+uniform sampler2D uRefract;
+uniform vec2 uRes;
+uniform float uHasRefr;
+uniform vec3 uSunDir;
+varying vec3 vWorld;
+varying float vDepth;
+varying float vPhase;
+varying float vBrk;
+varying float vH;
+varying vec3 vN;
+const float VEXF = ${VEX.toFixed(2)};
+
+vec3 skyCol(vec3 r) {
+  float h = clamp(r.y, 0.0, 1.0);
+  vec3 c = mix(C_SKYH, C_SKYT, pow(h, 0.55));
+  float sd = max(dot(r, uSunDir), 0.0);
+  return c + vec3(1.0, 0.92, 0.78) * (pow(sd, 8.0) * 0.18 + pow(sd, 90.0) * 0.5);
+}
+void main() {
+  float d = vDepth;
+  float x = vWorld.x;
+  float s = 40.0 - vWorld.z;
+  float crest = 0.5 + 0.5 * sin(vPhase);
+
+  // köpük: kırılan dalganın tepesi + arkasında kalan köpük şeritleri + kıyı çalkantısı
+  float brk = vBrk;
+  vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * vec2(x, s);
+  vec2 q2 = mat2(0.5, 0.866, -0.866, 0.5) * vec2(x, s);
+  float n1 = vnoise(q * 0.32 + vec2(0.0, uTime * 0.5)) * 0.6 + vnoise(q2 * 0.85 + 7.3) * 0.4;
+  float n2 = vnoise(q2 * 2.3 - vec2(uTime * 0.3, 0.0));
+  float foam = brk * smoothstep(0.6, 0.96, crest) * smoothstep(0.15, 0.65, n1 + 0.2);
+  float ph = mod(vPhase - 1.5708, 6.28318);
+  float behind = smoothstep(0.0, 0.5, ph) * (1.0 - smoothstep(0.8, 3.6, ph));
+  foam += brk * behind * smoothstep(0.45, 0.8, n1 * 0.7 + n2 * 0.3) * 0.75;
+  foam += (1.0 - smoothstep(0.05, 0.45, d)) * (0.35 + 0.4 * n1);
+
+  // çeken akıntı işaretleri (NOAA): açığa sürüklenen köpük çizgisi ve renk farkı (bulanık su)
+  float ripW = 6.0 + 0.11 * s;
+  float ripM = exp(-pow(x / ripW, 2.0)) * smoothstep(16.0, 36.0, s) * (1.0 - smoothstep(90.0, 135.0, s));
+  float adv = vnoise(vec2(x * 0.45 + 2.0, (s - uTime * 1.8) * 0.3)) * 0.6 + vnoise(vec2(x * 1.4 - 3.0, (s - uTime * 1.8) * 0.8)) * 0.4;
+  foam = max(foam, ripM * smoothstep(0.6, 0.85, adv) * 0.5);
+  float plume = ripM * (0.5 + 0.5 * adv) * (1.0 - 0.7 * uPlan);
+  foam = clamp(foam, 0.0, 1.0) * (1.0 - 0.55 * uPlan);
+
+  // harita görünümü: dalga tepesi çizgileri
+  float cl = smoothstep(0.93, 0.99, crest) * (1.0 - smoothstep(0.3, 0.8, fwidth(vPhase)));
+
+  vec2 wq = vWorld.xz;
+  vec3 n = normalize(vN + vec3(0.03 * sin(dot(wq, vec2(0.9, 1.6)) + uTime * 2.1), 0.0, 0.03 * cos(dot(wq, vec2(-1.4, 0.7)) - uTime * 1.8)));
+  vec3 toCam = cameraPosition - vWorld;
+  float dist = length(toCam);
+  vec3 V = toCam / max(dist, 1e-4);
+  bool below = cameraPosition.y < vWorld.y;
+
+  vec3 col;
+  float aR;
+  if (!below) {
+    // üstten: altındaki kum ve akıntı kırınımla görünür, su kalınlığına göre soğurulur
+    float thick = max(d, 0.0) * VEXF / max(V.y, 0.25);
+    vec3 sigma = mix(vec3(0.30, 0.075, 0.06), vec3(0.05, 0.016, 0.013), uPlan);
+    vec3 T = exp(-thick * sigma) * (1.0 - plume * 0.45);
+    vec3 inscat = mix(C_DEEPW, C_SHALW, exp(-max(d, 0.0) * 0.35));
+    inscat = mix(inscat, C_PLUME, plume * 0.55);
+    vec2 suv = gl_FragCoord.xy / uRes + n.xz * 0.05 * clamp(thick / 4.0, 0.0, 1.0);
+    vec3 refr = texture2D(uRefract, clamp(suv, 0.002, 0.998)).rgb;
+    vec3 under = mix(inscat, refr * T + inscat * (1.0 - T), uHasRefr);
+    vec3 R = reflect(-V, n);
+    R.y = abs(R.y);
+    float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);
+    vec3 c = mix(under, skyCol(R), F);
+    float glint = pow(max(dot(R, uSunDir), 0.0), 900.0) * smoothstep(0.55, 0.9, vnoise(wq * 3.1 + uTime * 1.7));
+    c += vec3(1.0, 0.95, 0.85) * glint * 1.6 * exp(-dist * 0.012);
+    c += C_SSS * smoothstep(0.35, 1.0, vH) * (1.0 - V.y) * 0.22 * (1.0 - brk * 0.5);   // dalga tepesinden geçen ışık
+    col = mix(c, vec3(0.93, 0.96, 0.97), foam);
+    aR = mix(mix(0.92, 0.25, uPlan), 1.0, uHasRefr);
+    aR = max(aR, foam);
+  } else {
+    // alttan: Snell penceresi içinde gökyüzü, dışında tam iç yansıma
+    vec3 Vu = -V;
+    float rip = 0.75 + 0.25 * sin(x * 1.3 + uTime * 1.1 + 1.5 * sin(vWorld.z * 0.9 - uTime * 0.8));
+    float win = smoothstep(0.6, 0.72, Vu.y);
+    vec3 tr = refract(Vu, -n, 1.33);
+    vec3 skyc = skyCol(normalize(dot(tr, tr) > 0.0 ? tr : vec3(0.0, 1.0, 0.0)));
+    vec3 c = mix(C_UWF * 1.5 * rip, mix(C_UWB * rip, skyc, 0.55) * 1.15, win);
+    c = mix(c, vec3(0.92, 0.98, 1.0), foam * 0.5);
+    col = acesTM(c);
+    aR = 0.92;
+  }
+  vec3 mapC = mix(C_PAPER, C_GRID, cl);
+  col = mix(col, mapC, uIso);
+  float a = aR * (1.0 - uIso * 0.85) + uIso * cl * 0.5;
+
+  float fd = uFogDensity * dist;
+  col = mix(col, uFogColor, 1.0 - exp(-fd * fd));
+  float ef = (1.0 - smoothstep(90.0, 99.5, abs(x))) * smoothstep(-150.0, -125.0, vWorld.z) * (1.0 - smoothstep(46.0, 50.0, vWorld.z));
+  a *= ef * uWorldIn * smoothstep(-0.15, 0.1, d);
+  gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+  #include <colorspace_fragment>
+}
+`;
+
+// --- Gökyüzü kubbesi (yalnız gerçekçi görünümde, kamera su üstündeyken) ---
+const SKY_VS = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition);
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+}
+`;
+const SKY_FS = GLSL_COLORS + /* glsl */ `
+uniform vec3 uSunDir;
+uniform float uAlpha;
+uniform vec3 uClear;
+varying vec3 vDir;
+void main() {
+  vec3 r = normalize(vDir);
+  float h = clamp(r.y, 0.0, 1.0);
+  vec3 c = mix(C_SKYH, C_SKYT, pow(h, 0.55));
+  float sd = max(dot(r, uSunDir), 0.0);
+  c += vec3(1.0, 0.92, 0.78) * (pow(sd, 8.0) * 0.18 + pow(sd, 90.0) * 0.5 + smoothstep(0.9993, 0.9996, sd) * 2.0);
+  gl_FragColor = vec4(mix(uClear, c, uAlpha), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+// --- Su altında askıda parçacıklar (akıntıyla sürüklenir) ---
+const SNOW_VS = /* glsl */ `
+uniform float uPx;
+uniform float uAlpha;
+varying float vA;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(0.035 * uPx / max(-mv.z, 0.1), 1.0, 4.0);
+  vA = uAlpha * (1.0 - smoothstep(6.0, 16.0, -mv.z));
+}
+`;
+const SNOW_FS = /* glsl */ `
+varying float vA;
+void main() {
+  float r = length(gl_PointCoord - 0.5);
+  if (r > 0.5) discard;
+  gl_FragColor = vec4(vec3(0.85, 0.95, 0.92), vA * 0.55 * (1.0 - smoothstep(0.1, 0.5, r)));
+}
+`;
+
+// --- Parçacık akışı (çizgi) ---
+const FLOW_VS = /* glsl */ `
+attribute vec4 aColor;
+uniform float uAlpha;
+uniform float uFogDensity;
+varying vec4 vC;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  float fd = uFogDensity * length(wp.xyz - cameraPosition);
+  vC = vec4(aColor.rgb, aColor.a * uAlpha * exp(-fd * fd));
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const FLOW_FS = /* glsl */ `
+varying vec4 vC;
+void main() { gl_FragColor = vC; }
+`;
+
+
+// --- Parçacık başları (yumuşak nokta; ince çizgiler uzakta kayboluyor) ---
+const HEAD_VS = /* glsl */ `
+attribute vec4 aColor;
+uniform float uAlpha;
+uniform float uFogDensity;
+uniform float uPx;
+varying vec4 vC;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vec4 mv = viewMatrix * wp;
+  float fd = uFogDensity * length(wp.xyz - cameraPosition);
+  vC = vec4(aColor.rgb, aColor.a * uAlpha * exp(-fd * fd));
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(0.3 * uPx / max(-mv.z, 0.1), 1.8, 8.0);
+}
+`;
+const HEAD_FS = /* glsl */ `
+varying vec4 vC;
+void main() {
+  float r = length(gl_PointCoord - 0.5);
+  if (r > 0.5) discard;
+  gl_FragColor = vec4(vC.rgb, vC.a * (1.0 - smoothstep(0.12, 0.5, r)));
+}
+`;
+
+// --- Işık huzmeleri ---
+const SHAFT_VS = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+const SHAFT_FS = GLSL_COLORS + /* glsl */ `
+uniform float uAlpha;
+uniform float uTime;
+varying vec2 vUv;
+void main() {
+  float sd = sin(3.14159 * vUv.x);
+  float a = 0.10 * vUv.y * sd * sd * (0.75 + 0.25 * sin(uTime * 0.8 + vUv.y * 4.0));
+  gl_FragColor = vec4(C_CAUST, a * uAlpha);
+  #include <colorspace_fragment>
+}
+`;
+
+// --- Kabarcıklar ---
+const BUB_VS = /* glsl */ `
+attribute float aAlpha;
+attribute float aSize;
+uniform float uPx;
+varying float vA;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(aSize * uPx / max(-mv.z, 0.1), 1.0, 64.0);
+  vA = aAlpha;
+}
+`;
+const BUB_FS = GLSL_COLORS + /* glsl */ `
+varying float vA;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c);
+  if (r > 0.5 || vA < 0.01) discard;
+  float rim = smoothstep(0.30, 0.46, r) * (1.0 - smoothstep(0.46, 0.5, r));
+  float body = 0.22 * (1.0 - smoothstep(0.0, 0.5, r));
+  float hl = 1.0 - smoothstep(0.0, 0.12, length(c - vec2(-0.15, -0.15)));
+  float a = (rim * 0.8 + body + hl * 0.7) * vA;
+  gl_FragColor = vec4(mix(C_UWB, vec3(1.0), 0.6), a);
+  #include <colorspace_fragment>
+}
+`;
+
+/* ==========================================================================
+   3) ANA
+   ========================================================================== */
+// --- Eklemli yüzücü (prosedürel insan modeli; serbest stil ve panik hareketi) ---
+function makeSwimmer(THREE) {
+  const PI = Math.PI, TAU = PI * 2, D = PI / 180;
+  // Malzemeler (bir kez oluşturulur)
+  const mat = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 });
+  const skin = mat(0xc68a63, 0.55), suit = mat(0x10213a, 0.7), capM = mat(0xffd23f, 0.4), gogM = mat(0x0b0f14, 0.2, 0.3);
+  // Yardımcılar: Z eksenine yatık kapsül, mesh ekleme, eklem pivotu
+  const capZ = (r, l) => { const g = new THREE.CapsuleGeometry(r, l, 4, 12); g.rotateX(PI / 2); return g; };
+  const add = (g, m, par, x, y, z, sx, sy, sz) => {
+    const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); par.add(o); return o;
+  };
+  const piv = (par, x, y, z) => { const p = new THREE.Object3D(); p.position.set(x, y, z); par.add(p); return p; };
+
+  const group = new THREE.Group();
+  const torso = piv(group, 0, 0, 0); // gövde eğimi ve yuvarlanma burada
+  add(capZ(0.16, 0.30), skin, torso, 0, 0, -0.08, 1.15, 0.85, 1);      // göğüs
+  add(capZ(0.14, 0.18), skin, torso, 0, -0.005, 0.20, 1.1, 0.8, 1);    // karın / kalça
+  add(capZ(0.147, 0.12), suit, torso, 0, -0.005, 0.25, 1.12, 0.83, 1); // mayo
+
+  // Boyun + baş (baş yerel çerçevesi: tepe +Y, yüz -Z)
+  const neck = piv(torso, 0, 0.03, -0.33);
+  add(capZ(0.055, 0.08), skin, neck, 0, 0, -0.06);
+  const head = piv(neck, 0, 0, -0.15);
+  head.rotation.x = -PI / 2; // yüzüstü: tepe -Z, yüz -Y
+  add(new THREE.SphereGeometry(0.105, 20, 16), skin, head, 0, 0, 0, 0.95, 1.1, 1.05);
+  const cap = add(new THREE.SphereGeometry(0.112, 20, 10, 0, TAU, 0, PI / 2), capM, head, 0, 0.004, 0.006, 0.95, 1.1, 1.05);
+  cap.rotation.x = 0.55; // bone tepe ve enseyi örter
+  const band = add(new THREE.TorusGeometry(0.112, 0.008, 6, 28), gogM, head, 0, 0.012, 0, 0.96, 1.08, 1);
+  band.rotation.x = PI / 2; // gözlük kayışı
+  const lensG = new THREE.SphereGeometry(0.024, 12, 8);
+  add(lensG, gogM, head, 0.038, 0.012, -0.102, 1, 0.75, 0.5);  // gözlük camları
+  add(lensG, gogM, head, -0.038, 0.012, -0.102, 1, 0.75, 0.5);
+
+  // Kollar: omuz -> üst kol -> dirsek -> ön kol -> el (dinlenmede -Z yönünde)
+  const arms = [];
+  const gUA = capZ(0.045, 0.24), gFA = capZ(0.038, 0.22), gHand = new THREE.SphereGeometry(0.05, 12, 8);
+  for (const s of [1, -1]) {
+    const sh = piv(torso, s * 0.21, 0.03, -0.26);
+    add(gUA, skin, sh, 0, 0, -0.12);
+    const el = piv(sh, 0, 0, -0.24);
+    add(gFA, skin, el, 0, 0, -0.11);
+    add(gHand, skin, el, 0, -0.005, -0.27, 0.55, 0.25, 1.1);
+    arms.push({ s, sh, el });
+  }
+
+  // Bacaklar: kalça -> uyluk -> diz -> baldır -> ayak bileği -> ayak (+Z yönünde)
+  const legs = [];
+  const gTh = capZ(0.07, 0.34), gSh = capZ(0.05, 0.34), gFt = capZ(0.035, 0.16), gJam = capZ(0.075, 0.14);
+  for (const s of [1, -1]) {
+    const hp = piv(torso, s * 0.09, -0.01, 0.30);
+    add(gTh, skin, hp, 0, 0, 0.17);
+    add(gJam, suit, hp, 0, 0, 0.08); // mayo paçası
+    const kn = piv(hp, 0, 0, 0.34);
+    add(gSh, skin, kn, 0, 0, 0.17);
+    const an = piv(kn, 0, 0, 0.34);
+    const ft = add(gFt, skin, an, 0, 0.01, 0.09);
+    ft.rotation.x = 0.12; // gergin (plantar fleksiyon) ayak
+    legs.push({ hp, kn, an });
+  }
+
+  // Durum değişkenleri (update içinde tahsis yok)
+  let blend = 0, phC = 0, phS = 0, oSh = 0, oEl = 0, oAb = 0;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  // Dairesel açı karışımı (omuz tam tur döndüğü için)
+  const alerp = (a, b, k) => Math.atan2(lerp(Math.sin(a), Math.sin(b), k), lerp(Math.cos(a), Math.cos(b), k));
+  const chop = x => Math.sign(x) * Math.pow(Math.abs(x), 0.55); // kesik, panik hareket
+
+  // Serbest stil kol eğrisi: çekiş %60 su altında, toparlanma %40 su üstünde (daha hızlı)
+  function crawlArm(p) {
+    if (p < 0.6) {
+      const u = p / 0.6, b = Math.sin(PI * Math.pow(u, 0.75)); // yüksek dirsek: bükülme erken tepe yapar
+      oSh = -PI * (u - 0.12 * Math.sin(TAU * u));
+      oEl = -(0.15 + 1.4 * b);
+      oAb = 0.12 + 0.22 * b;
+    } else {
+      const u = (p - 0.6) / 0.4, b = Math.sin(PI * Math.pow(u, 1.6)); // dirsek yüksek, el başın yanından geçer
+      oSh = -PI * (1 + u - 0.1 * Math.sin(TAU * u));
+      oEl = -(0.15 + 1.77 * b);
+      oAb = 0.12 + 0.38 * Math.sin(PI * u);
+    }
+  }
+
+  function update(dt, t, state) {
+    dt = Math.min(Math.max(dt || 0, 0), 0.1);
+    const rate = state && state.rate > 0 ? state.rate : 0.8;
+    const target = state && state.mode === "struggle" ? 1 : 0;
+    // Mod geçişi ~0.6 s
+    blend += Math.sign(target - blend) * Math.min(Math.abs(target - blend), dt / 0.6);
+    const e = blend * blend * (3 - 2 * blend), c = 1 - e;
+    phC = (phC + dt * rate) % 1;
+    phS = (phS + dt * rate * 1.8) % 1;
+
+    // Gövde: kulaçta hafif eğim + yuvarlanma, panikte 55° dik
+    const roll = 32 * D * Math.sin(TAU * (phC - 0.55));
+    torso.rotation.set(lerp(-3 * D, 55 * D, e), 0, c * roll);
+    torso.position.y = 0.03 * Math.sin(2.1 * t) + e * (0.05 + 0.03 * Math.sin(3.3 * t) + 0.02 * Math.sin(5.7 * t + 1.3));
+
+    // Nefes: her iki kulaçta bir, +X kolu toparlanırken o tarafa dön
+    let br = 0;
+    if (phC > 0.5 && phC < 0.95) { const w = Math.sin(PI * (phC - 0.5) / 0.45); br = w * w; }
+    const bob = 0.07 * Math.sin(4.3 * t) + 0.05 * Math.sin(6.9 * t + 0.7); // düzensiz baş sallanması
+    neck.rotation.set(lerp(0.15, 0.62 + bob, e), 0, c * br * 0.75);
+
+    for (let i = 0; i < 2; i++) {
+      // Kollar
+      const a = arms[i], s = a.s;
+      crawlArm(s > 0 ? phC : (phC + 0.5) % 1);
+      const q = TAU * phS + (s > 0 ? 0 : PI);
+      const sS = -45 * D + 25 * D * chop(Math.sin(q));          // omuz -70°..-20°
+      const eS = -(85 * D + 25 * D * chop(Math.sin(q + 1.3)));  // dirsek 60°..110°
+      a.sh.rotation.set(alerp(oSh, sS, e), -s * lerp(oAb, 0.2, e), 0);
+      a.el.rotation.x = lerp(oEl, eS, e);
+
+      // Bacaklar: kulaçta 6 vuruşlu flutter, panikte zayıf bisiklet
+      const L = legs[i];
+      const k = TAU * 3 * phC + (s > 0 ? 0 : PI);
+      const g = 7 * t + i * PI + 0.6 * Math.sin(1.3 * t + i);
+      L.hp.rotation.x = lerp(18 * D * Math.sin(k), 0.2 + 25 * D * Math.sin(g), e);
+      L.kn.rotation.x = lerp(-25 * D * Math.max(0, Math.cos(k + 0.4)), -(45 * D + 25 * D * Math.sin(g + 1.2)), e);
+      L.an.rotation.x = lerp(0.08 * Math.sin(k - 1), 0.45 + 0.1 * Math.sin(g), e);
+    }
+  }
+
+  return { group, update };
+}
+
+function main() {
+  // ---------- DOM ----------
+  const story = document.getElementById("story");
+  const stage = document.querySelector(".stage");
+  const canvas = document.getElementById("gl");
+  const video = document.getElementById("src-video");
+  if (!story || !stage || !canvas || !video) return;
+
+  const mqMobile = matchMedia("(max-width: 700px)");
+  const isMobile = mqMobile.matches;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const speedMul = reduced ? 0.35 : 1;
+
+  const tbFrame = document.getElementById("tb-frame");
+  const tbTime = document.getElementById("tb-time");
+  const tbConf = document.getElementById("tb-conf");
+  const voteCount = document.getElementById("vote-count");
+  const votesEl = document.getElementById("votes");
+  const voteEls = votesEl ? Array.from(votesEl.children) : [];
+
+  // ---------- Renderer ----------
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  } catch (e) {
+    document.documentElement.classList.add("no-gl");
+    return;
+  }
+  renderer.setClearColor(0x031726, 1);
+  renderer.autoClear = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  // Renk sabitleri (doğrusal)
+  const COL_BG = new THREE.Color(0x031726);
+  const COL_HAZE = new THREE.Color(0x9ec7d6);
+  const COL_SKYH = new THREE.Color(0xd3e4ea);
+  const COL_DEEPW = new THREE.Color(0x0c4a5e);
+  const COL_UWF = new THREE.Color(0x0b4a5c);
+  const clearCol = new THREE.Color(0x031726);
+  const fogCol = new THREE.Color();
+
+  let SW = 1, SH = 1, portrait = false;
+
+  /* ---------------- A) 2D PAFTA ---------------- */
+  const videoTex = new THREE.VideoTexture(video);
+  videoTex.colorSpace = THREE.SRGBColorSpace;
+  videoTex.minFilter = THREE.LinearFilter;
+  videoTex.magFilter = THREE.LinearFilter;
+  videoTex.generateMipmaps = false;
+
+  // Bindirme tuvali (video uzayı ×1.5)
+  const OV_W = 1920, OV_H = 1080, OV_K = 1.5;
+  const ovCanvas = document.createElement("canvas");
+  ovCanvas.width = OV_W; ovCanvas.height = OV_H;
+  const octx = ovCanvas.getContext("2d");
+  const overlayTex = new THREE.CanvasTexture(ovCanvas);
+  overlayTex.colorSpace = THREE.SRGBColorSpace;
+  overlayTex.premultiplyAlpha = true;
+  overlayTex.generateMipmaps = false;
+  overlayTex.minFilter = THREE.LinearFilter;
+  overlayTex.magFilter = THREE.LinearFilter;
+
+  const sheetU = {
+    uVideo: { value: videoTex },
+    uOverlay: { value: overlayTex },
+    uScan: { value: 0 },
+    uDraw: { value: 0 },
+    uOpacity: { value: 1 },
+    uTime: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+    uVidRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+  };
+  const sheetMat = new THREE.ShaderMaterial({
+    uniforms: sheetU,
+    vertexShader: SHEET_VS,
+    fragmentShader: SHEET_FS,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    extensions: { derivatives: true },
+  });
+  const sheetScene = new THREE.Scene();
+  const sheetQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sheetMat);
+  sheetQuad.frustumCulled = false;
+  sheetScene.add(sheetQuad);
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  // Video yerleşimi (ekran UV, y yukarı)
+  const FOC_X = 0.33, FOC_Y = 0.62;
+  function updateVidRect(P) {
+    const W = SW, H = SH, A = W / H;
+    let vw, vh, x0, top;
+    if (A >= 1.2) {
+      const cs = Math.max(W / 1280, H / 720);
+      vw = 1280 * cs; vh = 720 * cs;
+      x0 = clamp(W * 0.45 - FOC_X * vw, W - vw, 0);
+      top = (H - vh) * 0.5;
+      // yavaş yakınlaşma, odak sabit
+      const z = 1 + 0.08 * clamp(P / 0.44, 0, 1);
+      const fx = x0 + FOC_X * vw, fy = top + FOC_Y * vh;
+      vw *= z; vh *= z;
+      x0 = fx - FOC_X * vw; top = fy - FOC_Y * vh;
+    } else {
+      vw = 1.75 * W; vh = vw * 9 / 16;
+      x0 = W * 0.5 - FOC_X * vw;
+      top = H * 0.42 - vh * 0.5;
+    }
+    sheetU.uVidRect.value.set(x0 / W, 1 - (top + vh) / H, vw / W, vh / H);
+  }
+
+  /* ---------------- B) BİNDİRME ÇİZİMİ ---------------- */
+  const RED = "#ff4b3e", YEL = "#ffd23f", LINE = "#d6f1ff", PAPER = "#0a2f52";
+  const FONT = '500 22px "IBM Plex Mono", monospace';
+  const FONT_B = '600 22px "IBM Plex Mono", monospace';
+  const L1 = "ÇEKEN AKINTI KORİDORU";
+  const L3 = "YOLO11s-seg · 3 sn oylama";
+  const DASH_NONE = [];
+  const DASH_RAW = [10, 8];
+  const dashBuf = [0, 0];
+
+  function polyPath(p) {
+    octx.beginPath();
+    octx.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) octx.lineTo(p[i], p[i + 1]);
+    octx.closePath();
+  }
+  function arrowHead(x, y, dx, dy) {
+    const bx = x + dx * 14, by = y + dy * 14, nx = -dy * 5.5, ny = dx * 5.5;
+    octx.beginPath();
+    octx.moveTo(x, y);
+    octx.lineTo(bx + nx, by + ny);
+    octx.lineTo(bx - nx, by - ny);
+    octx.closePath();
+    octx.fill();
+  }
+  function drawDimension(m, a) {
+    octx.globalAlpha = a;
+    octx.strokeStyle = LINE; octx.fillStyle = LINE;
+    octx.lineWidth = 2; octx.setLineDash(DASH_NONE);
+    octx.beginPath();
+    octx.moveTo(m.e1sx, m.e1sy); octx.lineTo(m.e1ex, m.e1ey);   // uzatma çizgileri
+    octx.moveTo(m.e2sx, m.e2sy); octx.lineTo(m.e2ex, m.e2ey);
+    octx.moveTo(m.ax, m.ay); octx.lineTo(m.bx, m.by);           // ölçü çizgisi
+    octx.stroke();
+    arrowHead(m.ax, m.ay, m.ex, m.ey);
+    arrowHead(m.bx, m.by, -m.ex, -m.ey);
+    // etiket
+    let ang = Math.atan2(m.ey, m.ex);
+    if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+    octx.save();
+    octx.translate((m.ax + m.bx) * 0.5, (m.ay + m.by) * 0.5);
+    octx.rotate(ang);
+    octx.font = FONT;
+    const tw = octx.measureText(m.label).width;
+    octx.fillStyle = PAPER;
+    octx.fillRect(-tw / 2 - 10, -16, tw + 20, 32);
+    octx.fillStyle = LINE;
+    octx.textAlign = "center"; octx.textBaseline = "middle";
+    octx.fillText(m.label, 0, 1);
+    octx.restore();
+  }
+  function drawCallout(fr, m, a) {
+    const vx = m.rx, vy = m.ry;
+    octx.font = FONT_B;
+    const w1 = octx.measureText(L1).width;
+    octx.font = FONT;
+    const w2 = octx.measureText(fr.l2).width, w3 = octx.measureText(L3).width;
+    const bw = Math.max(w1, w2, w3) + 28, bh = 3 * 30 + 18;
+    const dg = 120 / Math.SQRT2;
+    const flip = vx - dg - 60 - bw >= 12;           // tercihen sola-yukarı (sağ taraf kartların altında kalıyor)
+    const sx = flip ? -1 : 1;
+    const p1x = vx + sx * dg, p1y = vy - dg;
+    const p2x = p1x + sx * 60, p2y = p1y;
+    const bx = clamp(flip ? p2x - bw : p2x, 12, OV_W - bw - 12);
+    const by = clamp(p2y - bh / 2, 12, OV_H - bh - 12);
+    octx.globalAlpha = a;
+    octx.setLineDash(DASH_NONE);
+    octx.strokeStyle = LINE; octx.fillStyle = LINE; octx.lineWidth = 2;
+    octx.beginPath(); octx.moveTo(vx, vy); octx.lineTo(p1x, p1y); octx.lineTo(p2x, p2y); octx.stroke();
+    octx.beginPath(); octx.arc(vx, vy, 5, 0, Math.PI * 2); octx.fill();
+    octx.fillStyle = PAPER; octx.fillRect(bx, by, bw, bh);
+    octx.lineWidth = 1.5; octx.strokeRect(bx, by, bw, bh);
+    octx.textAlign = "left"; octx.textBaseline = "top";
+    octx.font = FONT_B; octx.fillStyle = YEL; octx.fillText(L1, bx + 14, by + 12);
+    octx.font = FONT; octx.fillStyle = LINE;
+    octx.fillText(fr.l2, bx + 14, by + 42);
+    octx.fillText(L3, bx + 14, by + 72);
+  }
+
+  // JSON karesini tuval pikseline çevir (bir kez, yüklenince)
+  let frames = null, FPS = 14.985;
+  function prepFrame(f) {
+    const toPx = (poly) => {
+      const out = new Float32Array(poly.length * 2);
+      poly.forEach((p, i) => { out[2 * i] = p[0] * OV_W; out[2 * i + 1] = p[1] * OV_H; });
+      return out;
+    };
+    const voted = f.voted.map(toPx), raw = f.raw.map(toPx);
+    const fr = { voted, raw, conf: f.conf, votes: f.votes, det: f.raw.length > 0, m: null,
+                 l2: `güven ${fmtTR(f.conf, 2)} · ${f.votes}/45 kare` };
+    // en büyük oylanmış poligon: ana eksen (PCA), ölçü çizgisi, en sağ köşe
+    let best = null, bestA = 0;
+    for (const p of voted) {
+      let A = 0;
+      for (let i = 0, n = p.length / 2; i < n; i++) {
+        const j = (i + 1) % n;
+        A += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1];
+      }
+      if (Math.abs(A) > bestA) { bestA = Math.abs(A); best = p; }
+    }
+    if (best) {
+      const n = best.length / 2;
+      let cx = 0, cy = 0;
+      for (let i = 0; i < n; i++) { cx += best[2 * i]; cy += best[2 * i + 1]; }
+      cx /= n; cy /= n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = best[2 * i] - cx, dy = best[2 * i + 1] - cy;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      }
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      const ex = Math.cos(th), ey = Math.sin(th);
+      let nx = -ey, ny = ex;
+      if (ny < 0) { nx = -nx; ny = -ny; }            // normal aşağı (kumsal) baksın; üst taraf açıklamaya kalsın
+      let tmin = Infinity, tmax = -Infinity, hmax = -Infinity, i1 = 0, i2 = 0, ir = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = best[2 * i] - cx, dy = best[2 * i + 1] - cy;
+        const t = dx * ex + dy * ey, h = dx * nx + dy * ny;
+        if (t < tmin) { tmin = t; i1 = i; }
+        if (t > tmax) { tmax = t; i2 = i; }
+        if (h > hmax) hmax = h;
+        if (best[2 * i + 1] < best[2 * ir + 1]) ir = i;   // en üst köşe
+      }
+      const H = hmax + 40;
+      const P1x = best[2 * i1], P1y = best[2 * i1 + 1], P2x = best[2 * i2], P2y = best[2 * i2 + 1];
+      const h1 = (P1x - cx) * nx + (P1y - cy) * ny, h2 = (P2x - cx) * nx + (P2y - cy) * ny;
+      fr.m = {
+        ax: cx + ex * tmin + nx * H, ay: cy + ey * tmin + ny * H,
+        bx: cx + ex * tmax + nx * H, by: cy + ey * tmax + ny * H,
+        e1sx: P1x + nx * 8, e1sy: P1y + ny * 8, e1ex: P1x + nx * (H - h1 + 12), e1ey: P1y + ny * (H - h1 + 12),
+        e2sx: P2x + nx * 8, e2sy: P2y + ny * 8, e2ex: P2x + nx * (H - h2 + 12), e2ey: P2y + ny * (H - h2 + 12),
+        ex, ey, label: `${Math.round((tmax - tmin) / OV_K)} px`,
+        rx: best[2 * ir], ry: best[2 * ir + 1],
+      };
+    }
+    return fr;
+  }
+
+  function perimeter(p) {
+    let L = 0;
+    for (let i = 0, n = p.length / 2; i < n; i++) {
+      const j = (i + 1) % n;
+      L += Math.hypot(p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]);
+    }
+    return L;
+  }
+  function hatch(p, a) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < p.length; i += 2) {
+      x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]);
+    }
+    octx.save();
+    polyPath(p); octx.clip();
+    octx.globalAlpha = 0.18 * a; octx.fillStyle = RED; octx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    octx.globalAlpha = 0.85 * a; octx.strokeStyle = RED; octx.lineWidth = 2;
+    octx.beginPath();
+    const hgt = y1 - y0;
+    for (let t = x0 - hgt; t < x1; t += 14) { octx.moveTo(t, y1); octx.lineTo(t + hgt, y0); }
+    octx.stroke();
+    octx.restore();
+  }
+
+  let lastFi = -1, lastDraw = -1;
+  function drawOverlay(fi, draw) {
+    octx.clearRect(0, 0, OV_W, OV_H);
+    if (frames && draw > 0) {
+      const fr = frames[fi];
+      const d = clamp(draw * 1.6, 0, 1), ha = clamp(draw * 2 - 0.6, 0, 1), ra = clamp(draw * 2 - 1, 0, 1);
+      for (const p of fr.voted) {
+        if (ha > 0) hatch(p, ha);
+        const per = perimeter(p);
+        dashBuf[0] = per * d; dashBuf[1] = per + 1;
+        octx.globalAlpha = 1; octx.strokeStyle = RED; octx.lineWidth = 4; octx.lineJoin = "round";
+        octx.setLineDash(d < 1 ? dashBuf : DASH_NONE);
+        polyPath(p); octx.stroke();
+      }
+      if (ra > 0) {
+        octx.globalAlpha = ra; octx.strokeStyle = YEL; octx.lineWidth = 2; octx.setLineDash(DASH_RAW);
+        for (const p of fr.raw) { polyPath(p); octx.stroke(); }
+      }
+      if (fr.m && draw > 0.5) drawDimension(fr.m, sstep(0.5, 0.62, draw));
+      if (fr.m && draw > 0.7) drawCallout(fr, fr.m, sstep(0.7, 0.82, draw));
+      octx.globalAlpha = 1; octx.setLineDash(DASH_NONE);
+    }
+    overlayTex.needsUpdate = true;
+  }
+
+  /* ---------------- C) 3B DÜNYA ---------------- */
+  const world = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
+  const edgeCol = new THREE.Color(0x031726);
+  const shared = {
+    uTime: { value: 0 }, uIso: { value: 1 }, uWorldIn: { value: 0 }, uPlan: { value: 0 }, uUnder: { value: 0 },
+    uFogDensity: { value: 0.004 }, uFogColor: { value: fogCol }, uEdgeColor: { value: edgeCol },
+  };
+
+  // Deniz tabanı
+  const bedGeo = new THREE.PlaneGeometry(200, 200, 300, 300);
+  bedGeo.rotateX(-Math.PI / 2);
+  bedGeo.translate(0, 0, -50);
+  {
+    const pos = bedGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, -depthAt(pos.getX(i), 40 - pos.getZ(i)) * VEX);
+    bedGeo.computeVertexNormals();
+  }
+  const bed = new THREE.Mesh(bedGeo, new THREE.ShaderMaterial({
+    uniforms: shared, vertexShader: SEABED_VS, fragmentShader: SEABED_FS,
+    extensions: { derivatives: true }, toneMapped: false,
+  }));
+  world.add(bed);
+
+  // Su yüzeyi
+  const waterGeo = new THREE.PlaneGeometry(200, 200, 240, 260);
+  waterGeo.rotateX(-Math.PI / 2);
+  waterGeo.translate(0, 0, -50);
+  const SUN_DIR = new THREE.Vector3(-0.35, 0.42, -0.84).normalize();
+  const waterU = Object.assign({}, shared, {
+    uRefract: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uHasRefr: { value: 0 }, uSunDir: { value: SUN_DIR },
+  });
+  // kırınım: su hariç sahne bu hedefe çizilir, su onu dalga normaline göre kaydırarak okur
+  const refrRT = new THREE.WebGLRenderTarget(1, 1, { type: renderer.capabilities.isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType });
+  waterU.uRefract.value = refrRT.texture;
+  const water = new THREE.Mesh(waterGeo, new THREE.ShaderMaterial({
+    uniforms: waterU, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, extensions: { derivatives: true }, toneMapped: false,
+  }));
+  water.renderOrder = 3;
+  water.frustumCulled = false;
+  world.add(water);
+
+  // Gökyüzü kubbesi ve ışıklar (yüzücü MeshStandardMaterial ile aydınlanır)
+  // opak ve en önce çizilir (saydam olsaydı opak yüzücünün üstüne boyanırdı); geçiş arka plan rengiyle karışımla
+  const skyU = { uSunDir: waterU.uSunDir, uAlpha: { value: 0 }, uClear: { value: clearCol } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.ShaderMaterial({
+    uniforms: skyU, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide,
+    depthWrite: false, toneMapped: false,
+  }));
+  sky.renderOrder = -1;
+  sky.frustumCulled = false;
+  world.add(sky);
+  world.add(new THREE.HemisphereLight(0xd3e4ea, 0xc9b48a, 1.3));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+  sun.position.copy(SUN_DIR).multiplyScalar(100);
+  world.add(sun);
+
+  // Akıntı parçacıkları: akım fonksiyonundan türeyen, ıraksamasız iki girdaplı hücre
+  const N = isMobile ? 4500 : 9000;
+  const pX = new Float32Array(N), pS = new Float32Array(N), pF = new Float32Array(N);
+  const pAge = new Float32Array(N), pLife = new Float32Array(N);
+  const fPos = new Float32Array(N * 6), fCol = new Float32Array(N * 8);
+  const flowGeo = new THREE.BufferGeometry();
+  const fPosAttr = new THREE.BufferAttribute(fPos, 3).setUsage(THREE.DynamicDrawUsage);
+  const fColAttr = new THREE.BufferAttribute(fCol, 4).setUsage(THREE.DynamicDrawUsage);
+  flowGeo.setAttribute("position", fPosAttr);
+  flowGeo.setAttribute("aColor", fColAttr);
+  const flowU = { uAlpha: { value: 0 }, uFogDensity: shared.uFogDensity };
+  const flow = new THREE.LineSegments(flowGeo, new THREE.ShaderMaterial({
+    uniforms: flowU, vertexShader: FLOW_VS, fragmentShader: FLOW_FS, transparent: true,
+    blending: THREE.NormalBlending, depthWrite: false, toneMapped: false,
+  }));
+  flow.frustumCulled = false;
+  flow.renderOrder = 2;
+  world.add(flow);
+  const hPos = new Float32Array(N * 3), hCol = new Float32Array(N * 4);
+  const headGeo = new THREE.BufferGeometry();
+  const hPosAttr = new THREE.BufferAttribute(hPos, 3).setUsage(THREE.DynamicDrawUsage);
+  const hColAttr = new THREE.BufferAttribute(hCol, 4).setUsage(THREE.DynamicDrawUsage);
+  headGeo.setAttribute("position", hPosAttr);
+  headGeo.setAttribute("aColor", hColAttr);
+  const headU = { uAlpha: flowU.uAlpha, uFogDensity: shared.uFogDensity, uPx: { value: 400 } };
+  const heads = new THREE.Points(headGeo, new THREE.ShaderMaterial({
+    uniforms: headU, vertexShader: HEAD_VS, fragmentShader: HEAD_FS, transparent: true,
+    blending: THREE.NormalBlending, depthWrite: false, toneMapped: false,
+  }));
+  heads.frustumCulled = false;
+  heads.renderOrder = 2;
+  world.add(heads);
+
+  const SIG = 20, LL = 50;
+  const vel = { u: 0, vs: 0 };
+  function velocity(x, s, V) {
+    const E = Math.exp(-(x * x) / (SIG * SIG));
+    const F = x * E, Fp = (1 - (2 * x * x) / (SIG * SIG)) * E;
+    const g = Math.exp(1 - s / LL);
+    const G = (s / LL) * g, Gp = (1 / LL) * (1 - s / LL) * g;
+    vel.vs = V * Fp * G;   // + açığa: x=0'da boyun
+    vel.u = -V * F * Gp;   // kıyıda kanala doğru (besleyici), açıkta dışa (akıntı başı)
+  }
+  function spawn(i, fresh) {
+    const r0 = Math.random();
+    if (r0 < 0.22) { pX[i] = rand(-7, 7); pS[i] = rand(8, 80); }
+    else if (r0 < 0.65) { pX[i] = rand(-30, 30); pS[i] = rand(2, 60); }
+    else { pX[i] = rand(-55, 55); pS[i] = rand(2, 140); }
+    pF[i] = rand(0.1, 0.9);
+    pLife[i] = rand(6, 12);
+    pAge[i] = fresh ? rand(0, pLife[i]) : 0;
+  }
+  for (let i = 0; i < N; i++) spawn(i, true);
+
+  function updateFlow(dt, t, alpha) {
+    const V = 6 * (1 + 0.2 * Math.sin(0.35 * t));
+    const step = dt * speedMul;
+    for (let i = 0; i < N; i++) {
+      let x = pX[i], s = pS[i];
+      velocity(x, s, V);
+      x += vel.u * step; s += vel.vs * step;
+      pAge[i] += dt;
+      let d = depthAt(x, s);
+      if (pAge[i] > pLife[i] || Math.abs(x) > 58 || s < 0.5 || s > 150 || d < 0.3) {
+        spawn(i, false); x = pX[i]; s = pS[i]; d = depthAt(x, s); velocity(x, s, V);
+      }
+      pX[i] = x; pS[i] = s;
+      const y = clamp(-d * VEX * pF[i], -d * VEX + 0.15, -0.15);
+      const z = 40 - s;
+      const sp = Math.hypot(vel.u, vel.vs);
+      const k = sstep(0.25, 0.85, clamp(sp / V, 0, 1));
+      const a = Math.min(1, pAge[i], pLife[i] - pAge[i]);
+      const o = i * 6, c = i * 8;
+      fPos[o] = x; fPos[o + 1] = y; fPos[o + 2] = z;
+      fPos[o + 3] = x - vel.u * 0.8; fPos[o + 4] = y; fPos[o + 5] = z + vel.vs * 0.8;
+      hPos[i * 3] = x; hPos[i * 3 + 1] = y; hPos[i * 3 + 2] = z;
+      const r = lerp(0.75, 1.0, k), g = lerp(0.95, 0.29, k), b = lerp(1.0, 0.24, k), al = lerp(0.2, 0.95, k) * a;
+      fCol[c] = r; fCol[c + 1] = g; fCol[c + 2] = b; fCol[c + 3] = al;
+      fCol[c + 4] = r; fCol[c + 5] = g; fCol[c + 6] = b; fCol[c + 7] = 0;
+      hCol[i * 4] = r; hCol[i * 4 + 1] = g; hCol[i * 4 + 2] = b; hCol[i * 4 + 3] = al;
+    }
+    fPosAttr.needsUpdate = true;
+    fColAttr.needsUpdate = true;
+    hPosAttr.needsUpdate = true;
+    hColAttr.needsUpdate = true;
+    flowU.uAlpha.value = alpha;
+  }
+
+  // Işık huzmeleri
+  const shaftU = { uAlpha: { value: 0 }, uTime: shared.uTime };
+  const shaftMat = new THREE.ShaderMaterial({
+    uniforms: shaftU, vertexShader: SHAFT_VS, fragmentShader: SHAFT_FS, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+  const shaftGeo = new THREE.PlaneGeometry(2.5, 14);
+  shaftGeo.translate(0, -7, 0);
+  const shafts = [];
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(shaftGeo, shaftMat);
+    m.position.set(lerp(-20, 20, i / 6) + rand(-3, 3), 0, rand(-30, 20));
+    m.userData.ph = rand(0, 6.28);
+    m.renderOrder = 4;
+    world.add(m);
+    shafts.push(m);
+  }
+
+  // Kabarcıklar
+  const NB = 300;
+  const bPos = new Float32Array(NB * 3), bA = new Float32Array(NB), bSz = new Float32Array(NB);
+  const bVel = new Float32Array(NB), bLife = new Float32Array(NB), bAge = new Float32Array(NB).fill(99);
+  const bubGeo = new THREE.BufferGeometry();
+  const bPosAttr = new THREE.BufferAttribute(bPos, 3).setUsage(THREE.DynamicDrawUsage);
+  const bAAttr = new THREE.BufferAttribute(bA, 1).setUsage(THREE.DynamicDrawUsage);
+  bubGeo.setAttribute("position", bPosAttr);
+  bubGeo.setAttribute("aAlpha", bAAttr);
+  bubGeo.setAttribute("aSize", new THREE.BufferAttribute(bSz, 1));
+  const bubU = { uPx: { value: 400 } };
+  const bubbles = new THREE.Points(bubGeo, new THREE.ShaderMaterial({
+    uniforms: bubU, vertexShader: BUB_VS, fragmentShader: BUB_FS, transparent: true, depthWrite: false, toneMapped: false,
+  }));
+  bubbles.frustumCulled = false;
+  bubbles.renderOrder = 5;
+  world.add(bubbles);
+  let bNext = 0;
+  function updateBubbles(dt, emit) {
+    if (reduced) { bubbles.visible = false; return; }
+    let toEmit = Math.floor(emit * dt * 260);
+    for (let i = 0; i < NB; i++) {
+      if (bAge[i] >= bLife[i]) {
+        if (toEmit > 0 && i >= bNext) {
+          toEmit--; bNext = (i + 1) % NB;
+          bPos[3 * i] = camera.position.x + rand(-3, 3);
+          bPos[3 * i + 1] = Math.min(camera.position.y, -0.3) + rand(-2.5, 0.5);
+          bPos[3 * i + 2] = camera.position.z + rand(-6, 0);
+          bVel[i] = rand(1.5, 3); bLife[i] = rand(1.5, 3.5); bAge[i] = 0; bSz[i] = rand(0.05, 0.16);
+        } else { bA[i] = 0; continue; }
+      }
+      bAge[i] += dt;
+      bPos[3 * i + 1] = Math.min(bPos[3 * i + 1] + bVel[i] * dt, -0.05);
+      bPos[3 * i] += Math.sin(bAge[i] * 6 + i) * 0.01;
+      bA[i] = Math.min(1, bAge[i] * 4) * (1 - bAge[i] / bLife[i]);
+    }
+    if (toEmit > 0) bNext = 0;
+    bPosAttr.needsUpdate = true; bAAttr.needsUpdate = true;
+    bubGeo.attributes.aSize.needsUpdate = true;
+    bubbles.visible = true;
+  }
+
+  // Su altında askıda parçacıklar: kameranın çevresinde, akıntıyla sürüklenir
+  const NSN = isMobile ? 600 : 1400;
+  const snPos = new Float32Array(NSN * 3);
+  const snGeo = new THREE.BufferGeometry();
+  const snAttr = new THREE.BufferAttribute(snPos, 3).setUsage(THREE.DynamicDrawUsage);
+  snGeo.setAttribute("position", snAttr);
+  const snowU = { uPx: bubU.uPx, uAlpha: { value: 0 } };
+  const snow = new THREE.Points(snGeo, new THREE.ShaderMaterial({
+    uniforms: snowU, vertexShader: SNOW_VS, fragmentShader: SNOW_FS, transparent: true, depthWrite: false, toneMapped: false,
+  }));
+  snow.frustumCulled = false;
+  snow.renderOrder = 4;
+  world.add(snow);
+  let snInit = false;
+  function updateSnow(dt, t, alpha) {
+    snow.visible = alpha > 0.01;
+    snowU.uAlpha.value = alpha;
+    if (!snow.visible) { snInit = false; return; }
+    const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, R = 12;
+    const V = 6 * (1 + 0.2 * Math.sin(0.35 * t));
+    for (let i = 0; i < NSN; i++) {
+      let x = snPos[3 * i], y = snPos[3 * i + 1], z = snPos[3 * i + 2];
+      if (!snInit) { x = cx + rand(-R, R); y = cy + rand(-R / 2, R / 2); z = cz + rand(-R, R); }
+      velocity(x, 40 - z, V);
+      x += vel.u * dt * 0.7 * speedMul; z -= vel.vs * dt * 0.7 * speedMul;
+      y += Math.sin(t * 0.7 + i) * 0.004;
+      if (x - cx > R) x -= 2 * R; else if (cx - x > R) x += 2 * R;
+      if (z - cz > R) z -= 2 * R; else if (cz - z > R) z += 2 * R;
+      const bed = -depthAt(x, 40 - z) * VEX;
+      if (y > -0.1 || y < bed || Math.abs(y - cy) > R / 2) y = clamp(cy + rand(-R / 2, R / 2), bed + 0.1, -0.15);
+      snPos[3 * i] = x; snPos[3 * i + 1] = y; snPos[3 * i + 2] = z;
+    }
+    snInit = true;
+    snAttr.needsUpdate = true;
+  }
+
+  // Yüzücü (eklemli insan modeli), kaçış yolu, yanlış yol
+  const matYel = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, depthTest: false, toneMapped: false });
+  const matRed = new THREE.MeshBasicMaterial({ color: 0xff4b3e, transparent: true, depthTest: false, toneMapped: false });
+  const matRing = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, depthTest: false, toneMapped: false, side: THREE.DoubleSide });
+  const rig = makeSwimmer(THREE);
+  const swimmer = rig.group;
+  swimmer.scale.setScalar(1.5);                       // plan görünümünde seçilsin diye hafif büyütüldü
+  world.add(swimmer);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.4, 2.8, 48).rotateX(-Math.PI / 2), matRing);
+  ring.renderOrder = 8;
+  world.add(ring);
+
+  const escCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.6, 0), new THREE.Vector3(12, 0.6, -2), new THREE.Vector3(22, 0.6, 2),
+    new THREE.Vector3(26, 0.6, 18), new THREE.Vector3(24, 0.6, 34),
+  ]);
+  const ESC_SEG = 200, ESC_RAD = 6;
+  const escTube = new THREE.Mesh(new THREE.TubeGeometry(escCurve, ESC_SEG, 0.6, ESC_RAD, false), matYel);
+  escTube.renderOrder = 7;
+  world.add(escTube);
+
+  const wrong = new THREE.Group();
+  for (let k = 0; k < 8; k++) {
+    const dsh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 1.6), matRed);
+    dsh.position.set(0, 0.6, 10 + 0.8 + k * 3);
+    wrong.add(dsh);
+  }
+  for (const r of [Math.PI / 4, -Math.PI / 4]) {
+    const xb = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 0.55), matRed);
+    xb.position.set(0, 0.7, 22.5);
+    xb.rotation.y = r;
+    wrong.add(xb);
+  }
+  wrong.children.forEach((m) => { m.renderOrder = 7; });
+  world.add(wrong);
+  const swimTmp = new THREE.Vector3(), swimAhead = new THREE.Vector3();
+  const swimState = { mode: "struggle", rate: 0.9 };
+  let swimYaw = Math.PI, lastSwimT = 0;
+
+  // Yüzücünün olduğu noktada dalga yüksekliği: su shader'ındaki Gerstner toplamının y bileşeni
+  const WAVES = [[0, 1, 26, 0.55], [0.26, 1, 17, 0.25], [-0.32, 1, 11, 0.12], [0.7, 1, 6, 0.06], [-0.9, 1, 3.2, 0.03]]
+    .map(([dx, dz, L, a]) => { const n = Math.hypot(dx, dz), k = (2 * Math.PI) / L; return { dx: dx / n, dz: dz / n, k, w: Math.sqrt(9.81 * k), a }; });
+  function waveY(x, z, t) {
+    const d = depthAt(x, 40 - z);
+    const A = Math.min(0.6 * Math.min(Math.pow(4 / Math.max(d, 0.3), 0.25), 1.5), 0.39 * Math.max(d, 0));
+    let y = 0;
+    for (const W of WAVES) y += A * W.a * Math.sin(W.k * (W.dx * x + W.dz * z) - W.w * t);
+    return y;
+  }
+
+  function updateSwimmer(plan, u, t) {
+    const vis = u > 0.001;
+    swimmer.visible = vis;
+    ring.visible = vis && plan > 0.05;
+    escTube.visible = vis && plan > 0.05 && u >= 0.3;
+    if (!vis) { wrong.visible = false; return; }
+    const dt = Math.min(Math.max(t - lastSwimT, 0), 0.1);
+    lastSwimT = t;
+    let targetYaw;
+    if (u < 0.3) {
+      // akıntıya karşı kıyıya yüzmeye çalışıyor ama açığa sürükleniyor
+      swimTmp.set(0, 0, lerp(22, 0, u / 0.3));
+      targetYaw = Math.PI;                            // yüzü kıyıya (+z)
+      swimState.mode = "struggle"; swimState.rate = 0.9;
+      escTube.geometry.setDrawRange(0, 0);
+    } else {
+      const q = (u - 0.3) / 0.7;
+      escCurve.getPoint(q, swimTmp);
+      escCurve.getPoint(Math.min(1, q + 0.01), swimAhead);
+      if (q >= 0.999) swimAhead.set(swimTmp.x, swimTmp.y, swimTmp.z + 1);
+      targetYaw = Math.atan2(-(swimAhead.x - swimTmp.x), -(swimAhead.z - swimTmp.z));
+      swimState.mode = "crawl"; swimState.rate = 0.75;
+      escTube.geometry.setDrawRange(0, Math.floor(Math.max(0, q - 0.03) * ESC_SEG) * ESC_RAD * 6);   // yol yüzücünün gerisinde biter, üstüne binmez
+    }
+    let dy = targetYaw - swimYaw;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    swimYaw += dy * (1 - Math.exp(-dt * 4));
+    swimmer.rotation.set(0, swimYaw, 0);
+    swimmer.position.set(swimTmp.x, waveY(swimTmp.x, swimTmp.z, t) - 0.08, swimTmp.z);
+    rig.update(reduced ? dt * 0.4 : dt, t, swimState);
+    ring.position.set(swimTmp.x, 0.62, swimTmp.z);
+    const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3);
+    ring.scale.setScalar(1 + 0.25 * pulse);
+    const pa = sstep(0.05, 0.6, plan);
+    matRing.opacity = pa * (0.9 - 0.5 * pulse);
+    matYel.opacity = pa;
+    matRed.opacity = pa * sstep(0.02, 0.1, u) * (1 - sstep(0.5, 0.65, u));
+    wrong.visible = matRed.opacity > 0.01;
+  }
+
+  // Kamera yolu
+  const KEYS = [
+    [0.44, [-18, 26, 78], [-4, 0, -30]],
+    [0.54, [-6, 16, 44], [0, -2, -14]],
+    [0.61, [0, -1.0, 26], [0, -3.2, -30]],
+    [0.73, [0, -2.0, 2], [1, -3.4, -40]],
+    [0.81, [3.5, 1.7, 25.5], [0, 0.35, 17.5]],
+    [0.92, [22, 80, 26], [22, 0, -4]],
+  ];
+  let posCurve = null, tgtCurve = null;
+  function buildCurves() {
+    const narrow = camera.aspect < 0.8;
+    const pts = [], tgs = [];
+    KEYS.forEach(([, p, g], i) => {
+      const v = new THREE.Vector3(...p), tg = new THREE.Vector3(...g);
+      if (narrow && i === 3) v.sub(tg).multiplyScalar(1.25).add(tg);
+      if (narrow && i === 4) { v.sub(tg).multiplyScalar(1.45).add(tg); tg.y -= 1.8; }   // yüzücü kartın üstünde kalsın
+      if (narrow && i === 5) { v.y *= 1.35; v.x = 12.5; tg.x = 12.5; }
+      pts.push(v); tgs.push(tg);
+    });
+    posCurve = new THREE.CatmullRomCurve3(pts);
+    tgtCurve = new THREE.CatmullRomCurve3(tgs);
+  }
+  const camTgt = new THREE.Vector3();
+  function placeCamera(P, t) {
+    const n = KEYS.length;
+    let u;
+    if (P <= KEYS[0][0]) u = 0;
+    else if (P >= KEYS[n - 1][0]) u = 1;
+    else {
+      let i = 0;
+      while (P > KEYS[i + 1][0]) i++;
+      const lin = (P - KEYS[i][0]) / (KEYS[i + 1][0] - KEYS[i][0]);
+      u = (i + lerp(lin, sstep(0, 1, lin), 0.6)) / (n - 1);
+    }
+    posCurve.getPoint(u, camera.position);
+    tgtCurve.getPoint(u, camTgt);
+    if (camera.position.y < 0) {
+      const floor = -depthAt(camera.position.x, 40 - camera.position.z) * VEX + 0.35;
+      camera.position.y = Math.max(camera.position.y, floor);
+      if (!reduced) camera.position.y += 0.05 * Math.sin(t * 2.5);
+    }
+    camera.lookAt(camTgt);
+  }
+
+  // Etiketler
+  const LABELS = [
+    ["bar", [34, -depthAt(34, 55) * VEX + 0.3, 40 - 55], [0.62, 0.66, 0.80, 0.84]],
+    ["breakers", [-34, 0.6, 40 - 55], [0.47, 0.50, 0.56, 0.60]],
+    ["channel", [0, -depthAt(0, 50) * VEX + 0.3, 40 - 50], [0.47, 0.50, 0.66, 0.70]],
+    ["feeder", [-24, -0.6, 40 - 12], [0.64, 0.68, 0.80, 0.84]],
+    ["neck", [0, -1.2, 40 - 30], [0.64, 0.68, 1, 1]],
+    ["head", [0, -1.2, 40 - 95], [0.70, 0.74, 1, 1]],
+    ["wrong", [-3, 0.5, 40 - 20], [0.80, 0.82, 0.88, 0.90]],
+    ["escape", [26, 0.5, 40 - 14], [0.90, 0.93, 1, 1]],
+  ].map(([key, p, w]) => ({ el: stage.querySelector(`.tag[data-tag="${key}"]`), p: new THREE.Vector3(...p), w, o: -1 }))
+   .filter((l) => l.el);
+  const prj = new THREE.Vector3();
+  function updateLabels(P, worldIn) {
+    for (const l of LABELS) {
+      let o = windowFade(P, l.w) * worldIn;
+      if (o > 0.001) {
+        prj.copy(l.p).applyMatrix4(camera.matrixWorldInverse);
+        if (prj.z > -0.1) o = 0;
+        else {
+          prj.copy(l.p).project(camera);
+          if (prj.z > 1 || Math.abs(prj.x) > 1.1 || Math.abs(prj.y) > 1.1) o = 0;
+          else l.el.style.transform = `translate(${((prj.x * 0.5 + 0.5) * SW).toFixed(1)}px, ${((0.5 - prj.y * 0.5) * SH).toFixed(1)}px)`;
+        }
+      } else o = 0;
+      if (Math.abs(o - l.o) > 0.004) { l.el.style.opacity = o.toFixed(3); l.o = o; }
+    }
+  }
+
+  /* ---------------- D) BOYUT, VERİ, VİDEO ---------------- */
+  let dpr = 1;
+  function resize() {
+    SW = Math.max(1, stage.clientWidth); SH = Math.max(1, stage.clientHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, mqMobile.matches ? 1.5 : 1.75);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(SW, SH, false);
+    camera.aspect = SW / SH;
+    camera.fov = camera.aspect < 0.8 ? 62 : 50;
+    camera.updateProjectionMatrix();
+    portrait = camera.aspect < 1.2;
+    sheetU.uRes.value.set(SW, SH);
+    bubU.uPx.value = (SH * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    headU.uPx.value = bubU.uPx.value;
+    renderer.getDrawingBufferSize(waterU.uRes.value);
+    const rk = mqMobile.matches ? 0.5 : 0.75;
+    refrRT.setSize(Math.max(1, Math.round(waterU.uRes.value.x * rk)), Math.max(1, Math.round(waterU.uRes.value.y * rk)));
+    buildCurves();
+    lastDraw = -1;
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  fetch("scene_048.json").then((r) => r.json()).then((d) => {
+    FPS = d.fps || FPS;
+    frames = d.frames.map(prepFrame);
+    lastFi = -1;
+  }).catch(() => { /* veri yoksa bindirme boş kalır */ });
+  if (document.fonts && document.fonts.load) document.fonts.load('500 22px "IBM Plex Mono"').then(() => { lastDraw = -1; }).catch(() => {});
+
+  function tryPlay() {
+    const p = video.play();
+    if (p && p.catch) p.catch(() => {
+      const once = () => { video.play().catch(() => {}); for (const e of EV) removeEventListener(e, once); };
+      const EV = ["pointerdown", "touchstart", "scroll", "keydown"];
+      for (const e of EV) addEventListener(e, once, { passive: true });
+    });
+  }
+
+  let shownFi = -1;
+  function updateTitleBlock(fi) {
+    if (!frames || fi === shownFi) return;
+    shownFi = fi;
+    const n = frames.length, fr = frames[fi];
+    if (tbFrame) tbFrame.textContent = `${pad3(fi + 1)} / ${pad3(n)}`;
+    if (tbTime) tbTime.textContent = `t = ${fmtTR(fi / FPS, 2)} sn`;
+    if (tbConf) tbConf.textContent = fmtTR(fr.conf, 2);
+    let on = 0;
+    for (let j = 0; j < voteEls.length; j++) {
+      const g = frames[(fi - voteEls.length + 1 + j + n * 2) % n];
+      voteEls[j].style.height = `${(g.conf * 100).toFixed(0)}%`;
+      voteEls[j].classList.toggle("on", g.det);
+      if (g.det) on++;
+    }
+    if (voteCount) voteCount.textContent = `${on} / ${voteEls.length}`;
+  }
+
+  /* ---------------- E) DÖNGÜ ---------------- */
+  const cssLast = { bp: -1, map: -1, under: -1, plan: -1 };
+  function setVar(k, v) {
+    if (Math.abs(v - cssLast[k]) > 0.001) { stage.style.setProperty(`--${k}`, v.toFixed(3)); cssLast[k] = v; }
+  }
+  let Ps = -1, running = false, raf = 0, tPrev = 0, clock = 0, lastAct = "";
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min((now - tPrev) / 1000 || 0, 1 / 20);
+    tPrev = now;
+    clock += dt;
+
+    const r = story.getBoundingClientRect();
+    const P = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
+    Ps = Ps < 0 ? P : Ps + (P - Ps) * (1 - Math.exp(-dt * 8));
+    const p = Ps;
+
+    const scan = sstep(0.10, 0.20, p), draw = sstep(0.20, 0.30, p);
+    const sheetOut = sstep(0.44, 0.52, p), worldIn = sstep(0.42, 0.50, p);
+    const iso = 1 - sstep(0.58, 0.68, p), plan = sstep(0.84, 0.92, p), swim = sstep(0.78, 0.99, p);
+    const act = p < 0.10 ? "0" : p < 0.30 ? "1" : p < 0.44 ? "2" : p < 0.64 ? "3" : p < 0.82 ? "4" : "5";
+    if (act !== lastAct) { stage.dataset.act = act; lastAct = act; }
+
+    // pafta
+    const sheetOpacity = 1 - sheetOut;
+    if (sheetOpacity > 0) {
+      updateVidRect(p);
+      const fi = frames ? Math.floor(video.currentTime * FPS) % frames.length : 0;
+      updateTitleBlock(fi);
+      if (scan > 0 && (fi !== lastFi || Math.abs(draw - lastDraw) > 0.002)) {
+        drawOverlay(fi, draw); lastFi = fi; lastDraw = draw;
+      }
+      sheetU.uScan.value = scan; sheetU.uDraw.value = draw; sheetU.uOpacity.value = sheetOpacity; sheetU.uTime.value = clock;
+    }
+
+    // dünya
+    let under = 0;
+    if (worldIn > 0) {
+      placeCamera(p, clock);
+      camera.updateMatrixWorld();
+      under = 1 - sstep(-0.2, 0.2, camera.position.y);
+      const uw = under * (1 - plan);
+      const skyA = worldIn * (1 - iso) * (1 - under);
+      fogCol.copy(COL_HAZE).lerp(COL_SKYH, 1 - iso).lerp(COL_UWF, under);
+      shared.uFogDensity.value = lerp(lerp(0.004, 0.0015, plan), 0.022, under);
+      clearCol.copy(COL_BG).lerp(COL_UWF, under);
+      edgeCol.copy(clearCol).lerp(COL_SKYH, skyA);
+      shared.uUnder.value = under;
+      sky.visible = skyA > 0.01; skyU.uAlpha.value = skyA; sky.position.copy(camera.position);
+      waterU.uHasRefr.value = (1 - iso) * (1 - under) > 0.01 ? 1 : 0;
+      updateSnow(dt, clock, under * (1 - iso * 0.7));
+      shared.uTime.value = clock; shared.uIso.value = iso; shared.uWorldIn.value = worldIn; shared.uPlan.value = plan;
+      const fa = worldIn * (1 - iso * 0.6);
+      flow.visible = heads.visible = fa > 0.01;
+      if (flow.visible) updateFlow(dt, clock, fa);
+      shaftU.uAlpha.value = uw;
+      for (const s of shafts) {
+        s.visible = uw > 0.01;
+        if (s.visible) {
+          s.rotation.y = Math.atan2(camera.position.x - s.position.x, camera.position.z - s.position.z)
+            + (reduced ? 0 : 0.05 * Math.sin(clock * 0.4 + s.userData.ph));
+        }
+      }
+      updateBubbles(dt, p > 0.54 && p < 0.64 ? 1 : 0);
+      updateSwimmer(plan, swim, clock);
+      updateLabels(p, worldIn);
+    } else {
+      clearCol.copy(COL_BG);
+      updateLabels(p, 0);
+    }
+
+    setVar("bp", scan * sheetOpacity);
+    setVar("map", worldIn * iso);
+    setVar("under", under * (1 - plan));
+    setVar("plan", plan);
+    window.radarFx?.tick(p, under * (1 - plan));
+
+    if (worldIn > 0 && waterU.uHasRefr.value > 0) {
+      // kırınım geçişi: su, gökyüzü ve işaretler olmadan
+      const sv = sky.visible, rv = ring.visible, ev = escTube.visible, wv = wrong.visible;
+      water.visible = sky.visible = ring.visible = escTube.visible = wrong.visible = false;
+      renderer.setRenderTarget(refrRT);
+      renderer.setClearColor(COL_DEEPW, 1);
+      renderer.clear();
+      renderer.render(world, camera);
+      renderer.setRenderTarget(null);
+      water.visible = true; sky.visible = sv; ring.visible = rv; escTube.visible = ev; wrong.visible = wv;
+    }
+    renderer.setClearColor(clearCol, 1);
+    renderer.clear();
+    if (worldIn > 0) renderer.render(world, camera);
+    if (sheetOpacity > 0) renderer.render(sheetScene, orthoCam);
+  }
+
+  function start() {
+    if (running) return;
+    running = true; tPrev = performance.now();
+    tryPlay();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (!running) return;
+    running = false; cancelAnimationFrame(raf);
+    video.pause();
+  }
+  new IntersectionObserver((es) => { for (const e of es) (e.isIntersecting ? start : stop)(); }, { rootMargin: "100px" }).observe(story);
+  start();
+}
+
+main();
+
+</script>

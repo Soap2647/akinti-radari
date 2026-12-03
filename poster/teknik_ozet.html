@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çeken Akıntı Radarı — Teknik Özet</title>
+<style>
+  @page { size: A4; margin: 7mm 11mm; }
+  p:last-child { margin-bottom: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1f24; font-size: 7.3pt; line-height: 1.24; margin: 0;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 19pt; margin: 0; color: #0b2545; letter-spacing: -.3pt; }
+  .sub { color: #5b6573; font-size: 9.5pt; margin: 1mm 0 4mm; }
+  h2 { font-size: 10pt; color: #0b2545; margin: 2mm 0 1mm; border-bottom: .6pt solid #d5dde6; padding-bottom: .8mm; }
+  p { margin: 0 0 1.6mm; }
+  ul { margin: 0 0 1.6mm; padding-left: 4.5mm; }
+  li { margin-bottom: .4mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 1.6mm; font-size: 7.05pt; }
+  th, td { text-align: left; padding: .9mm 1.3mm; border-bottom: .4pt solid #e3e8ee; vertical-align: top; }
+  th { color: #5b6573; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .key { background: #e8eef4; border-radius: 2mm; padding: 2.5mm 3mm; margin: 1.5mm 0 2mm; }
+  .key b { color: #0b2545; }
+  .warn { background: #fff4e5; border-left: 1.2mm solid #f2a541; padding: 2mm 3mm; margin: 1.5mm 0; }
+  .small { font-size: 7pt; color: #5b6573; }
+  .ph { background: #fff3cd; padding: 0 1mm; }
+</style>
+</head>
+<body>
+<h1>Çeken Akıntı Radarı — Teknik Özet</h1>
+<div class="sub">Karadeniz plajlarında çeken akıntıyı bir gün önceden tahmin eden ve plaj kamerasında anlık gören iki katmanlı yapay zekâ · GAZİ AI TECH 2026 · <span id="name">[Ad Soyad]</span> · Başvuru kodu: <span id="code">[kod]</span></div>
+
+<div class="grid">
+<div>
+<h2>1. Problem</h2>
+<p>2012–2022 arasında Karadeniz'in 12 ilinde 648 kişi sahilden denize girip boğulma olayına karıştı, 304'ü öldü; kapılanların %68'i 30 yaş ve altı, %33'ü 18 yaş altı (Abdüsselam, 2023; Sahil Güvenlik kayıtları). Akıntı koridorunda dalga kırılmadığı için su çevresinden sakin görünür. Mevcut önlemler (il geneli yasak, tabela, çıplak göz) plaj, saat ve nokta ayıramaz.</p>
+
+<h2>2. Mimari</h2>
+<ul>
+  <li><b>Tahmin katmanı:</b> saatlik dalga yüksekliği, periyodu, yönü ve 10 m rüzgârdan (Open-Meteo) fizik temelli <b>akıntı tehlikesi</b> (0–100). Kıyıya geliş açısı, Natural Earth kıyı çizgisinden hesaplanan kıyı normaline göre. Ayrıca kalabalığı (sıcaklık, güneş, yağış, hafta sonu/bayram) içeren <b>boğulma riski</b> ayrı gösterilir.</li>
+  <li><b>Tespit katmanı:</b> YOLO11s-seg örnek bölütleme (seyreltilmiş veriyle 12, tam veriyle 3 epoch) (RipVIS, CVPR 2025 açık veri seti; 18.389 kare, 6.300'ü akıntısız), Farnebäck optik akış (yüzey hareketi, panelde gösterilir; karar bölütleme ve oylamaya dayanır) ve 3 saniyelik zamansal oylama (köpük/gölge gibi geçici görüntüleri eler).</li>
+  <li><b>Birlikte çalışma:</b> tahmin, uyarının önceliğini ve cankurtaransız plajdaki uyarı lambasını yönetir. Tehlikeye göre kamera eşiği (0,15 / 0,25 / 0,35) doğrulamada test edildi: üçü de 6/6 yakalıyor, 0,15 yanlış alarm ekliyor; eşik bu yüzden sabit (0,25). Testte de yakalama aynı (14'te 8). Pilotta kamera tespitleri tahmin modeline yeni etiket olacak.</li>
+  <li><b>Arayüz:</b> panel (kırmızı koridor, sesli uyarı, uyarı günlüğü), internetsiz çalışır; pilotun 2. aşamasında gözcü cankurtarana telsizden sesli anons. Sistem hiçbir zaman "güvenli" demez; görüntü kalitesi düşükse "ölçüm yapılamıyor" der.</li>
+</ul>
+
+<h2>3. Veri</h2>
+<table>
+  <tr><th>Kaynak</th><th>Kullanım</th></tr>
+  <tr><td>Haberlerden derlenen 70 Karadeniz akıntı boğulması (2018–2025, ilçe düzeyinde 26 yer; haberde akıntı/dalga vurgusu olanlar), ikinci bir taramayla kontrol edildi (14 tarih düzeltildi, 1 olay çıkarıldı)</td><td>Tahmin doğrulaması</td></tr>
+  <tr><td>NOAA Storm Events: ABD okyanus kıyılarında 291 yaz akıntı olayı (68 kıyı noktası)</td><td>Denizler arası tutarlılık</td></tr>
+  <tr><td>ERA5 okyanus yeniden analizi + ERA5 hava (Open-Meteo)</td><td>Geçmiş dalga/hava</td></tr>
+  <tr><td>RipVIS (Dumitriu ve ark., CVPR 2025, CC BY-NC 4.0); Romanya Karadeniz kıyısı (Eforie Nord) drone kayıtlarını da içerir</td><td>Tespit modeli</td></tr>
+</table>
+
+<h2>4. Sınırlar ve yol haritası</h2>
+<ul>
+  <li>Doğrulama gün düzeyinde ve gerçekleşen dalgayla (hindcast); arşivlenmiş "dünkü tahmin" yok, saatlik doğruluk ölçülmedi. Haberlere yansımayan olaylar eksik; Türk kıyısından etiketli video yok; test küçük. Yapı kenarı (mahmuz, dalgakıran) akıntıları formülde yok. Raspberry Pi hızı ölçülmedi; klasik taban çizgisi aynı küçük video kümesinde ölçüldü.</li>
+  <li><b>2027 yaz pilotu (İnebolu, Abana; önce saha keşfi):</b> kıyı gerisinde ≥10–15 m ruhsatlı yapıya kamera + uç cihaz; 1. aşama gölge mod (uyarısız): cankurtaranın ve sistemin fark etme anı karşılaştırılır, ölçütler tutarsa 2. aşamada uyarı açılır; günlük dalga tahminleri arşivlenip ileriye dönük doğrulanır; Türkiye kıyısından etiketli veri seti ve kod açık erişime açılır.</li>
+  <li><b>Lisans:</b> Ultralytics YOLO11 AGPL-3.0 (kod ve ağırlıklar açık), RipVIS CC BY-NC 4.0 (ticari olmayan pilot), Open-Meteo ve ERA5 CC BY 4.0 atıfla. <b>İlgili sistemler:</b> NOAA ve Kore Haeundae tahmin, SightBit ve WebCOOS kamera; üçünü (tahmin + anlık tespit + uyarı) birleştiren doğrulanmış örnek bulunamadı.</li>
+</ul>
+</div>
+
+<div>
+<h2>5. Tahmin katmanının doğrulaması</h2>
+<p><b>Tasarım:</b> Zaman-tabakalı vaka-çapraz. Her olay günü, aynı plajın aynı yıl ve ayındaki <b>haftanın aynı günleriyle</b> karşılaştırıldı; yer, mevsim ve hafta içi/sonu tasarım gereği sabit. Sıcaklık, resmî tatil, güneşlenme ve yağış için koşullu lojistik regresyonla düzeltildi.</p>
+<table>
+  <tr><th></th><th>Tehlike +10 puan → boğulma odds oranı</th></tr>
+  <tr><td><b>Karadeniz</b>, 70 olay</td><td><b>1,31</b> [%95 GA 1,09–1,58], p = 0,003</td></tr>
+  <tr><td>ABD okyanus, 291 olay</td><td>1,65 [1,45–1,88], p &lt; 0,001</td></tr>
+  <tr><td>Birleşik, 361 olay (etki bölgeler arası farklı)</td><td>1,53 [1,38–1,70]</td></tr>
+  <tr><td>Operasyonel dalga modeliyle (panelin canlı verisi), 2022–2025</td><td id="ops">Karadeniz 40 olay: <b>1,26</b> [1,03–1,54], p = 0,027 (aynı olaylarda ERA5: 1,30); ABD 132 olay: 1,66</td></tr>
+</table>
+<ul>
+  <li><b>Kalabalık:</b> maruziyet modeline tehlike eklemek anlamlı (olabilirlik oranı p = 0,003), ama yıl dışarıda sıralamada kalabalık baskın (eşleşmiş uyum 0,710 → 0,711). Yalnız dalga yüksekliği de anlamlı, fizik indeksi daha iyi uyuyor (AIC 193 / 198). Vurgusuz olaylardan eşlenebilen 2'si eklenince OR aynı (1,31); bağımsız kanıt ABD'nin resmî kayıtları. Ayrı tutulan 2025'te (14 olay) olay günü kontrol günlerinin %76'sından daha tehlikeli.</li>
+  <li>Karadeniz'de etki okyanustan zayıf (oran 0,79, p = 0,025). Olası nedenler: ~50 km'lik ERA5 ızgarası, gürültülü haber etiketleri.</li>
+</ul>
+
+<h2>6. Tespit katmanının değerlendirmesi</h2>
+<table id="det">
+  <tr><th>Ölçüt (eğitimde kullanılmamış RipVIS videoları)</th><th>Sonuç</th></tr>
+  <tr><td>Maske mAP50, doğrulama bölümünün tamamı (4.349 kare; model seçimi de burada, test etiketi yayımlanmadı)</td><td><b>0,68</b> (mAP50-95 0,27; kesinlik 0,78, duyarlılık 0,56)</td></tr>
+  <tr><td>Akıntılı test videosu, yakalama ve ilk uyarı</td><td>14 videonun 4'ü 3 sn'den kısa (pencere dolmuyor); kalan <b>10'un 8'i</b> [%95 GA 44–97], çoğunlukla pencere dolar dolmaz (medyan <b>2,9 sn</b>). Doğrulamada 6/6.</td></tr>
+  <tr><td>Akıntısız test videosu (6 video, 5,5 dk)</td><td><b>2 alarm başlangıcı; 4 videoda sıfır.</b> Alarmda geçen süre %36, neredeyse tamamı tepeden çekilmiş tek bir drone videosunda (kıyı bandı ve kara akıntı sanılıyor; sabit kamerada bu açı yok; bu tür hatayı kurulumdaki deniz alanı maskesi eler). Diğer 5 videoda %1.</td></tr>
+  <tr><td>Yapay zekâsız klasik kural (optik akış), aynı test</td><td><b>10 akıntının 5'i; saatte 163 yanlış alarm başlangıcı</b> (model: 8/10; 21,8). Kural ve eşik önceden yazıldı, eşik yalnız doğrulamada seçildi.</td></tr>
+  <tr><td>Zamansal oylamanın etkisi</td><td>Alarm başlangıcı, tek kare kararla <b>23 → 3 sn oylamayla 2</b> (test); 48 → 0 (doğrulama). Pencere yalnız doğrulamada seçildi. Bedeli: tek kare 14'te 12 yakalar.</td></tr>
+  <tr><td>Hız (960 px kare)</td><td>GPU (RTX 3060) 20,3, yalnız CPU 10,0 kare/sn. Uç cihaz modeli YOLO11n-seg: mAP50 0,677, olay düzeyinde 8/10, CPU'da 26 kare/sn (s: 13).</td></tr>
+</table>
+
+<h2>7. Sorumlu yapay zekâ ve pilot ölçütleri</h2>
+<ul>
+  <li><b>İnsan karar verir:</b> sistem asla "güvenli" demez, cankurtaranın yerine geçmez. <b>Gizlilik:</b> canlı tespit kaydetmez, akıntı modelinin tek sınıfı "akıntı"; veri seti için saklanan karelerde insanlar cihazda bulanıklaştırılır (src/anonymize.py; elle kontrolde 22/22 kişi; kum ve yürüyüş yolu sabit gizlilik bölgesi). KVKK: veri sorumlusu belediye (5393 s. Kanun m.14/1-a; KVKK m.5/2), aydınlatma levhası. <b>Güvenlik:</b> video cihazdan çıkmaz, uyarı TLS ile, uzaktan erişim yalnız VPN, imzalı güncelleme. <b>Şeffaflık:</b> model kartı (MODEL_KARTI.md): amaç, kapsam dışı kullanım, ölçülmüş hatalar, sınırlar.</li>
+  <li><b>Pilot hedefleri (önceden yazıldı):</b> yakalama ≥ %80 · yanlış alarm ≤ 2/saat, alarm süresi ≤ %5 · ilk uyarı ≤ 5 sn · Raspberry Pi 5'te ≥ 5 kare/sn · çalışma ≥ %95 · T+24 tahmin uyumu &gt; 0,5 · kayıtların %100'ü anonim · ≥ 50 etiketli Türk kıyısı videosu.</li>
+</ul>
+
+<p class="small">Kod ve sonuç dosyaları: README.md. Kaynaklar: Abdüsselam M.S. (2023) Afet ve Risk Dergisi 6(2):535–547, doi:10.35341/afet.1213842 · Dumitriu A. ve ark. (2025) RipVIS, CVPR, arXiv:2504.01128 · Dumitriu A. ve ark. (2023) arXiv:2504.02558 · NOAA NCEI Storm Events · ERA5 (Copernicus) · Open-Meteo.</p>
+</div>
+</div>
+</body>
+</html>

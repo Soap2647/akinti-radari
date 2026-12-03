@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çeken Akıntı Radarı — Çalışma Kâğıdı</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1f24; font-size: 9.2pt; line-height: 1.33; margin: 0;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  h1 { font-size: 17pt; margin: 0; color: #0b2545; letter-spacing: -.2pt; }
+  .sub { color: #5b6573; font-size: 9pt; margin: .6mm 0 3.5mm; }
+  h2 { font-size: 11pt; color: #0b2545; margin: 3.2mm 0 1.4mm; border-bottom: .6pt solid #d5dde6; padding-bottom: .8mm; }
+  .one { font-size: 12.5pt; font-weight: 600; color: #0b2545; border-left: 2.2mm solid #c0392b; padding: 1.5mm 0 1.5mm 3mm; margin: 2mm 0 1mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  ol, ul { margin: 0; padding-left: 4.6mm; }
+  li { margin: .7mm 0; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; }
+  .num { border: .6pt solid #d5dde6; border-radius: 1.6mm; padding: 1.8mm 2.2mm; }
+  .num b { display: block; font-size: 15pt; color: #c0392b; line-height: 1.05; }
+  .num span { font-size: 8.2pt; color: #333; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+  td { border-bottom: .5pt solid #e3e8ee; padding: 1.1mm 1.4mm; vertical-align: top; }
+  td:first-child { width: 37%; color: #8e1b10; }
+  td:first-child::before { content: "✗ "; }
+  td:last-child::before { content: "✓ "; color: #1e7b4a; }
+  .an td:first-child { color: #0b2545; font-weight: 600; width: 27%; }
+  .an td:first-child::before, .an td:last-child::before { content: none; }
+  .qa { columns: 2; column-gap: 6mm; font-size: 10.2pt; line-height: 1.36; }
+  .qa .q { margin-bottom: 3.4mm; }
+  .q { break-inside: avoid; margin: 0 0 2.4mm; }
+  .q b { color: #0b2545; display: block; }
+  .tip { background: #f3f6f9; border-radius: 1.6mm; padding: 2mm 3mm; font-size: 8.6pt; margin-top: 2.5mm; }
+  /* cep kartı: A4'ün iki yarısı, ortada kesik çizgi */
+  .card { height: 134mm; padding: 2mm 1mm; overflow: hidden; }
+  .cut { border-top: .8pt dashed #8a96a3; margin: 0 -12mm; position: relative; height: 0; }
+  .cut::after { content: "✂  buradan kes"; position: absolute; right: 14mm; top: -2.4mm; background: #fff; padding: 0 2mm; font-size: 7.5pt; color: #8a96a3; }
+  .card h2 { margin-top: 0; font-size: 12pt; }
+  .card li { font-size: 10.4pt; margin: 1.2mm 0; }
+  .card .tip { font-size: 10pt; }
+  .step { display: grid; grid-template-columns: 14mm 1fr; gap: 2mm; margin: 2.4mm 0; font-size: 11.6pt; line-height: 1.32; }
+  .step .t { font-weight: 700; color: #c0392b; }
+  .click { font-weight: 700; background: #0b2545; color: #fff; padding: 0 1.4mm; border-radius: .8mm; font-size: 8pt; }
+  .say { color: #444; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. SAYFA: SUNUMDAN 5 DAKİKA ÖNCE ============ -->
+<div class="page">
+  <h1>Çeken Akıntı Radarı — Çalışma Kâğıdı</h1>
+  <div class="sub">GAZİ AI TECH 2026 finali · 4 Aralık · stant sunumu · Sunumdan 5 dakika önce yalnız bu sayfayı oku.</div>
+
+  <div class="one">Denizde en sakin görünen yer çoğu zaman en tehlikeli yerdir. Radar, cankurtaranın göremediğini görür.</div>
+
+  <h2>Mantık zinciri: her adımda "neden?"</h2>
+  <ol>
+    <li><b>Dert:</b> Akıntının olduğu yerde dalga kırılmaz, su sakin görünür; insanlar tam oraya girer. <i>Neden çözülmedi?</i> İl geneli yasak ve cankurtaranın gözü "hangi saat, kıyının neresi" sorusunu cevaplayamıyor.</li>
+    <li><b>Yarın:</b> Dalga ve rüzgâr tahmininden her plaj için saat saat akıntı tehlikesi. <i>Neden formül, neden YZ değil?</i> Makine öğrenmesi modeli fizik formülünü geçemedi; veriyi dinledim.</li>
+    <li><b>Şimdi:</b> Kamerada derin öğrenme bölütleme modeli akıntı koridorunu kırmızıya boyar. <i>Neden YZ?</i> Akıntının tek bir rengi ya da kuralı yok; klasik kural 10'da 5 bulup saatte 163 yanlış alarm verdi.</li>
+    <li><b>Güven:</b> 3 saniye tutarlı görmeden alarm yok; asla "güvenli" demez; kamera göremezse "ölçüm yapılamıyor" der.</li>
+    <li><b>Kanıt:</b> Tahmin gerçek olaylarla, kamera hiç görülmemiş videolarla sınandı; kurallar sonuçtan önce yazıldı.</li>
+    <li><b>Sırada:</b> 2027 yazı İnebolu ve Abana: önce uyarısız gölge mod, ölçütler tutarsa telsizle uyarı.</li>
+  </ol>
+
+  <h2>Altın rakamlar (yuvarlarken asla yukarı yuvarlama)</h2>
+  <div class="nums">
+    <div class="num"><b>304 / 648</b><span>2012–2022 Karadeniz: 648 kişi kapıldı, 304'ü öldü; her üç kapılandan biri çocuk</span></div>
+    <div class="num"><b>×1,31</b><span>Tehlike +10 puan → boğulma olasılığı, Karadeniz, 70 olay, %95 GA 1,09–1,58, p = 0,003. ABD 291 olay ×1,65</span></div>
+    <div class="num"><b>8 / 10</b><span>Hiç görülmemiş test videolarında akıntı, medyan 2,9 sn. GA %44–97 (test küçük)</span></div>
+    <div class="num"><b>23 → 2</b><span>Akıntısız 5,5 dk kayıtta alarm başlangıcı: tek kare 23, 3 sn oylama 2</span></div>
+    <div class="num"><b>5/10 · 163</b><span>YZ'siz klasik kural (optik akış): 10'da 5, saatte 163 yanlış alarm. Model: 8/10, saatte 22</span></div>
+    <div class="num"><b>23 bin TL</b><span>Plaj başına donanım (sahayla ~35 bin), veri ayda 52 TL; laptop GPU 20 kare/sn</span></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <h2>Benzetmeler (kendi cümlenle anlat)</h2>
+      <ul>
+        <li><b>Çeken akıntı</b> = kumsaldan denize akan dar bir nehir. Dalgaların getirdiği su bir kanaldan geri döner; orada dalga kırılmaz, su sakin görünür.</li>
+        <li><b>Vaka-çapraz tasarım</b> = boğulmanın olduğu pazarı aynı plajın aynı ayındaki öbür pazarlarla kıyaslamak. Kalabalık sabit kalınca geriye dalganın payı kalır.</li>
+        <li><b>3 sn oylama</b> = tek tanık yetmez. Köpük ve gölge gelip geçer, akıntı yerinde durur.</li>
+        <li><b>Bölütleme</b> = kutu çizmek değil, akıntının şeklini piksel piksel boyamak.</li>
+        <li><b>Önceden yazılmış kural</b> = cevabı zarfa koyup mühürlemek. Eşik doğrulamada seçildi, test yalnız rapor.</li>
+        <li><b>Gölge mod</b> = bir sezon yanında oturup konuşmayan stajyer. Sonunda kim daha önce fark etti, karşılaştırırız.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Asla söyleme → yerine bunu söyle</h2>
+      <table>
+        <tr><td>"Burası güvenli", "boğulmaları önler"</td><td>Tehlikeyi gösterir, fark etmeyi hızlandırmak için tasarlandı</td></tr>
+        <tr><td>"Sensör tabanlı"</td><td>Dalga tahmini ve kamera</td></tr>
+        <tr><td>"361 boğulma"</td><td>361 akıntı olayı; 70'i Karadeniz'deki boğulmalar</td></tr>
+        <tr><td>"Dünyada ilk"</td><td>Üçünü birleştiren doğrulanmış bir örnek bulamadık</td></tr>
+        <tr><td>"Raspberry Pi'de çalışıyor"</td><td>Laptopta ölçüldü; küçük model aynı 8/10, işlemcide 2 kat hızlı (26,1 kare/sn). Pi'de pilotta ölçülecek</td></tr>
+        <tr><td>"Türk kıyısında test edildi"</td><td>Dünya plajlarından videolarla; Türk kıyısı pilotta</td></tr>
+        <tr><td>"Şu kadar saniye kazandırıyor"</td><td>Bilmiyorum; gölge modda ölçeceğim</td></tr>
+        <tr><td>"Bir gün önceden tahmini doğruladık"</td><td>Gerçekleşen dalga verisiyle sınadık</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. SAYFA: SORULAR ============ -->
+<div class="page">
+  <h1>En olası 14 soru</h1>
+  <div class="sub">Önce kısa cevabı ver, jüri isterse ayrıntıya in. Bilmediğin yerde "bilmiyorum, pilotta ölçeceğim" demek puan kaybettirmez; uydurmak kaybettirir.</div>
+  <div class="qa">
+    <div class="q"><b>1. Yapay zekâ nerede? Basit bir eşik yetmez mi?</b>Kamerada şart: akıntı tek bir renk değil, desen. Ölçtüm: klasik kural 10 akıntının 5'ini, saatte 163 yanlış alarmla buldu; model 8'ini, 22'yle. Klasiğin bulup modelin kaçırdığı yok. Tahminde ise makine öğrenmesi formülü geçemedi, formülde kaldım.</div>
+    <div class="q"><b>2. Test çok küçük değil mi?</b>Evet: 10 akıntı, güven aralığı %44–97. Bu yüzden pilotun ana çıktısı sahada ölçüm ve Türk kıyısından etiketli veri.</div>
+    <div class="q"><b>3. mAP 0,68 nerede ölçüldü?</b>RipVIS doğrulama kümesinin tamamında, 4.349 kare. Model sürümünü de orada seçtim, biraz iyimser olabilir; o yüzden ayrıca hiç görülmemiş videolarda olay düzeyinde ölçtüm.</div>
+    <div class="q"><b>4. Kalabalığın etkisini nasıl ayırdın?</b>Her olayı aynı plajın aynı ayında, haftanın aynı günüyle kıyasladım; sıcaklık, tatil, güneş, yağış düzeltildi. Kalabalık vekillerinin üstüne dalganın ek katkısı anlamlı (p = 0,003).</div>
+    <div class="q"><b>5. Olayları haberden seçtin, sonuç tanım gereği çıkmaz mı?</b>Bağımsız kanıt ABD: 291 olay haberden değil, Ulusal Hava Servisi'nin resmî kayıtlarından; aynı yönde etki (×1,65).</div>
+    <div class="q"><b>6. Cankurtaran ekrana mı bakacak?</b>Hayır, suya bakar. Pilotun 2. aşamasında uyarı telsize sesli anons: "Sektör 2, dalgakıran doğusu". Ekran amirde.</div>
+    <div class="q"><b>7. Kamerayı nereye kuracaksın?</b>Kıyı gerisinde en az 10–15 m'lik ruhsatlı direk ya da binaya. Kıyıya yeni direk yok, Kıyı Kanunu izin vermiyor. Alçak açının etkisini pilotta ölçeceğim.</div>
+    <div class="q"><b>8. Benzerleri yok mu?</b>Parçalar var: NOAA ve Kore tahmin, SightBit ve WebCOOS kamera. Gün öncesi tahmin, anlık tespit ve uyarıyı birleştirip yerel boğulma kayıtlarıyla sınanan bir örnek bulamadık.</div>
+    <div class="q"><b>9. Kaçırırsa sorumlu kim?</b>Sistem karar destek aracı, cankurtaranın yerine geçmiyor ve asla "güvenli" demiyor. Hata oranlarını yazan bir pilot protokolü imzalanacak.</div>
+    <div class="q"><b>10. KVKK? İnsanları kaydediyor musun?</b>Canlı tespit hiçbir şey kaydetmez, modelin insan sınıfı yok. Veri seti için saklanan karelerde insanlar cihazda bulanıklaşır: elle kontrolde 22 kişinin 22'si. Kum ve yürüyüş yolu ayrıca sabit gizlilik bölgesi. Veri sorumlusu belediye, girişte aydınlatma levhası.</div>
+    <div class="q"><b>11. Kaç saniye kazandırıyor?</b>Bilmiyorum, ölçülmedi. Gölge modda ölçeceğim: sistem uyarı vermeden çalışır, kimin önce fark ettiği karşılaştırılır.</div>
+    <div class="q"><b>12. Neden yalnız Karadeniz?</b>Sorun en ağır orada ve doğrulama verim orada. Yöntem genel: aynı test ABD'de de çalıştı. Dar ve doğrulanmış iddia, geniş ve doğrulanmamış iddiadan güçlüdür.</div>
+    <div class="q"><b>13. Neyi yanlış yaptın?</b>Üç tuzak: optik akışın aslında dalgaların kıyıya gelişini ölçtüğünü gördüm, karar bölütlemeye bağlandı; dalga yüksekliğinde birim hatası buldum, düzelttim (sonuç yine anlamlı); eşiği önce testte seçmiştim, doğrulamaya taşıdım.</div>
+    <div class="q"><b>14. Pilotta başarıyı nasıl ölçeceksin?</b>Önceden yazdım: yakalama ≥ %80, saatte ≤ 2 yanlış alarm, ilk uyarı ≤ 5 sn, Pi'de ≥ 5 kare/sn, sezonun ≥ %95'inde çalışır cihaz, saklanan karelerin %100'ü anonim.</div>
+  </div>
+  <div class="tip"><b>Jüri sana değil, projeye puan veriyor; ama projeyi senin ağzından duyuyor.</b> Soru zorsa önce "İyi soru" de, kısa cevabı ver, sonra rakamı söyle. Sınırı jüriden önce sen söyle: "Test küçük, bu yüzden pilot var" cümlesi güven verir.</div>
+</div>
+
+<div class="page">
+  <h1>Yeni zor sorular (3 Aralık) · canlı tahmin sitesi açıkken</h1>
+  <div class="sub">Site: <b>localhost:8791/tahmin.html</b> (DEMO_BASLAT açar). Cevap verirken ekranı göster: “Bu sayı nasıl hesaplandı?” kutusu, harita, 29×96 ısı haritası.</div>
+  <div class="qa">
+    <div class="q"><b>1. Donanıma muhtaç değil mi? Kaç metrede bir cihaz?</b>İki katman. Tahmin 0 donanım: ekranda 29 kıyı, saat saat. Kamera yalnız sıcak noktalara: doğruladığım 80 boğulmanın 40'ı 5 ilçede (Atakum, Kandıra, Karasu, Şile, Akçakoca). Kamera başına 100–150 m kumsal hedefi; birkaç düzine cihaz, binlerce değil.</div>
+    <div class="q"><b>2. Tahmini API mi veriyor?</b>API'de akıntı yok; yalnız dalga yüksekliği, periyot, yön, rüzgâr. Akıntı tehlikesini plajın baktığı yöne göre biz hesaplıyoruz (ekranda adım adım). Aynı dalga, kıyısı başka yöne bakan plajda düşük çıkar. JS sürümü Python'la birebir (fark 10⁻¹¹).</div>
+    <div class="q"><b>3. Formüldeki sayılar nereden?</b>Önceden konan fiziksel aralıklar, veriye uydurulmadı: 0,3 m altı dalga akıntı üretmez, 1,5 m'de doyar; periyot 3–7 sn; dik geliş cos². Sonra 361 olayla sınandı. ML denendi, geçemedi (0,58'e 0,59). Veriden öğrenilen kısım: boğulma riski modeli (70 olay), sitede terim terim.</div>
+    <div class="q"><b>4. Tehlike yüksek, risk 0: çelişki mi?</b>Hayır, doğru çalışıyor. Aralıkta dalga var ama hava 8 °C, denizde insan yok. Risk = tehlike × denizdeki insan. Yazın aynı dalga sıcak bir cumartesi en yüksek riske döner. İl geneli yasak bunu ayıramaz.</div>
+    <div class="q"><b>5. Kaç metreden, kaç derece açıyla?</b>Kıyı gerisinde 10–15 m yükseklik, 102° yatay geniş lens, kamera başına 100–150 m kumsal hedefi. Göz hizasından kırılan dalga koridoru örter. Gerçek menzil pilotun ilk ölçümü.</div>
+    <div class="q"><b>6. Telefonla yapılamaz mı?</b>Tahmini herkes telefondan görür. Tespiti hayır: göz hizasından koridor görünmez, biri saatlerce kamera tutamaz. Kamera yüksekten, yorulmadan bakar; telefon uyarının geldiği yer.</div>
+    <div class="q"><b>7. Ölümler Atakum'da, pilot neden Kastamonu?</b>Kastamonu'da kapılanların %60'tan fazlası ölüyor ve üniversite orada, sahaya yakınız. Pilot yöntemi ölçer; ölçütler tutarsa yaygınlaştırma o 5 ilçeye.</div>
+    <div class="q"><b>8. İnsanların görüntüsü? KVKK?</b>Posterdeki şeridi göster. Canlı tespit kare kaydetmez, dışarı yalnız metin çıkar; akıntı modelinde insan sınıfı yok. Veri seti karelerinde kişiler diske yazılmadan bulanık: bu karede 13/13, elle kontrolde 22/22, kumsala kalıcı gizlilik bölgesi. Veri sorumlusu belediye.</div>
+    <div class="q"><b>9. Open-Meteo kapanırsa / internet giderse?</b>Site son kaydı gösterir ve bunu yazar; kamera tamamen cihazda, internetsiz uyarır. Open-Meteo açık kaynak, kendi sunucumuza kurulur; formül aynı dört değişkeni veren her dalga modeliyle (ör. Copernicus) çalışır.</div>
+    <div class="q"><b>10. Yarınki tahmin ne kadar doğru?</b>Bilmiyorum, ölçülmedi: doğrulama gerçekleşen dalgayla (hindcast). Pilotta her günün tahmini arşivlenip ertesi gün gerçekleşenle kıyaslanacak.</div>
+  </div>
+  <div class="tip"><b>Sabah:</b> internetliyken <b>python src/tahmin_yedek.py</b> → çevrimdışı yedek tazelenir. Stantta telefondan internet paylaş; sitenin üstünde “● canlı” yazmalı. Yazmıyorsa “çevrimdışı · son kayıt” der, bunu da dürüstçe söyle.</div>
+</div>
+
+<!-- ============ 3. SAYFA: CEP KARTI (ikiye kes) ============ -->
+<div class="page">
+  <div class="card">
+    <h2>Konuşma iskeleti · 2:40 · her yeni jüri üyesinde paneli başa sar</h2>
+    <div class="step"><div class="t">0:00</div><div><b>Soru.</b> <span class="say">"Burada yüzecek olsanız nereye girerdiniz?"</span> 2 sn bekle → <span class="click">BAŞLAT</span> → kırmızı koridor: "İşte orası çeken akıntı."</div></div>
+    <div class="step"><div class="t">0:25</div><div><b>Problem.</b> 648 kapıldı, 304 öldü; her üç kapılandan biri çocuk. Yasak ve cankurtaran "hangi saat, kıyının neresi"ni söyleyemiyor.</div></div>
+    <div class="step"><div class="t">0:45</div><div><b>Çözüm.</b> Kamera: desen öğrenen model, 3 sn tutarlılık. Tahmin: yarın, saat saat. "Tahmin ne zaman, kamera nereye bakılacağını söylüyor."</div></div>
+    <div class="step"><div class="t">1:15</div><div><b>Kanıt.</b> <span class="click">TAHMİN SEKMESİ</span> Geçmiş bir gün → Kandıra → 29 Haziran 2025. 361 olay, ×1,31. Kamera 10'da 8; klasik kural 10'da 5 ve saatte 163. <b>"Açık söyleyeyim: tahminde makine öğrenmesi formülü geçemedi."</b></div></div>
+    <div class="step"><div class="t">2:00</div><div><b>Özgünlük.</b> Parçalar var (ABD, Kore, İsrail); ikisini tek sistemde birleştirip Karadeniz'in kendi kayıtlarıyla sınadım.</div></div>
+    <div class="step"><div class="t">2:10</div><div><b>Uygulanabilirlik.</b> 23 bin TL, ayda 52 TL. Görüntü kaydedilmez. Asla "güvenli" demez.</div></div>
+    <div class="step"><div class="t">2:20</div><div><b>Kapanış.</b> 2027 İnebolu ve Abana pilotu. "Başta seçtiğiniz o sakin yeri cankurtaranın birkaç saniye erken fark etmesi bir hayat demek." Dur, jüriye bak.</div></div>
+  </div>
+  <div class="cut"></div>
+  <div class="card" style="padding-top:5mm">
+    <h2>Masada hazır olsun</h2>
+    <div class="grid">
+      <div>
+        <ul>
+          <li><b>Ekran 1, panel:</b> Kamera sekmesi, test_RipVIS-048 ilk karede, ses açık.</li>
+          <li><b>Ekran 2, 3B hikâye:</b> <code>index.html#kiosk</code>; kendi kendine döner, bir kez tıkla ki ses açılsın.</li>
+          <li>Panel açılmazsa: masaüstündeki yedek videoyu tam ekran oynat.</li>
+          <li>Teknik özet (A4) çıktıları; isteyen jüriye ver.</li>
+          <li>Görsel kanıt gerekirse: <i>anonimlestirme_ornegi.jpg</i>, <i>gizlilik_bolgesi_ornegi.jpg</i>, <i>yanlis_alarm_ornegi.jpg</i>.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><b>304 / 648</b> · 2012–2022 Karadeniz</li>
+          <li><b>×1,31</b> · p = 0,003 · 70 olay · ABD ×1,65 (291)</li>
+          <li><b>8/10</b> · medyan 2,9 sn · GA %44–97</li>
+          <li><b>23 → 2</b> · alarm başlangıcı, 3 sn oylama</li>
+          <li><b>Klasik:</b> 5/10, saatte 163 · <b>Model:</b> 8/10, saatte 22</li>
+          <li><b>22/22</b> · elle kontrolde bulanıklaşan kişi</li>
+          <li><b>23 bin TL</b> · ayda 52 TL</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:3mm"><b>Asla:</b> "güvenli", "sensör", "361 boğulma", "dünyada ilk", "Pi'de çalışıyor", "Türk kıyısında test edildi". <b>Her zaman:</b> sınırı jüriden önce sen söyle.</div>
+  </div>
+</div>
+
+</body>
+</html>

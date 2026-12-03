@@ -1,0 +1,26 @@
+# büyük / üretilen
+data/
+runs/
+weights/
+yedek/
+__pycache__/
+*.log
+session-report-*.html
+
+# modeller: yalnız son model, ONNX ve risk modeli repoda
+models/*
+!models/rip_seg.pt
+!models/rip_seg_n.onnx
+!models/risk_model.json
+
+# lisanslı font (Windows Sitka) ve yerel notlar
+poster/fonts/
+SABAH_OKU.md
+
+# araç klasörleri
+.claude/
+.wrangler/
+
+# eski taslaklar
+web/*_yedek.html
+web/prova.html

@@ -1,0 +1,14 @@
+{
+  "name": "Akıntı · Karadeniz çeken akıntı tahmini",
+  "short_name": "Akıntı",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
+  "lang": "tr",
+  "icons": [
+    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlı Kıyı Tahmini — Çeken Akıntı Radarı</title>
+<style>
+  @font-face { font-family: "Archivo"; src: url("fonts/Archivo.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: "Inter"; src: url("fonts/Inter.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "JBMono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
+  :root {
+    --abyss: #061626; --navy: #0a2540; --panel: #0d2c4a; --line: rgba(255,255,255,.12); --txt: #e8f0f5; --mute: #93a9ba;
+    --low: #5fb3b8; --mid: #f0a030; --high: #ff4a40; --sea: #7fe0d0; --gold: #ffd08a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--abyss); color: var(--txt); font: 15px/1.45 "Inter", "Segoe UI", sans-serif; font-feature-settings: "tnum" 1; }
+  .mono { font-family: "JBMono", Consolas, monospace; }
+  b { font-weight: 700; }
+  .app { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; min-height: 720px; padding: 14px 22px 16px; gap: 12px; }
+
+  header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--high); box-shadow: 0 0 0 5px rgba(255,74,64,.22); animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(255,74,64,0); } }
+  .brand h1 { font-family: "Archivo"; font-stretch: 118%; font-weight: 850; font-size: 24px; letter-spacing: .01em; }
+  .brand h1 span { color: var(--mute); font-weight: 500; font-stretch: 100%; font-size: 17px; margin-left: 8px; }
+  .status { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13px; color: var(--mute); white-space: nowrap; }
+  .pill b { color: var(--txt); }
+  .pill.live b { color: var(--sea); }
+  .pill.off b { color: var(--gold); }
+  button { font: inherit; color: var(--txt); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--sea); }
+  button.on { background: var(--sea); color: var(--abyss); border-color: var(--sea); font-weight: 700; }
+
+  .truth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .truth div { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-size: 13.5px; color: var(--mute); }
+  .truth b { display: block; color: var(--txt); font-family: "Archivo"; font-stretch: 108%; font-size: 15.5px; margin-bottom: 1px; }
+  .truth .k { color: var(--gold); font-family: "JBMono"; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
+  .card { background: var(--navy); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .left { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-height: 0; }
+  .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+  h2 { font-family: "Archivo"; font-stretch: 112%; font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+  h2 small { font-family: "Inter"; font-weight: 500; font-size: 13px; color: var(--mute); margin-left: 8px; letter-spacing: 0; }
+  .lbl { font-family: "JBMono"; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+
+  .scrub { display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; }
+  .scrub input { width: 100%; accent-color: var(--sea); }
+  .scrub .when { font-family: "Archivo"; font-stretch: 110%; font-weight: 800; font-size: 20px; white-space: nowrap; }
+  .scrub .when span { color: var(--mute); font-weight: 500; font-size: 14px; margin-left: 6px; }
+
+  .mapwrap { position: relative; min-height: 0; display: flex; flex-direction: column; }
+  .mapwrap svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--mute); margin-top: 6px; align-items: center; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .legend .cam { border: 2px solid #fff; background: transparent; width: 14px; height: 14px; }
+  .beach { cursor: pointer; }
+  .heat { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .heat svg { flex: 1; width: 100%; min-height: 0; display: block; cursor: pointer; }
+  .layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 10px; }
+  .layers div { background: rgba(255,255,255,.04); border-radius: 9px; padding: 10px 12px; font-size: 13px; color: var(--mute); line-height: 1.42; }
+  .layers b { display: block; color: var(--txt); font-family: "Archivo"; font-stretch: 108%; font-size: 15.5px; margin: 2px 0 3px; }
+  .beach:hover circle.c { stroke: #fff; stroke-width: 2.5; }
+
+  .ranking { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .rk { background: rgba(255,255,255,.04); border-radius: 9px; padding: 8px 10px; cursor: pointer; border-left: 4px solid var(--c); }
+  .rk b { display: block; font-family: "Archivo"; font-size: 15px; }
+  .rk span { font-size: 12.5px; color: var(--mute); }
+  .rk .v { font-family: "Archivo"; font-weight: 850; font-size: 22px; color: var(--c); float: right; line-height: 1.1; }
+
+  .beach-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .beach-head h2 { font-size: 26px; font-stretch: 115%; }
+  .layer { display: inline-block; margin-top: 4px; font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: rgba(127,224,208,.14); color: var(--sea); }
+  .layer.cam { background: rgba(255,74,64,.16); color: #ff8a80; }
+  .score { text-align: right; }
+  .score .v { font-family: "Archivo"; font-weight: 900; font-stretch: 115%; font-size: 46px; line-height: 1; color: var(--c); }
+  .score .l { font-size: 13px; color: var(--mute); }
+  .chart svg { width: 100%; height: 90px; display: block; }
+  .twocol { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; }
+  .raw { font-family: "JBMono"; font-size: 13px; line-height: 1.65; background: #041120; border: 1px dashed rgba(255,208,138,.45); border-radius: 9px; padding: 9px 12px; }
+  .raw .key { color: #7fa6c0; }
+  .raw .val { color: var(--gold); font-weight: 700; }
+  .raw .note { display: block; color: var(--mute); font-family: "Inter"; font-size: 12px; margin-top: 4px; line-height: 1.35; }
+  .steps { display: flex; flex-direction: column; gap: 7px; }
+  .st { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: baseline; font-size: 14px; }
+  .st i { font-style: normal; font-family: "Archivo"; font-weight: 800; color: var(--abyss); background: var(--sea); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-size: 12.5px; }
+  .st .eq { font-family: "JBMono"; font-size: 12.5px; color: var(--mute); }
+  .st .eq b { color: var(--txt); }
+  .st .r { font-family: "Archivo"; font-weight: 800; font-size: 17px; }
+  .total { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 2px; font-family: "JBMono"; font-size: 13px; color: var(--mute); }
+  .total b.big { font-family: "Archivo"; font-size: 22px; color: var(--c); }
+  .risk-terms { display: grid; grid-template-columns: 1fr auto auto auto 1fr auto auto auto; gap: 2px 14px; font-family: "JBMono"; font-size: 12.5px; color: var(--mute); margin-top: 6px; }
+  .risk-terms b { color: var(--txt); text-align: right; }
+  .foot { font-size: 12.5px; color: var(--mute); line-height: 1.45; }
+  .foot b { color: var(--txt); }
+  .never { color: var(--gold); font-weight: 700; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .app { height: auto; } .ranking { grid-template-columns: repeat(2, 1fr); } .truth { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="dot"></span><h1>Canlı Kıyı Tahmini<span>Çeken Akıntı Radarı · Karadeniz</span></h1></div>
+    <div class="status">
+      <span class="pill" id="st-data">Veri yükleniyor…</span>
+      <span class="pill"><b id="st-n">29</b> kıyı noktası · <b>2</b> API çağrısı · <b>0</b> donanım</span>
+      <button id="btn-tour" title="Sergi modu: en tehlikeli kıyıları sırayla gezer">Sergi turu</button>
+      <button id="btn-refresh">Yenile</button>
+    </div>
+  </header>
+
+  <section class="truth">
+    <div><span class="k">1 · API ne verir?</span><b>Yalnız ham dalga ve rüzgâr</b>Open-Meteo'da “akıntı” diye bir veri yok: yükseklik, periyot, yön, rüzgâr.</div>
+    <div><span class="k">2 · Akıntıyı kim hesaplar?</span><b>Bizim formül, bu sayfada</b>Dalganın kıyıya geliş açısı ve rüzgâr, plajın baktığı yöne göre hesaplanır.</div>
+    <div><span class="k">3 · Neye dayanıyor?</span><b>361 gerçek olayla sınandı</b>Tehlike +10 puan → boğulma olasılığı Karadeniz'de ×1,31, ABD'de ×1,65.</div>
+  </section>
+
+  <main>
+    <div class="left">
+      <div class="card scrub">
+        <button id="btn-play" title="Saatleri oynat">▶ Oynat</button>
+        <div class="when" id="when">—</div>
+        <input type="range" id="hour" min="0" max="0" value="0" aria-label="Saat seçimi">
+        <button id="btn-now">Şimdi</button>
+      </div>
+      <div class="card mapwrap">
+        <h2>Karadeniz kıyısı<small>bir kıyıya dokunun · renk: o saatin akıntı tehlikesi</small></h2>
+        <svg id="map" viewBox="-12 -30 990 172" role="img" aria-label="Karadeniz kıyı haritası"></svg>
+        <div class="legend">
+          <span><i style="background:var(--low)"></i>Düşük</span><span><i style="background:var(--mid)"></i>Orta</span><span><i style="background:var(--high)"></i>Yüksek</span>
+          <span><i class="cam"></i>Kamera da var (ölümlerin toplandığı 5 ilçe + pilot)</span>
+          <span>Diğerleri: <b style="color:var(--txt)">yalnız tahmin, cihazsız</b></span>
+        </div>
+        <div class="layers">
+          <div><span class="lbl">Katman 1 · her kıyı</span><b>Tahmin · 0 donanım</b>Bu harita: 29 kıyı noktası, iki API çağrısı, her saat yeniden hesap. Yeni kıyı eklemek = bir koordinat ve kıyının baktığı yön.</div>
+          <div><span class="lbl">Katman 2 · yalnız sıcak noktalar</span><b>Kamera · 7 plaj</b>Haberlerden doğrulanan 80 boğulmanın 40'ı 5 ilçede (Atakum, Kandıra, Karasu, Şile, Akçakoca) + pilot İnebolu ve Abana.</div>
+          <div><span class="lbl">İkisi birlikte</span><b>Tahmin önceliği verir</b>“Yarın 14:00 Kandıra yüksek” → cankurtaran o saatte o sektöre öncelik verir. Kamera eşiği değişmez: düşürmeyi test ettik, yanlış alarm ekledi.</div>
+        </div>
+      </div>
+      <div class="card heat">
+        <h2>Tüm kıyılar × 96 saat<small>her hücre ayrı hesap · satıra dokun: kıyı seç · sütuna dokun: saat seç</small></h2>
+        <svg id="heat" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">Bu saatte en yüksek tehlike</div>
+        <div class="ranking" id="ranking"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <div class="beach-head">
+          <div><h2 id="b-name">—</h2><span class="layer" id="b-layer">—</span></div>
+          <div class="score" id="b-score"><div class="v">—</div><div class="l">akıntı tehlikesi (0–100)</div></div>
+        </div>
+        <div class="chart" style="margin-top:10px">
+          <div class="lbl">96 saat · çubuk: tehlike · kesik çizgi: boğulma riski (tehlike × denizdeki insan)</div>
+          <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bu sayı nasıl hesaplandı?<small>API'nin verdiği ham veriden adım adım</small></h2>
+        <div class="twocol" style="margin-top:10px">
+          <div style="text-align:center;font-size:11.5px;color:var(--mute);line-height:1.35">
+            <svg id="compass" viewBox="-60 -60 120 120" width="150" height="150" aria-label="Kıyı yönü, dalga ve rüzgâr"></svg>
+            <span style="color:#fff">━ dalga</span> · <span style="color:#f0a030">━ rüzgâr</span>
+          </div>
+          <div class="raw" id="raw"></div>
+        </div>
+        <div class="steps" id="steps" style="margin-top:12px"></div>
+        <div class="total" id="total"></div>
+      </div>
+
+      <div class="card">
+        <h2>Boğulma riski<small>tehlike × denizde insan olma ihtimali</small></h2>
+        <div id="risk" class="foot" style="margin-top:6px"></div>
+      </div>
+
+      <p class="foot">Kaynak: Open-Meteo Marine ve Forecast (CC BY 4.0), Natural Earth kıyı çizgisi. Formül <span class="mono">src/forecast.py</span> ile birebir aynıdır. Sistem <span class="never">hiçbir zaman “güvenli” demez</span>: düşük tehlike, güvenli demek değildir.</p>
+    </div>
+  </main>
+</div>
+
+<script src="tahmin_core.js"></script>
+<script src="tahmin_harita.js"></script>
+<script>
+(() => {
+  const C = window.RadarCore, M = window.RADAR_MAP;
+  const CAMERA = { "Atakum": "sıcak nokta · 11 olay", "Kandıra": "sıcak nokta · 11 olay", "Karasu": "sıcak nokta · 7 olay",
+                   "Şile": "sıcak nokta · 6 olay", "Akçakoca": "sıcak nokta · 5 olay", "İnebolu": "pilot", "Abana": "pilot" };
+  const LABEL_OFF = { "Şile": [-12, 30], "Kandıra": [2, -19], "Karasu": [6, 30], "Akçakoca": [-14, -18], "Atakum": [0, 31], "İnebolu": [-26, -18], "Abana": [24, -18] };
+  const LEVEL_C = { "Düşük": "var(--low)", "Orta": "var(--mid)", "Yüksek": "var(--high)" };
+  const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const K = Math.cos(41.5 * Math.PI / 180);
+  const X = (lon) => (lon - M.L0) * K * 100, Y = (lat) => (M.B1 - lat) * 100;
+  const f = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? "—" : x.toFixed(d).replace(".", ","));
+  const $ = (id) => document.getElementById(id);
+  const beaches = M.beaches;
+  let times = [], sel = 0, hourIdx = 0, playId = 0, tourId = 0, meta = {};
+
+  // ---------- veri ----------
+  const Q = (o) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  const common = { latitude: beaches.map((b) => b.lat).join(","), longitude: beaches.map((b) => b.lon).join(","),
+                   timezone: "Europe/Istanbul", past_days: 1, forecast_days: 3 };
+  const URL_MARINE = "https://marine-api.open-meteo.com/v1/marine?" + Q({ ...common, hourly: "wave_height,wave_period,wave_direction" });
+  const URL_FC = "https://api.open-meteo.com/v1/forecast?" + Q({ ...common, hourly: "wind_speed_10m,wind_direction_10m,temperature_2m",
+                                                                  daily: "temperature_2m_max,precipitation_sum,sunshine_duration" });
+  async function load() {
+    try {
+      const [m, w] = await Promise.all([URL_MARINE, URL_FC].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+      const pack = { marine: m, forecast: w, saved: new Date().toISOString() };
+      try { localStorage.setItem("radar_tahmin", JSON.stringify(pack)); } catch (e) {}
+      return { ...pack, live: true };
+    } catch (e) {
+      let pack = null;
+      try { pack = JSON.parse(localStorage.getItem("radar_tahmin")); } catch (_) {}
+      if (!pack) pack = await fetch("tahmin_yedek.json").then((r) => r.json());
+      return { ...pack, live: false };
+    }
+  }
+
+  function build(pack) {
+    const ms = [].concat(pack.marine), ws = [].concat(pack.forecast);
+    times = ms[0].hourly.time;
+    beaches.forEach((b, i) => {
+      const m = ms[i], w = ws[i];
+      b.grid = { lat: m.latitude, lon: m.longitude };
+      const wi = new Map(w.hourly.time.map((t, j) => [t, j]));
+      b.rows = times.map((t, j) => {
+        const k = wi.get(t);
+        return { time: t, wave_height: m.hourly.wave_height[j], wave_period: m.hourly.wave_period[j], wave_direction: m.hourly.wave_direction[j],
+                 wind_speed_10m: k === undefined ? null : w.hourly.wind_speed_10m[k], wind_direction_10m: k === undefined ? null : w.hourly.wind_direction_10m[k],
+                 temperature_2m: k === undefined ? null : w.hourly.temperature_2m[k] };
+      });
+      b.daily = {};
+      w.daily.time.forEach((d, j) => { b.daily[d] = { temperature_2m_max: w.daily.temperature_2m_max[j], precipitation_sum: w.daily.precipitation_sum[j], sunshine_duration: w.daily.sunshine_duration[j] }; });
+      b.hz = b.rows.map((r) => C.hazard(r, b.normal));
+      // önceki günün 10:00-19:00 en yüksek tehlikesi (forecast.beach_day ile aynı)
+      const dayMax = {};
+      b.rows.forEach((r, j) => { const h = +r.time.slice(11, 13); if (b.hz[j] && h >= 10 && h <= 19) { const d = r.time.slice(0, 10); dayMax[d] = Math.max(dayMax[d] ?? 0, b.hz[j].score / 100); } });
+      b.rk = b.rows.map((r, j) => {
+        if (!b.hz[j]) return null;
+        const d = r.time.slice(0, 10), prev = new Date(d + "T12:00"); prev.setDate(prev.getDate() - 1);
+        const pd = prev.toISOString().slice(0, 10);
+        const day = b.daily[d]; if (!day) return null;
+        const dow = new Date(d + "T12:00").getDay();
+        return C.risk(b.hz[j].score / 100, dayMax[pd] ?? dayMax[d] ?? 0, { ...day, weekend: dow === 0 || dow === 6 ? 1 : 0, holiday: C.isHoliday(d) });
+      });
+    });
+    meta = { live: pack.live, saved: new Date(pack.saved) };
+  }
+
+  // ---------- harita ----------
+  function drawMap() {
+    const svg = $("map");
+    let s = `<path d="${M.coastE} L40,160 L962,160 L962,54.7 Z" fill="#12324f"/><path d="${M.coastW} L-12,117 L-12,88 Z" fill="#12324f"/>`;
+    s += `<path d="${M.coastE}" fill="none" stroke="#3d6b8c" stroke-width="1.4"/><path d="${M.coastW}" fill="none" stroke="#3d6b8c" stroke-width="1.4"/>`;
+    s += `<text x="560" y="-12" fill="#7fe0d0" fill-opacity=".35" font-size="20" font-weight="800" letter-spacing="14" text-anchor="middle" font-family="Archivo">KARADENİZ</text>`;
+    beaches.forEach((b, i) => {
+      const x = X(b.lon), y = Y(b.lat), cam = CAMERA[b.ad];
+      s += `<g class="beach" data-i="${i}">`;
+      if (cam) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".9"/>`;
+      s += `<circle class="c" id="dot${i}" cx="${x}" cy="${y}" r="8" stroke="#061626" stroke-width="1.5"/>`;
+      s += `<circle id="sel${i}" cx="${x}" cy="${y}" r="19" fill="none" stroke="#ffd08a" stroke-width="2.4" stroke-dasharray="4 3" visibility="hidden"/>`;
+      const [dx, dy] = LABEL_OFF[b.ad] || [0, b.lat > 41.6 ? -20 : 30];
+      s += `<text id="lab${i}" x="${x + dx}" y="${y + dy}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e8f0f5" visibility="${cam ? "visible" : "hidden"}">${b.ad}</text></g>`;
+    });
+    svg.innerHTML = s;
+    svg.querySelectorAll(".beach").forEach((g) => g.addEventListener("click", () => { stopTour(); select(+g.dataset.i); }));
+  }
+
+  function paint() {
+    const t = times[hourIdx], d = new Date(t);
+    $("when").innerHTML = `${DAYS[d.getDay()]} ${t.slice(11, 16)}<span>${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}</span>`;
+    const ranked = [];
+    beaches.forEach((b, i) => {
+      const h = b.hz[hourIdx], lv = h ? C.hazardLevel(h.score) : null;
+      $("dot" + i).setAttribute("fill", h ? LEVEL_C[lv] : "#55697a");
+      $("sel" + i).setAttribute("visibility", i === sel ? "visible" : "hidden");
+      $("lab" + i).setAttribute("visibility", i === sel || CAMERA[b.ad] ? "visible" : "hidden");
+      if (h) ranked.push([i, h.score, lv]);
+    });
+    ranked.sort((a, b) => b[1] - a[1]);
+    $("ranking").innerHTML = ranked.slice(0, 5).map(([i, s, lv]) =>
+      `<div class="rk" data-i="${i}" style="--c:${LEVEL_C[lv]}"><span class="v">${Math.round(s)}</span><b>${beaches[i].ad}</b><span>${lv}${CAMERA[beaches[i].ad] ? " · kamera" : ""}</span></div>`).join("");
+    $("ranking").querySelectorAll(".rk").forEach((el) => el.addEventListener("click", () => { stopTour(); select(+el.dataset.i); }));
+    heat();
+    detail();
+  }
+
+  function heat() {
+    const svg = $("heat"), n = times.length, LW = 92, rh = 10, W = 1000, cw = (W - LW) / n, H = beaches.length * rh + 12;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let s = "";
+    beaches.forEach((b, i) => {
+      const y = i * rh;
+      s += `<text x="${LW - 6}" y="${y + 8}" text-anchor="end" font-size="8" fill="${i === sel ? "#ffd08a" : CAMERA[b.ad] ? "#fff" : "#93a9ba"}" font-weight="${CAMERA[b.ad] || i === sel ? 700 : 400}">${CAMERA[b.ad] ? "◉ " : ""}${b.ad}</text>`;
+      b.hz.forEach((h, j) => { s += `<rect x="${LW + j * cw}" y="${y + .5}" width="${cw + .2}" height="${rh - 1}" fill="${h ? LEVEL_C[C.hazardLevel(h.score)] : "#2a3d4f"}" opacity="${h ? .25 + .75 * Math.min(1, h.score / 70) : 1}" data-i="${i}" data-j="${j}"/>`; });
+    });
+    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${LW + j * cw}" y1="0" x2="${LW + j * cw}" y2="${H - 12}" stroke="#061626" stroke-width="1.5"/><text x="${LW + j * cw + 2}" y="${H - 2}" font-size="8" fill="#93a9ba">${DAYS[new Date(t).getDay()]}</text>`; });
+    s += `<rect x="${LW + hourIdx * cw - .6}" y="0" width="${cw + 1.2}" height="${H - 12}" fill="none" stroke="#ffd08a" stroke-width="1.6"/>`;
+    s += `<rect x="${LW}" y="${sel * rh}" width="${W - LW}" height="${rh}" fill="none" stroke="#ffd08a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    svg.innerHTML = s;
+  }
+
+  // ---------- seçili kıyı ----------
+  function chart(b) {
+    const n = times.length, bw = 600 / n;
+    let s = "";
+    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${j * bw}" y1="0" x2="${j * bw}" y2="120" stroke="rgba(255,255,255,.15)"/>
+      <text x="${j * bw + 3}" y="11" font-size="9.5" fill="#93a9ba">${DAYS[new Date(t).getDay()].slice(0, 3)}</text>`; });
+    b.hz.forEach((h, j) => { if (!h) return; const v = h.score * 1.05; s += `<rect x="${j * bw + .3}" y="${120 - v}" width="${bw - .6}" height="${v}" fill="${LEVEL_C[C.hazardLevel(h.score)]}" opacity="${j === hourIdx ? 1 : .75}"/>`; });
+    const pts = b.rk.map((r, j) => r ? `${j * bw + bw / 2},${120 - r.score * 1.05}` : null).filter(Boolean).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3" opacity=".85"/>`;
+    s += `<rect x="${hourIdx * bw - .5}" y="0" width="${bw + 1}" height="120" fill="none" stroke="#ffd08a" stroke-width="1.6"/>`;
+    $("chart").innerHTML = s;
+  }
+
+  function compass(b, r, h) {
+    const arrow = (deg, len, color, w, head) => {
+      const a = deg * Math.PI / 180, x = Math.sin(a) * len, y = -Math.cos(a) * len;
+      return `<line x1="${x}" y1="${y}" x2="${x * .18}" y2="${y * .18}" stroke="${color}" stroke-width="${w}" marker-end="url(#${head})"/>`;
+    };
+    let s = `<defs>${["hw", "hy"].map((id, k) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${k ? "#f0a030" : "#fff"}"/></marker>`).join("")}<clipPath id="cc"><circle r="52"/></clipPath></defs>`;
+    s += `<g clip-path="url(#cc)" transform="rotate(${b.normal})"><rect x="-60" y="-60" width="120" height="60" fill="#0f4a66"/><rect x="-60" y="0" width="120" height="60" fill="#5c4f37"/>
+      <line x1="-60" y1="0" x2="60" y2="0" stroke="#e2cf9f" stroke-width="2"/><text y="16" text-anchor="middle" font-size="8" fill="#e2cf9f" transform="rotate(${-b.normal} 0 16)">kumsal</text></g>`;
+    s += `<circle r="52" fill="none" stroke="rgba(255,255,255,.25)"/>`;
+    if (r.wave_direction !== null) s += arrow(r.wave_direction, 50, "#fff", 3, "hw");
+    if (r.wind_direction_10m !== null) s += arrow(r.wind_direction_10m, 44, "#f0a030", 1.8, "hy");
+    s += `<text y="-43" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">K</text>`;
+    $("compass").innerHTML = s;
+  }
+
+  function detail() {
+    const b = beaches[sel], r = b.rows[hourIdx], h = b.hz[hourIdx], rk = b.rk[hourIdx];
+    $("b-name").textContent = b.ad;
+    const cam = CAMERA[b.ad];
+    $("b-layer").className = "layer" + (cam ? " cam" : "");
+    $("b-layer").textContent = cam ? `Tahmin + kamera (${cam})` : "Yalnız tahmin · cihaz yok";
+    const lv = h ? C.hazardLevel(h.score) : null, col = h ? LEVEL_C[lv] : "var(--mute)";
+    $("b-score").style.setProperty("--c", col);
+    $("b-score").innerHTML = `<div class="v">${h ? Math.round(h.score) : "—"}</div><div class="l">akıntı tehlikesi · <b style="color:${col}">${lv ?? "veri yok"}</b></div>`;
+    chart(b); compass(b, r, h);
+    $("raw").innerHTML =
+      `<span class="key">dalga yüksekliği</span> <span class="val">${f(r.wave_height)} m</span><br>` +
+      `<span class="key">dalga periyodu  </span> <span class="val">${f(r.wave_period)} sn</span><br>` +
+      `<span class="key">dalga yönü      </span> <span class="val">${f(r.wave_direction, 0)}°</span> <span class="key">(geldiği yön)</span><br>` +
+      `<span class="key">rüzgâr          </span> <span class="val">${f(r.wind_speed_10m, 1)} km/sa · ${f(r.wind_direction_10m, 0)}°</span>` +
+      `<span class="note">Open-Meteo'dan gelen ham veri, hepsi bu. API ızgara noktası ${f(b.grid.lat, 2)}°K ${f(b.grid.lon, 2)}°D. İçinde akıntı bilgisi yok.</span>`;
+    if (!h) { $("steps").innerHTML = `<div class="foot">Bu saat için kıyıya yakın dalga hücresinde veri yok; sistem tahmin uydurmaz.</div>`; $("total").innerHTML = ""; $("risk").innerHTML = ""; return; }
+    $("steps").innerHTML = [
+      ["Dalga yüksekliği", `(${f(r.wave_height)} − 0,3) / 1,2`, h.height],
+      ["Dalga periyodu", `(${f(r.wave_period)} − 3) / 4`, h.period],
+      ["Kıyıya dik gelme", `kıyı ${b.normal}° · dalga ${f(r.wave_direction, 0)}° → fark ${f(h.relWave, 0)}° → cos²`, h.normal],
+      ["Karaya esen rüzgâr", `${f(r.wind_speed_10m, 1)} · cos(${f(h.relWind, 0)}°) = ${f(h.onshoreWind, 1)} km/sa → / 30`, h.onshore],
+    ].map(([n, eq, v], k) => `<div class="st"><i>${k + 1}</i><div>${n}<br><span class="eq">${eq}</span></div><span class="r">${f(v)}</span></div>`).join("");
+    $("total").style.setProperty("--c", col);
+    $("total").innerHTML = `tehlike = 100 × <b>${f(h.height)}</b> × (0,5 + 0,5·<b>${f(h.period)}</b>) × (0,3 + 0,7·<b>${f(h.normal)}</b>) × (0,8 + 0,2·<b>${f(h.onshore)}</b>) = <b class="big">${f(h.score, 1)}</b> → <b style="color:${col}">${lv}</b>`;
+    if (!rk) { $("risk").innerHTML = "Günlük hava verisi yok."; return; }
+    const day = b.daily[r.time.slice(0, 10)];
+    const why = rk.temp === 0 ? `Günün en yüksek sıcaklığı ${f(day.temperature_2m_max, 1)} °C: denize giren yok sayılır, bu yüzden tehlike olsa da boğulma riski düşük kalır.`
+      : `Sıcaklık ${f(day.temperature_2m_max, 1)} °C, güneş ${f(day.sunshine_duration / 3600, 1)} sa, ${rk.off ? "tatil/hafta sonu" : "hafta içi"}: denizde insan olma ihtimali hesaba girer.`;
+    const names = { hazard: "tehlike", hazard_temp: "tehlike × sıcaklık", hazard_off: "tehlike × tatil", hazard_prev: "dünkü tehlike", trend: "değişim", hazard_sun: "tehlike × güneş", hazard_dry: "tehlike × kuru gün" };
+    $("risk").innerHTML = `<b style="font-size:20px;font-family:Archivo;color:${LEVEL_C[rk.level]}">${Math.round(rk.score)} · ${rk.level}</b> — ${why}
+      <div class="risk-terms"><span>terim</span><span>değer</span><span>katsayı</span><span>katkı</span><span>terim</span><span>değer</span><span>katsayı</span><span>katkı</span>${rk.terms.map((t) => `<span>${names[t.name]}</span><b>${f(t.value)}</b><b>${f(t.coef)}</b><b>${f(t.product)}</b>`).join("")}</div>
+      <p style="margin-top:6px">Katsayılar 2018–2025'te Karadeniz'de doğrulanmış <b>70 boğulma olayıyla</b> öğrenildi (lojistik model); logit = ${f(rk.logit)}.</p>`;
+  }
+
+  function select(i) { sel = i; paint(); }
+  function setHour(i) { hourIdx = Math.max(0, Math.min(times.length - 1, i)); $("hour").value = hourIdx; paint(); }
+  function nowIdx() {
+    const d = new Date(), p = (x) => String(x).padStart(2, "0");
+    const key = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`;
+    const i = times.indexOf(key); return i < 0 ? 0 : i;
+  }
+
+  // ---------- oynat / sergi turu ----------
+  function stopPlay() { clearInterval(playId); playId = 0; $("btn-play").textContent = "▶ Oynat"; $("btn-play").classList.remove("on"); }
+  $("btn-play").onclick = () => { if (playId) return stopPlay(); $("btn-play").textContent = "❚❚ Durdur"; $("btn-play").classList.add("on");
+    playId = setInterval(() => setHour(hourIdx + 1 >= times.length ? nowIdx() : hourIdx + 1), 350); };
+  function stopTour() { clearInterval(tourId); tourId = 0; $("btn-tour").classList.remove("on"); }
+  function tourStep() {
+    const order = beaches.map((b, i) => [i, b.hz[hourIdx]?.score ?? -1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
+    const k = order.indexOf(sel); select(order[(k + 1) % order.length]);
+  }
+  $("btn-tour").onclick = () => { if (tourId) return stopTour(); $("btn-tour").classList.add("on"); tourStep(); tourId = setInterval(tourStep, 9000); };
+  $("hour").oninput = (e) => { stopPlay(); setHour(+e.target.value); };
+  $("btn-now").onclick = () => { stopPlay(); setHour(nowIdx()); };
+  $("btn-refresh").onclick = () => start();
+  $("heat").addEventListener("click", (e) => { const d = e.target.dataset; if (d.i === undefined) return; stopTour(); stopPlay(); sel = +d.i; setHour(+d.j); });
+
+  async function start() {
+    $("st-data").textContent = "Veri yükleniyor…";
+    const pack = await load();
+    build(pack);
+    const t = meta.saved, p = (x) => String(x).padStart(2, "0"), stamp = `${p(t.getDate())}.${p(t.getMonth() + 1)} ${p(t.getHours())}:${p(t.getMinutes())}`;
+    $("st-data").className = "pill " + (meta.live ? "live" : "off");
+    $("st-data").innerHTML = meta.live ? `<b>● canlı</b> Open-Meteo · ${stamp}` : `<b>çevrimdışı</b> son kayıt · ${stamp}`;
+    $("st-n").textContent = beaches.length;
+    $("hour").max = times.length - 1;
+    if (!$("map").childElementCount) drawMap();
+    const first = sel || beaches.findIndex((b) => b.ad === "Kandıra");
+    sel = first; setHour(nowIdx());
+    if (location.hash === "#kiosk" && !tourId) $("btn-tour").click();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
