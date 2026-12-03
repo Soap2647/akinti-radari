@@ -3,171 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canlı Kıyı Tahmini — Çeken Akıntı Radarı</title>
+<title>Canlı kıyı tahmini · Çeken Akıntı Radarı</title>
 <style>
-  @font-face { font-family: "Archivo"; src: url("fonts/Archivo.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
   @font-face { font-family: "Inter"; src: url("fonts/Inter.ttf"); font-weight: 100 900; }
-  @font-face { font-family: "JBMono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
   :root {
-    --abyss: #061626; --navy: #0a2540; --panel: #0d2c4a; --line: rgba(255,255,255,.12); --txt: #e8f0f5; --mute: #93a9ba;
-    --low: #5fb3b8; --mid: #f0a030; --high: #ff4a40; --sea: #7fe0d0; --gold: #ffd08a;
+    --paper: #f6f4ef; --ink: #16181b; --ink2: #3d4146; --mute: #73777c; --rule: #d8d3c6; --rule2: #ebe7dc;
+    --red: #c4221a; --low: #8fb0b5; --mid: #d99a2b; --high: #c4221a;
+    --serif: "Sitka Heading", "Sitka Text", Georgia, serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body { background: var(--abyss); color: var(--txt); font: 15px/1.45 "Inter", "Segoe UI", sans-serif; font-feature-settings: "tnum" 1; }
-  .mono { font-family: "JBMono", Consolas, monospace; }
-  b { font-weight: 700; }
-  .app { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; min-height: 720px; padding: 14px 22px 16px; gap: 12px; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.45 "Inter", "Segoe UI", sans-serif; font-feature-settings: "tnum" 1; font-variant-numeric: lining-nums tabular-nums; }
+  b { font-weight: 650; }
+  .app { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; min-height: 720px; padding: 18px 32px 18px; gap: 14px; }
 
-  header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--high); box-shadow: 0 0 0 5px rgba(255,74,64,.22); animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(255,74,64,0); } }
-  .brand h1 { font-family: "Archivo"; font-stretch: 118%; font-weight: 850; font-size: 24px; letter-spacing: .01em; }
-  .brand h1 span { color: var(--mute); font-weight: 500; font-stretch: 100%; font-size: 17px; margin-left: 8px; }
-  .status { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .pill { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13px; color: var(--mute); white-space: nowrap; }
-  .pill b { color: var(--txt); }
-  .pill.live b { color: var(--sea); }
-  .pill.off b { color: var(--gold); }
-  button { font: inherit; color: var(--txt); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button:hover { border-color: var(--sea); }
-  button.on { background: var(--sea); color: var(--abyss); border-color: var(--sea); font-weight: 700; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; border-top: 4px solid var(--ink); padding-top: 10px; }
+  .kick { font-size: 12.5px; font-weight: 650; letter-spacing: .04em; color: var(--ink2); }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -.01em; margin-top: 4px; }
+  .status { display: flex; gap: 14px; align-items: center; font-size: 13.5px; color: var(--mute); }
+  .status #st-data b { color: var(--red); font-weight: 650; }
+  .status #st-data.off b { color: var(--ink); }
+  button { font: inherit; font-size: 13.5px; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px; padding: 5px 12px; cursor: pointer; }
+  button:hover { background: var(--rule2); }
+  button.on { background: var(--ink); color: var(--paper); }
 
-  .truth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .truth div { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-size: 13.5px; color: var(--mute); }
-  .truth b { display: block; color: var(--txt); font-family: "Archivo"; font-stretch: 108%; font-size: 15.5px; margin-bottom: 1px; }
-  .truth .k { color: var(--gold); font-family: "JBMono"; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .deck { font-family: var(--serif); font-style: italic; font-size: 17.5px; line-height: 1.4; color: var(--ink2); max-width: 118ch; border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+  .deck b { font-style: normal; font-weight: 600; color: var(--ink); }
 
-  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
-  .card { background: var(--navy); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
-  .left { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-height: 0; }
-  .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
-  h2 { font-family: "Archivo"; font-stretch: 112%; font-weight: 800; font-size: 17px; letter-spacing: .02em; }
-  h2 small { font-family: "Inter"; font-weight: 500; font-size: 13px; color: var(--mute); margin-left: 8px; letter-spacing: 0; }
-  .lbl { font-family: "JBMono"; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0; min-height: 0; }
+  .left { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-height: 0; padding-right: 28px; border-right: 1px solid var(--rule); }
+  .right { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; padding-left: 28px; }
+  .block { min-width: 0; }
+  .right .block + .block { border-top: 1px solid var(--rule); padding-top: 14px; }
+  h1, h2, .st .r, .score .v, .rk .v, .total b.big, .scrub .when { font-variant-numeric: lining-nums tabular-nums; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.15; }
+  h2 small { font-family: "Inter", sans-serif; font-weight: 400; font-size: 13px; color: var(--mute); margin-left: 10px; }
+  .cap { font-size: 13px; color: var(--ink2); line-height: 1.45; }
+  .cap b { color: var(--ink); }
 
-  .scrub { display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; }
-  .scrub input { width: 100%; accent-color: var(--sea); }
-  .scrub .when { font-family: "Archivo"; font-stretch: 110%; font-weight: 800; font-size: 20px; white-space: nowrap; }
-  .scrub .when span { color: var(--mute); font-weight: 500; font-size: 14px; margin-left: 6px; }
+  .scrub { display: grid; grid-template-columns: auto auto 1fr auto; gap: 16px; align-items: center; }
+  .scrub input { width: 100%; accent-color: var(--ink); }
+  .scrub .when { font-family: var(--serif); font-weight: 600; font-size: 22px; white-space: nowrap; }
+  .scrub .when span { font-family: "Inter", sans-serif; color: var(--mute); font-weight: 400; font-size: 13.5px; margin-left: 8px; }
 
-  .mapwrap { position: relative; min-height: 0; display: flex; flex-direction: column; }
+  .mapwrap { display: flex; flex-direction: column; gap: 4px; }
   .mapwrap svg { width: 100%; height: auto; display: block; }
-  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--mute); margin-top: 6px; align-items: center; }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  .legend .cam { border: 2px solid #fff; background: transparent; width: 14px; height: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--ink2); align-items: center; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .legend .cam { border: 1.5px solid var(--ink); background: transparent; width: 14px; height: 14px; }
   .beach { cursor: pointer; }
+  .beach:hover circle.c { stroke: var(--ink); stroke-width: 2; }
+  .mapwrap .cap { margin-top: 6px; max-width: 110ch; }
   .heat { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
   .heat svg { flex: 1; width: 100%; min-height: 0; display: block; cursor: pointer; }
-  .layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 10px; }
-  .layers div { background: rgba(255,255,255,.04); border-radius: 9px; padding: 10px 12px; font-size: 13px; color: var(--mute); line-height: 1.42; }
-  .layers b { display: block; color: var(--txt); font-family: "Archivo"; font-stretch: 108%; font-size: 15.5px; margin: 2px 0 3px; }
-  .beach:hover circle.c { stroke: #fff; stroke-width: 2.5; }
 
-  .ranking { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .rk { background: rgba(255,255,255,.04); border-radius: 9px; padding: 8px 10px; cursor: pointer; border-left: 4px solid var(--c); }
-  .rk b { display: block; font-family: "Archivo"; font-size: 15px; }
+  .ranking { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 6px; }
+  .rk { padding: 6px 14px 2px; cursor: pointer; border-left: 1px solid var(--rule); }
+  .rk:first-child { border-left: 0; padding-left: 0; }
+  .rk b { display: block; font-weight: 600; font-size: 15px; }
   .rk span { font-size: 12.5px; color: var(--mute); }
-  .rk .v { font-family: "Archivo"; font-weight: 850; font-size: 22px; color: var(--c); float: right; line-height: 1.1; }
+  .rk .v { font-family: var(--serif); font-weight: 600; font-size: 28px; color: var(--c); float: right; line-height: 1; }
 
-  .beach-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
-  .beach-head h2 { font-size: 26px; font-stretch: 115%; }
-  .layer { display: inline-block; margin-top: 4px; font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: rgba(127,224,208,.14); color: var(--sea); }
-  .layer.cam { background: rgba(255,74,64,.16); color: #ff8a80; }
+  .beach-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+  .beach-head h2 { font-size: 34px; }
+  .layer { display: block; margin-top: 4px; font-size: 13px; color: var(--mute); }
+  .layer.cam { color: var(--red); }
   .score { text-align: right; }
-  .score .v { font-family: "Archivo"; font-weight: 900; font-stretch: 115%; font-size: 46px; line-height: 1; color: var(--c); }
+  .score .v { font-family: var(--serif); font-weight: 600; font-size: 54px; line-height: .9; color: var(--c); }
   .score .l { font-size: 13px; color: var(--mute); }
-  .chart svg { width: 100%; height: 90px; display: block; }
-  .twocol { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; }
-  .raw { font-family: "JBMono"; font-size: 13px; line-height: 1.65; background: #041120; border: 1px dashed rgba(255,208,138,.45); border-radius: 9px; padding: 9px 12px; }
-  .raw .key { color: #7fa6c0; }
-  .raw .val { color: var(--gold); font-weight: 700; }
-  .raw .note { display: block; color: var(--mute); font-family: "Inter"; font-size: 12px; margin-top: 4px; line-height: 1.35; }
-  .steps { display: flex; flex-direction: column; gap: 7px; }
-  .st { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: baseline; font-size: 14px; }
-  .st i { font-style: normal; font-family: "Archivo"; font-weight: 800; color: var(--abyss); background: var(--sea); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-size: 12.5px; }
-  .st .eq { font-family: "JBMono"; font-size: 12.5px; color: var(--mute); }
-  .st .eq b { color: var(--txt); }
-  .st .r { font-family: "Archivo"; font-weight: 800; font-size: 17px; }
-  .total { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 2px; font-family: "JBMono"; font-size: 13px; color: var(--mute); }
-  .total b.big { font-family: "Archivo"; font-size: 22px; color: var(--c); }
-  .risk-terms { display: grid; grid-template-columns: 1fr auto auto auto 1fr auto auto auto; gap: 2px 14px; font-family: "JBMono"; font-size: 12.5px; color: var(--mute); margin-top: 6px; }
-  .risk-terms b { color: var(--txt); text-align: right; }
-  .foot { font-size: 12.5px; color: var(--mute); line-height: 1.45; }
-  .foot b { color: var(--txt); }
-  .never { color: var(--gold); font-weight: 700; }
-  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .app { height: auto; } .ranking { grid-template-columns: repeat(2, 1fr); } .truth { grid-template-columns: 1fr; } }
+  .chart svg { width: 100%; height: 90px; display: block; margin-top: 6px; }
+  .twocol { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+  .raw { font-size: 14px; line-height: 1.7; }
+  .raw .row { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--rule2); }
+  .raw .key { color: var(--ink2); }
+  .raw .val { font-weight: 650; }
+  .raw .note { display: block; color: var(--mute); font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
+  .steps { display: flex; flex-direction: column; gap: 6px; }
+  .st { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; font-size: 14px; }
+  .st i { font-style: normal; font-family: var(--serif); font-weight: 600; color: var(--red); font-size: 16px; }
+  .st .eq { font-size: 12.5px; color: var(--mute); }
+  .st .r { font-family: var(--serif); font-weight: 600; font-size: 19px; }
+  .total { border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 4px; font-size: 13px; color: var(--ink2); }
+  .total b.big { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--c); }
+  .risk-terms { display: grid; grid-template-columns: 1fr auto auto auto 1fr auto auto auto; gap: 1px 14px; font-size: 12.5px; color: var(--mute); margin-top: 8px; }
+  .risk-terms b { color: var(--ink); text-align: right; font-weight: 500; }
+  .foot { font-size: 13px; color: var(--ink2); line-height: 1.45; }
+  .foot b { color: var(--ink); }
+  .never { color: var(--red); font-weight: 650; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .left { border-right: 0; padding-right: 0; } .right { padding-left: 0; } .app { height: auto; } .ranking { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand"><span class="dot"></span><h1>Canlı Kıyı Tahmini<span>Çeken Akıntı Radarı · Karadeniz</span></h1></div>
+    <div><div class="kick">ÇEKEN AKINTI RADARI · TAHMİN KATMANI</div><h1>Karadeniz kıyısında saat saat akıntı tehlikesi</h1></div>
     <div class="status">
-      <span class="pill" id="st-data">Veri yükleniyor…</span>
-      <span class="pill"><b id="st-n">29</b> kıyı noktası · <b>2</b> API çağrısı · <b>0</b> donanım</span>
+      <span id="st-data">Veri yükleniyor…</span>
+      <span><b id="st-n">29</b> kıyı, iki API çağrısı, cihaz yok</span>
       <button id="btn-tour" title="Sergi modu: en tehlikeli kıyıları sırayla gezer">Sergi turu</button>
       <button id="btn-refresh">Yenile</button>
     </div>
   </header>
 
-  <section class="truth">
-    <div><span class="k">1 · API ne verir?</span><b>Yalnız ham dalga ve rüzgâr</b>Open-Meteo'da “akıntı” diye bir veri yok: yükseklik, periyot, yön, rüzgâr.</div>
-    <div><span class="k">2 · Akıntıyı kim hesaplar?</span><b>Bizim formül, bu sayfada</b>Dalganın kıyıya geliş açısı ve rüzgâr, plajın baktığı yöne göre hesaplanır.</div>
-    <div><span class="k">3 · Neye dayanıyor?</span><b>361 gerçek olayla sınandı</b>Tehlike +10 puan → boğulma olasılığı Karadeniz'de ×1,31, ABD'de ×1,65.</div>
-  </section>
+  <p class="deck">Open-Meteo yalnız ham dalga ve rüzgâr verir, akıntı verisi vermez. Akıntı tehlikesini bu sayfa hesaplar: dalganın yüksekliği, periyodu ve kıyıya geliş açısı, plajın baktığı yöne göre. Formül <b>361 gerçek olayla</b> sınandı; tehlike 10 puan arttığında boğulma olasılığı Karadeniz'de <b>×1,31</b>, ABD'de <b>×1,65</b> oluyor.</p>
 
   <main>
     <div class="left">
-      <div class="card scrub">
-        <button id="btn-play" title="Saatleri oynat">▶ Oynat</button>
+      <div class="scrub">
+        <button id="btn-play" title="Saatleri oynat">Oynat</button>
         <div class="when" id="when">—</div>
         <input type="range" id="hour" min="0" max="0" value="0" aria-label="Saat seçimi">
         <button id="btn-now">Şimdi</button>
       </div>
-      <div class="card mapwrap">
-        <h2>Karadeniz kıyısı<small>bir kıyıya dokunun · renk: o saatin akıntı tehlikesi</small></h2>
+      <div class="block mapwrap">
+        <h2>Karadeniz kıyısı<small>renk o saatin akıntı tehlikesi; bir kıyıya tıklayın</small></h2>
         <svg id="map" viewBox="-12 -30 990 172" role="img" aria-label="Karadeniz kıyı haritası"></svg>
         <div class="legend">
           <span><i style="background:var(--low)"></i>Düşük</span><span><i style="background:var(--mid)"></i>Orta</span><span><i style="background:var(--high)"></i>Yüksek</span>
-          <span><i class="cam"></i>Kamera da var (ölümlerin toplandığı 5 ilçe + pilot)</span>
-          <span>Diğerleri: <b style="color:var(--txt)">yalnız tahmin, cihazsız</b></span>
+          <span><i class="cam"></i>Kamera da kurulacak plaj</span>
         </div>
-        <div class="layers">
-          <div><span class="lbl">Katman 1 · her kıyı</span><b>Tahmin · 0 donanım</b>Bu harita: 29 kıyı noktası, iki API çağrısı, her saat yeniden hesap. Yeni kıyı eklemek = bir koordinat ve kıyının baktığı yön.</div>
-          <div><span class="lbl">Katman 2 · yalnız sıcak noktalar</span><b>Kamera · 7 plaj</b>Haberlerden doğrulanan 80 boğulmanın 40'ı 5 ilçede (Atakum, Kandıra, Karasu, Şile, Akçakoca) + pilot İnebolu ve Abana.</div>
-          <div><span class="lbl">İkisi birlikte</span><b>Tahmin önceliği verir</b>“Yarın 14:00 Kandıra yüksek” → cankurtaran o saatte o sektöre öncelik verir. Kamera eşiği değişmez: düşürmeyi test ettik, yanlış alarm ekledi.</div>
-        </div>
+        <p class="cap">Haritadaki her kıyı için cihaz gerekmez; yeni bir kıyı eklemek, koordinatını ve baktığı yönü yazmak demek. Halkalı yedi plaja ayrıca kamera kurulur: haberlerden doğruladığımız 80 boğulmanın 40'ı Atakum, Kandıra, Karasu, Şile ve Akçakoca'da; İnebolu ve Abana pilot. Tahmin cankurtarana hangi saatte hangi sektöre bakacağını söyler, kameranın alarm eşiğini değiştirmez.</p>
       </div>
-      <div class="card heat">
-        <h2>Tüm kıyılar × 96 saat<small>her hücre ayrı hesap · satıra dokun: kıyı seç · sütuna dokun: saat seç</small></h2>
+      <div class="block heat">
+        <h2>Bütün kıyılar, 96 saat<small>her hücre ayrı hesap; satır kıyıyı, sütun saati seçer</small></h2>
         <svg id="heat" preserveAspectRatio="none"></svg>
       </div>
-      <div class="card">
-        <div class="lbl" style="margin-bottom:8px">Bu saatte en yüksek tehlike</div>
+      <div class="block">
+        <h2>Bu saatte en yüksek tehlike</h2>
         <div class="ranking" id="ranking"></div>
       </div>
     </div>
 
     <div class="right">
-      <div class="card">
+      <div class="block">
         <div class="beach-head">
           <div><h2 id="b-name">—</h2><span class="layer" id="b-layer">—</span></div>
           <div class="score" id="b-score"><div class="v">—</div><div class="l">akıntı tehlikesi (0–100)</div></div>
         </div>
-        <div class="chart" style="margin-top:10px">
-          <div class="lbl">96 saat · çubuk: tehlike · kesik çizgi: boğulma riski (tehlike × denizdeki insan)</div>
+        <div class="chart" style="margin-top:12px">
+          <div class="cap">96 saat. Çubuk: akıntı tehlikesi. Kesikli çizgi: boğulma riski, yani tehlike ile denizde insan olma ihtimalinin birleşimi.</div>
           <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Bu sayı nasıl hesaplandı?<small>API'nin verdiği ham veriden adım adım</small></h2>
+      <div class="block">
+        <h2>Bu sayı nasıl hesaplandı?<small>API'den gelen ham veriden</small></h2>
         <div class="twocol" style="margin-top:10px">
-          <div style="text-align:center;font-size:11.5px;color:var(--mute);line-height:1.35">
-            <svg id="compass" viewBox="-60 -60 120 120" width="150" height="150" aria-label="Kıyı yönü, dalga ve rüzgâr"></svg>
-            <span style="color:#fff">━ dalga</span> · <span style="color:#f0a030">━ rüzgâr</span>
+          <div style="text-align:center;font-size:12px;color:var(--mute);line-height:1.35">
+            <svg id="compass" viewBox="-60 -60 120 120" width="140" height="140" aria-label="Kıyı yönü, dalga ve rüzgâr"></svg>
+            <span style="color:var(--ink)">— dalga</span> · <span style="color:var(--mid)">— rüzgâr</span>
           </div>
           <div class="raw" id="raw"></div>
         </div>
@@ -175,16 +159,15 @@
         <div class="total" id="total"></div>
       </div>
 
-      <div class="card">
+      <div class="block">
         <h2>Boğulma riski<small>tehlike × denizde insan olma ihtimali</small></h2>
         <div id="risk" class="foot" style="margin-top:6px"></div>
       </div>
 
-      <p class="foot">Kaynak: Open-Meteo Marine ve Forecast (CC BY 4.0), Natural Earth kıyı çizgisi. Formül <span class="mono">src/forecast.py</span> ile birebir aynıdır. Sistem <span class="never">hiçbir zaman “güvenli” demez</span>: düşük tehlike, güvenli demek değildir.</p>
+      <p class="foot">Kaynak: Open-Meteo Marine ve Forecast (CC BY 4.0), Natural Earth kıyı çizgisi. Formül <i>src/forecast.py</i> ile aynıdır. Sistem <span class="never">hiçbir zaman “güvenli” demez</span>; düşük tehlike güvenli demek değildir.</p>
     </div>
   </main>
 </div>
-
 <script src="tahmin_core.js"></script>
 <script src="tahmin_harita.js"></script>
 <script>
@@ -257,17 +240,17 @@
   // ---------- harita ----------
   function drawMap() {
     const svg = $("map");
-    let s = `<path d="${M.coastE} L40,160 L962,160 L962,54.7 Z" fill="#12324f"/><path d="${M.coastW} L-12,117 L-12,88 Z" fill="#12324f"/>`;
-    s += `<path d="${M.coastE}" fill="none" stroke="#3d6b8c" stroke-width="1.4"/><path d="${M.coastW}" fill="none" stroke="#3d6b8c" stroke-width="1.4"/>`;
-    s += `<text x="560" y="-12" fill="#7fe0d0" fill-opacity=".35" font-size="20" font-weight="800" letter-spacing="14" text-anchor="middle" font-family="Archivo">KARADENİZ</text>`;
+    let s = `<path d="${M.coastE} L40,160 L962,160 L962,54.7 Z" fill="#e6dfcd"/><path d="${M.coastW} L-12,117 L-12,88 Z" fill="#e6dfcd"/>`;
+    s += `<path d="${M.coastE}" fill="none" stroke="#a99d82" stroke-width="1.2"/><path d="${M.coastW}" fill="none" stroke="#a99d82" stroke-width="1.2"/>`;
+    s += `<text x="560" y="-8" fill="#8a9aa0" font-size="17" font-style="italic" text-anchor="middle" font-family="Sitka Heading, Georgia, serif">Karadeniz</text>`;
     beaches.forEach((b, i) => {
       const x = X(b.lon), y = Y(b.lat), cam = CAMERA[b.ad];
       s += `<g class="beach" data-i="${i}">`;
-      if (cam) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".9"/>`;
-      s += `<circle class="c" id="dot${i}" cx="${x}" cy="${y}" r="8" stroke="#061626" stroke-width="1.5"/>`;
-      s += `<circle id="sel${i}" cx="${x}" cy="${y}" r="19" fill="none" stroke="#ffd08a" stroke-width="2.4" stroke-dasharray="4 3" visibility="hidden"/>`;
+      if (cam) s += `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#16181b" stroke-width="1.4"/>`;
+      s += `<circle class="c" id="dot${i}" cx="${x}" cy="${y}" r="8" stroke="#f6f4ef" stroke-width="1.5"/>`;
+      s += `<circle id="sel${i}" cx="${x}" cy="${y}" r="19" fill="none" stroke="#c4221a" stroke-width="2.2" visibility="hidden"/>`;
       const [dx, dy] = LABEL_OFF[b.ad] || [0, b.lat > 41.6 ? -20 : 30];
-      s += `<text id="lab${i}" x="${x + dx}" y="${y + dy}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e8f0f5" visibility="${cam ? "visible" : "hidden"}">${b.ad}</text></g>`;
+      s += `<text id="lab${i}" x="${x + dx}" y="${y + dy}" text-anchor="middle" font-size="12" font-weight="600" fill="#16181b" visibility="${cam ? "visible" : "hidden"}">${b.ad}</text></g>`;
     });
     svg.innerHTML = s;
     svg.querySelectorAll(".beach").forEach((g) => g.addEventListener("click", () => { stopTour(); select(+g.dataset.i); }));
@@ -279,7 +262,7 @@
     const ranked = [];
     beaches.forEach((b, i) => {
       const h = b.hz[hourIdx], lv = h ? C.hazardLevel(h.score) : null;
-      $("dot" + i).setAttribute("fill", h ? LEVEL_C[lv] : "#55697a");
+      $("dot" + i).setAttribute("fill", h ? LEVEL_C[lv] : "#c9c4b8");
       $("sel" + i).setAttribute("visibility", i === sel ? "visible" : "hidden");
       $("lab" + i).setAttribute("visibility", i === sel || CAMERA[b.ad] ? "visible" : "hidden");
       if (h) ranked.push([i, h.score, lv]);
@@ -298,12 +281,12 @@
     let s = "";
     beaches.forEach((b, i) => {
       const y = i * rh;
-      s += `<text x="${LW - 6}" y="${y + 8}" text-anchor="end" font-size="8" fill="${i === sel ? "#ffd08a" : CAMERA[b.ad] ? "#fff" : "#93a9ba"}" font-weight="${CAMERA[b.ad] || i === sel ? 700 : 400}">${CAMERA[b.ad] ? "◉ " : ""}${b.ad}</text>`;
-      b.hz.forEach((h, j) => { s += `<rect x="${LW + j * cw}" y="${y + .5}" width="${cw + .2}" height="${rh - 1}" fill="${h ? LEVEL_C[C.hazardLevel(h.score)] : "#2a3d4f"}" opacity="${h ? .25 + .75 * Math.min(1, h.score / 70) : 1}" data-i="${i}" data-j="${j}"/>`; });
+      s += `<text x="${LW - 6}" y="${y + 8}" text-anchor="end" font-size="8" fill="${i === sel ? "#c4221a" : CAMERA[b.ad] ? "#16181b" : "#73777c"}" font-weight="${CAMERA[b.ad] || i === sel ? 650 : 400}">${b.ad}</text>`;
+      b.hz.forEach((h, j) => { s += `<rect x="${LW + j * cw}" y="${y + .5}" width="${cw + .2}" height="${rh - 1}" fill="${h ? LEVEL_C[C.hazardLevel(h.score)] : "#e2ddd1"}" opacity="${h ? .3 + .7 * Math.min(1, h.score / 70) : 1}" data-i="${i}" data-j="${j}"/>`; });
     });
-    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${LW + j * cw}" y1="0" x2="${LW + j * cw}" y2="${H - 12}" stroke="#061626" stroke-width="1.5"/><text x="${LW + j * cw + 2}" y="${H - 2}" font-size="8" fill="#93a9ba">${DAYS[new Date(t).getDay()]}</text>`; });
-    s += `<rect x="${LW + hourIdx * cw - .6}" y="0" width="${cw + 1.2}" height="${H - 12}" fill="none" stroke="#ffd08a" stroke-width="1.6"/>`;
-    s += `<rect x="${LW}" y="${sel * rh}" width="${W - LW}" height="${rh}" fill="none" stroke="#ffd08a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${LW + j * cw}" y1="0" x2="${LW + j * cw}" y2="${H - 12}" stroke="#f6f4ef" stroke-width="2"/><text x="${LW + j * cw + 2}" y="${H - 2}" font-size="8" fill="#73777c">${DAYS[new Date(t).getDay()]}</text>`; });
+    s += `<rect x="${LW + hourIdx * cw - .6}" y="0" width="${cw + 1.2}" height="${H - 12}" fill="none" stroke="#16181b" stroke-width="1.6"/>`;
+    s += `<rect x="${LW}" y="${sel * rh}" width="${W - LW}" height="${rh}" fill="none" stroke="#c4221a" stroke-width="1"/>`;
     svg.innerHTML = s;
   }
 
@@ -311,12 +294,12 @@
   function chart(b) {
     const n = times.length, bw = 600 / n;
     let s = "";
-    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${j * bw}" y1="0" x2="${j * bw}" y2="120" stroke="rgba(255,255,255,.15)"/>
-      <text x="${j * bw + 3}" y="11" font-size="9.5" fill="#93a9ba">${DAYS[new Date(t).getDay()].slice(0, 3)}</text>`; });
+    times.forEach((t, j) => { if (t.endsWith("T00:00")) s += `<line x1="${j * bw}" y1="0" x2="${j * bw}" y2="120" stroke="#d8d3c6"/>
+      <text x="${j * bw + 3}" y="11" font-size="9.5" fill="#73777c">${DAYS[new Date(t).getDay()].slice(0, 3)}</text>`; });
     b.hz.forEach((h, j) => { if (!h) return; const v = h.score * 1.05; s += `<rect x="${j * bw + .3}" y="${120 - v}" width="${bw - .6}" height="${v}" fill="${LEVEL_C[C.hazardLevel(h.score)]}" opacity="${j === hourIdx ? 1 : .75}"/>`; });
     const pts = b.rk.map((r, j) => r ? `${j * bw + bw / 2},${120 - r.score * 1.05}` : null).filter(Boolean).join(" ");
-    s += `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3" opacity=".85"/>`;
-    s += `<rect x="${hourIdx * bw - .5}" y="0" width="${bw + 1}" height="120" fill="none" stroke="#ffd08a" stroke-width="1.6"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="#16181b" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    s += `<rect x="${hourIdx * bw - .5}" y="0" width="${bw + 1}" height="120" fill="none" stroke="#16181b" stroke-width="1.4"/>`;
     $("chart").innerHTML = s;
   }
 
@@ -325,13 +308,13 @@
       const a = deg * Math.PI / 180, x = Math.sin(a) * len, y = -Math.cos(a) * len;
       return `<line x1="${x}" y1="${y}" x2="${x * .18}" y2="${y * .18}" stroke="${color}" stroke-width="${w}" marker-end="url(#${head})"/>`;
     };
-    let s = `<defs>${["hw", "hy"].map((id, k) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${k ? "#f0a030" : "#fff"}"/></marker>`).join("")}<clipPath id="cc"><circle r="52"/></clipPath></defs>`;
-    s += `<g clip-path="url(#cc)" transform="rotate(${b.normal})"><rect x="-60" y="-60" width="120" height="60" fill="#0f4a66"/><rect x="-60" y="0" width="120" height="60" fill="#5c4f37"/>
-      <line x1="-60" y1="0" x2="60" y2="0" stroke="#e2cf9f" stroke-width="2"/><text y="16" text-anchor="middle" font-size="8" fill="#e2cf9f" transform="rotate(${-b.normal} 0 16)">kumsal</text></g>`;
-    s += `<circle r="52" fill="none" stroke="rgba(255,255,255,.25)"/>`;
-    if (r.wave_direction !== null) s += arrow(r.wave_direction, 50, "#fff", 3, "hw");
-    if (r.wind_direction_10m !== null) s += arrow(r.wind_direction_10m, 44, "#f0a030", 1.8, "hy");
-    s += `<text y="-43" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">K</text>`;
+    let s = `<defs>${["hw", "hy"].map((id, k) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${k ? "#d99a2b" : "#16181b"}"/></marker>`).join("")}<clipPath id="cc"><circle r="52"/></clipPath></defs>`;
+    s += `<g clip-path="url(#cc)" transform="rotate(${b.normal})"><rect x="-60" y="-60" width="120" height="60" fill="#cfdfe2"/><rect x="-60" y="0" width="120" height="60" fill="#e6dfcd"/>
+      <line x1="-60" y1="0" x2="60" y2="0" stroke="#a99d82" stroke-width="1.5"/><text y="16" text-anchor="middle" font-size="8" fill="#73777c" transform="rotate(${-b.normal} 0 16)">kumsal</text></g>`;
+    s += `<circle r="52" fill="none" stroke="#a99d82"/>`;
+    if (r.wave_direction !== null) s += arrow(r.wave_direction, 50, "#16181b", 2.6, "hw");
+    if (r.wind_direction_10m !== null) s += arrow(r.wind_direction_10m, 44, "#d99a2b", 1.8, "hy");
+    s += `<text y="-43" text-anchor="middle" font-size="9" font-weight="700" fill="#16181b">K</text>`;
     $("compass").innerHTML = s;
   }
 
@@ -340,17 +323,15 @@
     $("b-name").textContent = b.ad;
     const cam = CAMERA[b.ad];
     $("b-layer").className = "layer" + (cam ? " cam" : "");
-    $("b-layer").textContent = cam ? `Tahmin + kamera (${cam})` : "Yalnız tahmin · cihaz yok";
-    const lv = h ? C.hazardLevel(h.score) : null, col = h ? LEVEL_C[lv] : "var(--mute)";
-    $("b-score").style.setProperty("--c", col);
-    $("b-score").innerHTML = `<div class="v">${h ? Math.round(h.score) : "—"}</div><div class="l">akıntı tehlikesi · <b style="color:${col}">${lv ?? "veri yok"}</b></div>`;
+    $("b-layer").textContent = cam ? `Tahmin ve kamera, ${cam}` : "Yalnız tahmin, cihaz yok";
+    const lv = h ? C.hazardLevel(h.score) : null, col = h ? LEVEL_C[lv] : "var(--mute)", tcol = lv === "Düşük" ? "#5d8288" : col;
+    $("b-score").style.setProperty("--c", tcol);
+    $("b-score").innerHTML = `<div class="v">${h ? Math.round(h.score) : "—"}</div><div class="l">akıntı tehlikesi, <b style="color:${tcol}">${lv ?? "veri yok"}</b></div>`;
     chart(b); compass(b, r, h);
-    $("raw").innerHTML =
-      `<span class="key">dalga yüksekliği</span> <span class="val">${f(r.wave_height)} m</span><br>` +
-      `<span class="key">dalga periyodu  </span> <span class="val">${f(r.wave_period)} sn</span><br>` +
-      `<span class="key">dalga yönü      </span> <span class="val">${f(r.wave_direction, 0)}°</span> <span class="key">(geldiği yön)</span><br>` +
-      `<span class="key">rüzgâr          </span> <span class="val">${f(r.wind_speed_10m, 1)} km/sa · ${f(r.wind_direction_10m, 0)}°</span>` +
-      `<span class="note">Open-Meteo'dan gelen ham veri, hepsi bu. API ızgara noktası ${f(b.grid.lat, 2)}°K ${f(b.grid.lon, 2)}°D. İçinde akıntı bilgisi yok.</span>`;
+    const row = (k, v) => `<div class="row"><span class="key">${k}</span><span class="val">${v}</span></div>`;
+    $("raw").innerHTML = row("Dalga yüksekliği", `${f(r.wave_height)} m`) + row("Dalga periyodu", `${f(r.wave_period)} sn`) +
+      row("Dalganın geldiği yön", `${f(r.wave_direction, 0)}°`) + row("Rüzgâr", `${f(r.wind_speed_10m, 1)} km/sa, ${f(r.wind_direction_10m, 0)}°`) +
+      `<span class="note">Open-Meteo'dan gelen ham verinin tamamı bu; içinde akıntı bilgisi yok. Izgara noktası ${f(b.grid.lat, 2)}°K ${f(b.grid.lon, 2)}°D.</span>`;
     if (!h) { $("steps").innerHTML = `<div class="foot">Bu saat için kıyıya yakın dalga hücresinde veri yok; sistem tahmin uydurmaz.</div>`; $("total").innerHTML = ""; $("risk").innerHTML = ""; return; }
     $("steps").innerHTML = [
       ["Dalga yüksekliği", `(${f(r.wave_height)} − 0,3) / 1,2`, h.height],
@@ -358,14 +339,14 @@
       ["Kıyıya dik gelme", `kıyı ${b.normal}° · dalga ${f(r.wave_direction, 0)}° → fark ${f(h.relWave, 0)}° → cos²`, h.normal],
       ["Karaya esen rüzgâr", `${f(r.wind_speed_10m, 1)} · cos(${f(h.relWind, 0)}°) = ${f(h.onshoreWind, 1)} km/sa → / 30`, h.onshore],
     ].map(([n, eq, v], k) => `<div class="st"><i>${k + 1}</i><div>${n}<br><span class="eq">${eq}</span></div><span class="r">${f(v)}</span></div>`).join("");
-    $("total").style.setProperty("--c", col);
-    $("total").innerHTML = `tehlike = 100 × <b>${f(h.height)}</b> × (0,5 + 0,5·<b>${f(h.period)}</b>) × (0,3 + 0,7·<b>${f(h.normal)}</b>) × (0,8 + 0,2·<b>${f(h.onshore)}</b>) = <b class="big">${f(h.score, 1)}</b> → <b style="color:${col}">${lv}</b>`;
+    $("total").style.setProperty("--c", tcol);
+    $("total").innerHTML = `tehlike = 100 × <b>${f(h.height)}</b> × (0,5 + 0,5·<b>${f(h.period)}</b>) × (0,3 + 0,7·<b>${f(h.normal)}</b>) × (0,8 + 0,2·<b>${f(h.onshore)}</b>) = <b class="big">${f(h.score, 1)}</b> → <b style="color:${tcol}">${lv}</b>`;
     if (!rk) { $("risk").innerHTML = "Günlük hava verisi yok."; return; }
     const day = b.daily[r.time.slice(0, 10)];
     const why = rk.temp === 0 ? `Günün en yüksek sıcaklığı ${f(day.temperature_2m_max, 1)} °C: denize giren yok sayılır, bu yüzden tehlike olsa da boğulma riski düşük kalır.`
       : `Sıcaklık ${f(day.temperature_2m_max, 1)} °C, güneş ${f(day.sunshine_duration / 3600, 1)} sa, ${rk.off ? "tatil/hafta sonu" : "hafta içi"}: denizde insan olma ihtimali hesaba girer.`;
     const names = { hazard: "tehlike", hazard_temp: "tehlike × sıcaklık", hazard_off: "tehlike × tatil", hazard_prev: "dünkü tehlike", trend: "değişim", hazard_sun: "tehlike × güneş", hazard_dry: "tehlike × kuru gün" };
-    $("risk").innerHTML = `<b style="font-size:20px;font-family:Archivo;color:${LEVEL_C[rk.level]}">${Math.round(rk.score)} · ${rk.level}</b> — ${why}
+    $("risk").innerHTML = `<b style="font-size:22px;font-family:var(--serif);font-weight:600;color:${rk.level === "Düşük" ? "#5d8288" : LEVEL_C[rk.level]}">${Math.round(rk.score)}, ${rk.level}.</b> ${why}
       <div class="risk-terms"><span>terim</span><span>değer</span><span>katsayı</span><span>katkı</span><span>terim</span><span>değer</span><span>katsayı</span><span>katkı</span>${rk.terms.map((t) => `<span>${names[t.name]}</span><b>${f(t.value)}</b><b>${f(t.coef)}</b><b>${f(t.product)}</b>`).join("")}</div>
       <p style="margin-top:6px">Katsayılar 2018–2025'te Karadeniz'de doğrulanmış <b>70 boğulma olayıyla</b> öğrenildi (lojistik model); logit = ${f(rk.logit)}.</p>`;
   }
@@ -379,8 +360,8 @@
   }
 
   // ---------- oynat / sergi turu ----------
-  function stopPlay() { clearInterval(playId); playId = 0; $("btn-play").textContent = "▶ Oynat"; $("btn-play").classList.remove("on"); }
-  $("btn-play").onclick = () => { if (playId) return stopPlay(); $("btn-play").textContent = "❚❚ Durdur"; $("btn-play").classList.add("on");
+  function stopPlay() { clearInterval(playId); playId = 0; $("btn-play").textContent = "Oynat"; $("btn-play").classList.remove("on"); }
+  $("btn-play").onclick = () => { if (playId) return stopPlay(); $("btn-play").textContent = "Durdur"; $("btn-play").classList.add("on");
     playId = setInterval(() => setHour(hourIdx + 1 >= times.length ? nowIdx() : hourIdx + 1), 350); };
   function stopTour() { clearInterval(tourId); tourId = 0; $("btn-tour").classList.remove("on"); }
   function tourStep() {
@@ -398,8 +379,8 @@
     const pack = await load();
     build(pack);
     const t = meta.saved, p = (x) => String(x).padStart(2, "0"), stamp = `${p(t.getDate())}.${p(t.getMonth() + 1)} ${p(t.getHours())}:${p(t.getMinutes())}`;
-    $("st-data").className = "pill " + (meta.live ? "live" : "off");
-    $("st-data").innerHTML = meta.live ? `<b>● canlı</b> Open-Meteo · ${stamp}` : `<b>çevrimdışı</b> son kayıt · ${stamp}`;
+    $("st-data").className = meta.live ? "live" : "off";
+    $("st-data").innerHTML = meta.live ? `<b>Canlı</b> Open-Meteo, ${stamp}` : `<b>Çevrimdışı</b>, son kayıt ${stamp}`;
     $("st-n").textContent = beaches.length;
     $("hour").max = times.length - 1;
     if (!$("map").childElementCount) drawMap();
