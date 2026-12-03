@@ -1,0 +1,904 @@
+<title>Çeken Akıntı Radarı Final Sunumu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
+<style>
+  :root {
+    --abyss: #061116; --deep: #0b1c23; --sea: #10303a; --line: rgba(220,236,236,.14);
+    --foam: #eef1ec; --mute: #8fa4a9; --dim: #5a7379;
+    --red: #ff4b3e; --red-d: #c4221a; --amber: #f0a830; --teal: #6fc3cf; --sand: #d9c79c;
+    --display: "Archivo", "Inter", system-ui, sans-serif; --sans: "Inter", system-ui, sans-serif; --serif: "Source Serif 4", Georgia, serif;
+    color-scheme: dark;
+  }
+  html, body { background: var(--abyss); color: var(--foam); }
+  body { overflow: hidden; font-family: var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+  #vp { position: fixed; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--abyss); overflow: hidden; }
+  .slide { position: absolute; inset: 0; padding: 104px 128px 120px; opacity: 0; visibility: hidden; transform: translateY(28px);
+           transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility 0s linear .8s; }
+  .slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+  .slide.past { transform: translateY(-28px); }
+  [data-step] { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  [data-step].in { opacity: 1; transform: none; }
+  .slide.on .rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  .d1 { animation-delay: .12s !important; } .d2 { animation-delay: .24s !important; } .d3 { animation-delay: .36s !important; } .d4 { animation-delay: .5s !important; }
+
+  .kick { font: 650 21px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+  h1, h2 { font-family: var(--display); font-stretch: 82%; font-weight: 800; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+  h2 { font-size: 76px; line-height: .98; margin-top: 18px; max-width: 1500px; }
+  p { margin: 0; }
+  .lead { font: 400 34px/1.38 var(--serif); color: #d6dfdc; max-width: 1180px; }
+  .lead b { color: var(--foam); font-weight: 600; }
+  .body { font: 400 27px/1.45 var(--sans); color: #c7d3d2; }
+  .body b { color: var(--foam); font-weight: 650; }
+  .src { font: 400 20px/1.4 var(--sans); color: var(--dim); }
+  .num { font-family: var(--display); font-stretch: 78%; font-weight: 800; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; }
+  .red { color: var(--red); } .teal { color: var(--teal); } .amber { color: var(--amber); }
+  .full { position: absolute; inset: 0; }
+  canvas, video, svg { display: block; }
+
+  /* alt bant */
+  #hud { position: absolute; left: 128px; right: 128px; bottom: 44px; display: flex; justify-content: space-between; align-items: center; font: 500 19px var(--sans); color: var(--dim); z-index: 20; pointer-events: none; transition: opacity .4s; }
+  #hud .bar { position: absolute; left: 0; right: 0; bottom: -18px; height: 2px; background: var(--line); }
+  #hud .bar i { display: block; height: 100%; width: 0; background: var(--red); transition: width .6s ease; }
+  #stage.cover #hud { opacity: 0; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(6,17,22,.96); border-top: 1px solid var(--line); color: #d6dfdc;
+           font: 400 17px/1.5 var(--sans); padding: 14px max(20px, env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-right, 0px)); z-index: 50; }
+  #notes b { color: var(--red); font-weight: 650; }
+  #help { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 40; font: 500 13px var(--sans); color: var(--dim); opacity: .0; transition: opacity .5s; pointer-events: none; }
+  body.idle-show #help { opacity: .9; }
+
+  /* 1 kapak */
+  #s-kapak { padding: 0; }
+  #s-kapak .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,17,22,.92) 0%, rgba(6,17,22,.65) 42%, rgba(6,17,22,0) 72%); pointer-events: none; }
+  #s-kapak .txt { position: absolute; left: 128px; top: 150px; width: 1060px; }
+  #s-kapak h1 { font-size: 172px; line-height: .86; font-stretch: 72%; margin-top: 30px; }
+  #s-kapak .lead { margin-top: 36px; font-size: 36px; max-width: 900px; }
+  #s-kapak .meta { position: absolute; left: 128px; bottom: 96px; display: flex; gap: 0; font: 500 22px/1.3 var(--sans); color: #b9c7c6; }
+  #s-kapak .meta span + span { border-left: 1px solid var(--line); padding-left: 22px; margin-left: 22px; }
+  #s-kapak .meta b { color: var(--foam); font-weight: 650; }
+  .sandband { position: absolute; left: 0; right: 0; bottom: 0; height: 15.5%; background: linear-gradient(#cdb98c, #b9a374); }
+  .sandband::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 12px; background: radial-gradient(60% 100% at 50% 100%, rgba(238,241,236,.55), transparent 70%); filter: blur(2px); }
+
+  /* 2 soru / video */
+  .vidwrap { position: absolute; inset: 0; background: #000; cursor: crosshair; }
+  .vidwrap video, .vidwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #s-soru .top { position: absolute; left: 0; right: 0; top: 0; padding: 92px 128px 120px; background: linear-gradient(rgba(6,17,22,.9), rgba(6,17,22,0)); pointer-events: none; }
+  #s-soru h2 { font-size: 88px; max-width: 1400px; margin-top: 14px; }
+  #s-soru .hint { margin-top: 18px; font: 500 24px var(--sans); color: #c7d3d2; }
+  .pin { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 3px solid var(--foam); box-shadow: 0 0 0 6px rgba(238,241,236,.18); pointer-events: none; animation: pinIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .pin::after { content: attr(data-l); position: absolute; left: 50%; top: 86px; transform: translateX(-50%); white-space: nowrap; font: 650 22px var(--sans); color: var(--foam); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+  .pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--foam); }
+  @keyframes pinIn { from { transform: scale(.2); opacity: 0; } }
+  .readout { position: absolute; right: 128px; bottom: 120px; display: grid; grid-template-columns: auto auto; gap: 6px 26px; padding: 22px 28px; background: rgba(6,17,22,.78); border: 1px solid var(--line); border-radius: 6px; font: 500 19px var(--sans); color: var(--mute); backdrop-filter: blur(6px); }
+  .readout b { font: 650 22px var(--sans); color: var(--foam); text-align: right; font-variant-numeric: tabular-nums; }
+  .alarm { position: absolute; left: 128px; bottom: 120px; padding: 18px 26px; background: var(--red-d); color: #fff; font: 700 30px var(--sans); border-radius: 4px; box-shadow: 0 20px 60px -20px rgba(196,34,26,.8); }
+  .alarm small { display: block; font: 500 19px var(--sans); opacity: .85; margin-top: 4px; }
+  .caption-big { position: absolute; left: 128px; bottom: 228px; max-width: 980px; font: 500 italic 44px/1.22 var(--serif); color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+
+  /* 3 nasıl oluşur */
+  #s-nasil { padding: 0; }
+  #s-nasil .head { position: absolute; left: 128px; top: 96px; width: 900px; z-index: 2; }
+  .ann { position: absolute; z-index: 3; max-width: 430px; font: 500 26px/1.35 var(--sans); color: var(--foam); padding-left: 22px; border-left: 3px solid var(--foam); text-shadow: 0 2px 16px rgba(0,0,0,.7); }
+  .ann.r { border-color: var(--red); }
+  .ann b { display: block; font: 800 30px/1.1 var(--display); font-stretch: 85%; margin-bottom: 6px; }
+
+  /* 4 bedel */
+  .dots { display: grid; grid-template-columns: repeat(36, 22px); gap: 10px 9px; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; background: #2a4a52; transition: background .5s, box-shadow .5s, transform .5s; }
+  .dots i.d { background: var(--red); }
+  .dots i.c { box-shadow: inset 0 0 0 4px var(--abyss), inset 0 0 0 7px rgba(238,241,236,.9); }
+  .stat3 { display: grid; grid-template-columns: repeat(3, auto); gap: 0 70px; margin-top: 54px; justify-content: start; }
+  .stat3 > div { min-width: 0; }
+  .stat3 .num { font-size: 120px; line-height: .9; }
+  .stat3 p { font: 500 26px/1.3 var(--sans); color: #c7d3d2; margin-top: 10px; max-width: 360px; }
+
+  /* 5 harita */
+  .kmap { width: 1664px; height: 380px; margin-top: 40px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 44px; }
+  .two h3 { font: 800 40px/1.05 var(--display); font-stretch: 85%; margin: 0 0 12px; }
+
+  /* 6 çözüm */
+  .flow { position: relative; height: 640px; margin-top: 30px; }
+  .node { position: absolute; width: 600px; padding: 34px 38px; border: 1px solid var(--line); background: rgba(16,48,58,.55); border-radius: 8px; }
+  .node .when { font: 650 20px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+  .node h3 { font: 800 56px/1 var(--display); font-stretch: 80%; margin: 12px 0 12px; }
+  .node p { font: 400 26px/1.4 var(--sans); color: #c7d3d2; }
+  .node.cam .when { color: var(--red); }
+  .node.lg { border-color: rgba(238,241,236,.45); background: rgba(238,241,236,.06); }
+  .msg { position: absolute; font: 600 italic 30px var(--serif); color: var(--foam); background: var(--abyss); padding: 4px 14px; border-radius: 4px; white-space: nowrap; }
+
+  /* 7 formül */
+  .lab { display: grid; grid-template-columns: 540px minmax(0, 1fr) 540px; gap: 56px; margin-top: 40px; align-items: start; }
+  .ctl { display: flex; flex-direction: column; gap: 30px; }
+  .ctl label { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; font: 500 24px var(--sans); color: #c7d3d2; }
+  .ctl label b { font: 700 28px var(--sans); color: var(--foam); font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; height: 34px; accent-color: var(--red); cursor: pointer; }
+  .presets { display: flex; gap: 12px; flex-wrap: wrap; }
+  .presets button, .ctlbtn { font: 600 20px var(--sans); color: var(--foam); background: transparent; border: 1px solid rgba(238,241,236,.4); border-radius: 999px; padding: 10px 20px; cursor: pointer; }
+  .presets button:hover, .ctlbtn:hover { background: rgba(238,241,236,.1); }
+  .gauge { text-align: center; min-width: 0; } .gauge svg { margin: 0 auto; }
+  .gauge .val { font-size: 150px; line-height: .8; margin-top: 14px; }
+  .gauge .lvl { font: 800 44px var(--display); font-stretch: 85%; margin-top: 18px; }
+  .fac { display: flex; flex-direction: column; gap: 22px; }
+  .fac .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; font: 500 23px var(--sans); color: #c7d3d2; }
+  .fac .row b { font: 700 26px var(--sans); color: var(--foam); font-variant-numeric: tabular-nums; }
+  .fac .track { grid-column: 1 / -1; height: 10px; background: rgba(238,241,236,.1); border-radius: 5px; overflow: hidden; }
+  .fac .track i { display: block; height: 100%; width: 0; background: var(--teal); border-radius: 5px; transition: width .35s ease; }
+  .formula { margin-top: 30px; font: 400 21px/1.55 var(--sans); color: var(--mute); border-top: 1px solid var(--line); padding-top: 18px; }
+  .formula b { color: var(--foam); }
+
+  /* 8 canlı harita */
+  .tr { display: grid; grid-template-columns: 1180px 1fr; gap: 56px; margin-top: 26px; }
+  .tr svg { width: 1180px; height: 624px; }
+  .clock { font-size: 74px; line-height: 1; }
+  .clock small { display: block; font: 500 24px var(--sans); color: var(--mute); margin-top: 8px; letter-spacing: 0; }
+  .top5 { margin-top: 30px; display: flex; flex-direction: column; }
+  .top5 div { display: grid; grid-template-columns: 1fr auto; padding: 12px 0; border-top: 1px solid var(--line); font: 500 25px var(--sans); }
+  .top5 div span { font: 400 19px var(--sans); color: var(--mute); display: block; }
+  .top5 b { font: 800 40px var(--display); font-stretch: 80%; }
+  .scrub { display: flex; gap: 16px; align-items: center; margin-top: 26px; }
+  .scrub input { flex: 1; accent-color: var(--red); height: 30px; }
+
+  /* 9 doğrulama */
+  .cal { display: grid; grid-template-columns: repeat(7, 74px); gap: 8px; margin-top: 22px; }
+  .cal span { font: 600 18px var(--sans); color: var(--dim); text-align: center; padding-bottom: 4px; }
+  .cal i { height: 66px; border-radius: 6px; background: rgba(238,241,236,.05); font: 600 24px/66px var(--sans); color: #a3b4b6; text-align: center; font-style: normal; }
+  .cal i.ctrl { box-shadow: inset 0 0 0 2.5px var(--teal); color: var(--foam); }
+  .cal i.ev { background: var(--red-d); color: #fff; }
+  .forest { width: 860px; height: 420px; }
+
+  /* 11 karşılaştırma */
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; margin-top: 54px; }
+  .vs h3 { font: 600 26px var(--sans); color: var(--mute); margin: 0 0 26px; }
+  .vrow { display: grid; grid-template-columns: 230px 1fr 110px; align-items: center; gap: 20px; margin-bottom: 26px; font: 600 26px var(--sans); }
+  .sq { display: flex; gap: 10px; }
+  .sq i { width: 42px; height: 42px; border: 2px solid #3d5a61; border-radius: 3px; transition: background .4s, border-color .4s; }
+  .sq i.on { background: var(--foam); border-color: var(--foam); }
+  .ai .sq i.on { background: var(--red); border-color: var(--red); }
+  .tk { display: flex; gap: 9px; }
+  .tk i { width: 9px; height: 54px; background: #8fa4a9; border-radius: 2px; transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
+  .tk i.on { transform: none; }
+  .ai .tk i { background: var(--red); }
+  .vrow .num { font-size: 64px; text-align: right; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 46px; border-top: 1px solid var(--line); padding-top: 32px; }
+  .facts .num { font-size: 72px; line-height: 1; }
+  .facts p { font: 500 23px/1.35 var(--sans); color: #b9c7c6; margin-top: 8px; }
+
+  /* 12 gizlilik */
+  .cmp { position: relative; width: 1000px; height: 648px; border-radius: 6px; overflow: hidden; cursor: ew-resize; user-select: none; touch-action: none; }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .cmp .after { clip-path: inset(0 0 0 50%); }
+  .cmp .hnd { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--foam); }
+  .cmp .hnd::after { content: "⟷"; position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--foam); color: var(--abyss); font: 700 28px/64px var(--sans); text-align: center; }
+  .cmp .tag { position: absolute; top: 18px; padding: 6px 14px; background: rgba(6,17,22,.8); font: 600 19px var(--sans); border-radius: 3px; }
+  .rules { display: flex; flex-direction: column; gap: 30px; }
+  .rules div { border-left: 3px solid var(--teal); padding-left: 24px; font: 400 25px/1.4 var(--sans); color: #c7d3d2; }
+  .rules div b { display: block; font: 800 34px/1.1 var(--display); font-stretch: 85%; color: var(--foam); margin-bottom: 6px; }
+
+  /* 13 özgünlük */
+  table.og { border-collapse: collapse; margin-top: 50px; width: 1664px; font: 500 28px var(--sans); }
+  .og th { font: 600 22px var(--sans); color: var(--mute); text-align: center; padding: 0 0 18px; }
+  .og th:first-child { text-align: left; }
+  .og th small { display: block; font: 400 18px var(--sans); color: var(--dim); margin-top: 4px; }
+  .og td { padding: 26px 0; border-top: 1px solid var(--line); text-align: center; color: var(--dim); }
+  .og td:first-child { text-align: left; color: var(--foam); }
+  .og td.y { color: var(--foam); font-weight: 650; }
+  .og .me { background: rgba(255,75,62,.1); color: var(--red); }
+  .og th.me { color: var(--red); border-radius: 8px 8px 0 0; padding-top: 16px; }
+  .og tr[data-step] { transform: none; }
+
+  /* 14 uygulanabilirlik */
+  .cost { display: flex; height: 64px; margin-top: 26px; border-radius: 4px; overflow: hidden; width: 1080px; }
+  .cost i { height: 100%; width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); position: relative; }
+  .costleg { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 36px; margin-top: 18px; font: 500 20px var(--sans); color: #b9c7c6; justify-content: start; }
+  .costleg span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: var(--c); margin-right: 10px; vertical-align: -1px; }
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 12px; right: 0; top: 11px; height: 2px; background: var(--line); }
+  .tl div { position: relative; padding-top: 42px; padding-right: 30px; font: 400 23px/1.4 var(--sans); color: #b9c7c6; }
+  .tl div::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--abyss); border: 3px solid var(--foam); box-sizing: border-box; }
+  .tl div:first-child::before { background: var(--red); border-color: var(--red); }
+  .tl b { display: block; font: 800 30px var(--display); font-stretch: 85%; color: var(--foam); margin-bottom: 6px; }
+
+  /* 16 kapanış */
+  #s-son { padding: 0; }
+  #s-son .vidwrap { cursor: default; }
+  #s-son .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,17,22,.94) 0%, rgba(6,17,22,.8) 38%, rgba(6,17,22,.1) 70%); }
+  #s-son .txt { position: absolute; left: 128px; top: 140px; width: 900px; }
+  #s-son .quote { font: 500 italic 50px/1.24 var(--serif); color: #fff; margin-top: 26px; }
+  #s-son .thx { font-size: 150px; line-height: .9; margin-top: 70px; font-stretch: 72%; }
+  #s-son .who { font: 500 24px/1.4 var(--sans); color: #b9c7c6; margin-top: 18px; }
+  .qr { position: absolute; right: 128px; bottom: 140px; width: 250px; text-align: center; font: 600 19px var(--sans); color: var(--foam); }
+  .qr img { width: 250px; height: 250px; background: #fff; padding: 14px; border-radius: 6px; box-sizing: border-box; }
+  .qr span { display: block; margin-top: 12px; }
+</style>
+
+<div id="vp"><div id="stage">
+
+<!-- 1 · KAPAK -->
+<section class="slide" id="s-kapak" data-notes="Kendini tanıt, tek cümleyle projeyi söyle. Arkadaki animasyon gerçek bir çeken akıntının üstten görünüşü: kırmızı parçacıklar açığa kaçan su.">
+  <canvas class="full" id="rip1" width="1920" height="1080"></canvas>
+  <div class="sandband"></div>
+  <div class="shade"></div>
+  <div class="txt">
+    <div class="kick rise">GAZİ AI TECH 2026 · Final</div>
+    <h1 class="rise d1">Çeken Akıntı Radarı</h1>
+    <p class="lead rise d2">Plaj kamerasında akıntıyı gören, dalga tahmininden bir gün önce öngören ve kararı cankurtarana bırakan yapay zekâ.</p>
+  </div>
+  <div class="meta rise d3"><span><b>Mert Yasin Yılmaz</b></span><span>Kastamonu Üniversitesi, Bilgisayar Mühendisliği</span><span>AI-TECH-686</span><span>Akıllı Şehirler</span></div>
+</section>
+
+<!-- 2 · SORU -->
+<section class="slide" id="s-soru" data-steps="2" data-notes="Jüriye dön: 'Burada yüzecek olsanız nereye girerdiniz?' Birinin ekrana dokunmasını iste ya da kendin sakin yeri işaretle. Sonra → ile videoyu oynat: model tam orayı kırmızıya boyar. 'Su orada sakin görünüyor çünkü dalga kırılmıyor; su açığa akıyor.'">
+  <div class="vidwrap" id="soruWrap">
+    <video id="v1" src="medya/sahil_048.mp4" muted playsinline preload="auto"></video>
+    <canvas id="c1" width="1920" height="1080"></canvas>
+  </div>
+  <div class="top">
+    <div class="kick rise">Bir plaj kamerası</div>
+    <h2 class="rise d1">Burada yüzecek olsanız, nereye girerdiniz?</h2>
+    <p class="hint rise d2" id="soruHint">Ekranda bir yere dokunun.</p>
+  </div>
+  <div class="readout" data-step="1"><span>Kare</span><b id="r1f">000 / 120</b><span>Modelin güveni</span><b id="r1c">0,00</b><span>Son 3 saniyede oy</span><b id="r1v">0 / 45</b></div>
+  <div class="alarm" id="alarm1" hidden>Sektör 2, akıntı<small>2,9 saniyede · model bu videoyu eğitimde hiç görmedi</small></div>
+  <p class="caption-big" data-step="2">Su orada sakin, çünkü dalga kırılmıyor. Kırılmıyor, çünkü su açığa akıyor.</p>
+</section>
+
+<!-- 3 · NASIL OLUŞUR -->
+<section class="slide" id="s-nasil" data-steps="3" data-notes="Akıntının nasıl oluştuğunu anlat. Üç tıkla üç etiket gelir. Vurgu: insan, en tehlikeli yeri en güvenli sanıyor.">
+  <canvas class="full" id="rip2" width="1920" height="1080"></canvas>
+  <div class="sandband"></div>
+  <div class="head"><div class="kick rise">Çeken akıntı nedir</div><h2 class="rise d1">Kıyıda biriken su, dar bir şeritten açığa kaçar</h2></div>
+  <div class="ann" style="left:150px;top:640px" data-step="1"><b>Dalga kırılır</b>Kıyıya taşınan su sahil boyunca yana akar.</div>
+  <div class="ann r" style="left:1180px;top:370px" data-step="2"><b>Koridor</b>Biriken su bir boşluk bulur ve açığa doğru hızla akar.</div>
+  <div class="ann" style="left:1440px;top:660px" data-step="3"><b>Sakin görünür</b>Koridorda dalga kırılmaz: su koyu ve düz. Yüzücü burayı güvenli sanır.</div>
+</section>
+
+<!-- 4 · BEDEL -->
+<section class="slide" id="s-bedel" data-steps="2" data-notes="2012–2022'de Karadeniz'de 648 kişi akıntıya kapıldı, 304'ü öldü. Her üç kapılandan biri çocuktu. Kaynak Abdüsselam 2023, Sahil Güvenlik kayıtları.">
+  <div class="kick rise">Sorun</div>
+  <h2 class="rise d1">Karadeniz'de on yılda 648 kişi akıntıya kapıldı</h2>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:80px;margin-top:50px;align-items:start">
+    <div class="dots" id="dots"></div>
+    <div style="display:flex;flex-direction:column;gap:40px;padding-top:6px">
+      <div class="rise d2"><div class="num" style="font-size:130px;line-height:.85" id="n648">648</div><p class="body">kişi kapıldı, 2012–2022</p></div>
+      <div data-step="1"><div class="num red" style="font-size:130px;line-height:.85">304</div><p class="body">kişi hayatını kaybetti</p></div>
+      <div data-step="2"><div class="num" style="font-size:130px;line-height:.85">1 / 3</div><p class="body">kapılanların üçte biri çocuktu</p></div>
+    </div>
+  </div>
+  <p class="src" style="position:absolute;left:128px;bottom:110px">Abdüsselam M.S. (2023), Afet ve Risk Dergisi 6(2):535–547; Sahil Güvenlik Komutanlığı kayıtları.</p>
+</section>
+
+<!-- 5 · NEDEN ÇÖZÜLMEDİ -->
+<section class="slide" id="s-neden" data-steps="2" data-notes="Ölümler kıyıya eşit dağılmıyor: haberlerden doğruladığım 80 olayın 40'ı beş ilçede. Bugünkü araçlar: il geneli yasak ve cankurtaranın gözü. İkisi de 'hangi saat, kıyının neresi' sorusunu cevaplamıyor.">
+  <div class="kick rise">Neden çözülmedi</div>
+  <h2 class="rise d1">Ölümler kıyıya eşit dağılmıyor</h2>
+  <svg class="kmap rise d2" id="kmap" viewBox="150 0 1110 205" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="two">
+    <div data-step="1"><h3>İl geneli yasak</h3><p class="body">Bütün kıyıyı aynı anda kapatır; hangi plajın, hangi saatin tehlikeli olduğunu ayıramaz.</p></div>
+    <div data-step="2"><h3>Cankurtaranın gözü</h3><p class="body">Geniş bir kumsalın her yerine aynı anda bakamaz; koridor zaten sakin görünür.</p></div>
+  </div>
+</section>
+
+<!-- 6 · ÇÖZÜM -->
+<section class="slide" id="s-cozum" data-steps="3" data-notes="İki katman. Tahmin bir gün önceden, her kıyı için, cihazsız: hangi saat. Kamera yalnız riskli plajlarda: kıyının neresi. Karar her zaman cankurtaranın. Sistem asla 'güvenli' demez.">
+  <div class="kick rise">Çözüm</div>
+  <h2 class="rise d1">Tahmin saati, kamera yeri söyler</h2>
+  <div class="flow">
+    <svg class="full" viewBox="0 0 1664 640" style="pointer-events:none">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#eef1ec"/></marker></defs>
+      <path class="flowln" data-step="1" d="M330,250 C330,380 520,420 640,440" fill="none" stroke="#6fc3cf" stroke-width="3" stroke-dasharray="10 10" marker-end="url(#ah)"/>
+      <path class="flowln" data-step="2" d="M1334,250 C1334,380 1144,420 1024,440" fill="none" stroke="#ff4b3e" stroke-width="3" stroke-dasharray="10 10" marker-end="url(#ah)"/>
+    </svg>
+    <div class="node rise d2" style="left:30px;top:10px"><div class="when">Tahmin · bir gün önce</div><h3>Hangi saat?</h3><p>Dalga ve rüzgâr tahmininden her plaj için saat saat akıntı tehlikesi. Cihaz gerekmez.</p></div>
+    <div class="node cam rise d3" style="right:30px;top:10px"><div class="when">Kamera · şimdi</div><h3>Kıyının neresi?</h3><p>Riskli plajlarda akıntı koridorunu piksel piksel işaretler. Görüntü kaydedilmez.</p></div>
+    <div class="msg" data-step="1" style="left:120px;top:330px;color:#6fc3cf">“Yarın 14.00, Kandıra yüksek”</div>
+    <div class="msg" data-step="2" style="left:1250px;top:330px;color:#ff8a80">“Sektör 2, akıntı”</div>
+    <div class="node lg" data-step="3" style="left:532px;top:452px;width:600px;text-align:center"><div class="when" style="color:var(--foam)">Cankurtaran</div><h3>Kararı o verir</h3><p>Sistem hiçbir yere “güvenli” demez.</p></div>
+  </div>
+</section>
+
+<!-- 7 · FORMÜL (etkileşimli) -->
+<section class="slide" id="s-formul" data-notes="Kaydırıcılarla oyna. Open-Meteo akıntı vermez; yalnız dalga yüksekliği, periyot, yön ve rüzgâr verir. Tehlikeyi bu formül hesaplar. Dalga kıyıya dik geldikçe puan artar. Önce 'Sakin gün', sonra 'Poyraz' düğmesine bas.">
+  <div class="kick rise">Katman 1 · Tahmin</div>
+  <h2 class="rise d1">Hava servisi akıntı vermez; tehlikeyi formül hesaplar</h2>
+  <div class="lab rise d2">
+    <div class="ctl">
+      <label>Dalga yüksekliği <b id="oH">1,2 m</b><input type="range" id="iH" min="0" max="3" step="0.05" value="1.2"></label>
+      <label>Dalga periyodu <b id="oT">6 sn</b><input type="range" id="iT" min="2" max="12" step="0.5" value="6"></label>
+      <label>Dalganın kıyıya geliş açısı <b id="oD">15°</b><input type="range" id="iD" min="-90" max="90" step="1" value="15"></label>
+      <label>Denizden kıyıya esen rüzgâr <b id="oU">20 km/sa</b><input type="range" id="iU" min="0" max="45" step="1" value="20"></label>
+      <div class="presets"><button data-p="0.3,4,40,5">Sakin gün</button><button data-p="0.8,6,20,15">Tipik yaz</button><button data-p="1.9,7.5,5,32">Poyraz</button></div>
+    </div>
+    <div class="gauge">
+      <svg viewBox="-235 -215 470 235" width="432" height="216" id="gsvg"></svg>
+      <div class="num val" id="gval">0</div>
+      <div class="lvl" id="glvl">—</div>
+      <svg viewBox="-120 -80 240 140" width="240" height="140" id="mini" style="margin:22px auto 0"></svg>
+    </div>
+    <div>
+      <div class="fac" id="fac"></div>
+      <p class="formula" id="formula"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · TÜRKİYE -->
+<section class="slide" id="s-turkiye" data-notes="Aynı formül 71 plaj için çalışıyor. Bu, kaydedilmiş gerçek bir Open-Meteo tahmini; üç günü saat saat oynatıyoruz. Karadeniz pilot bölge; diğer kıyılarda formül henüz doğrulanmadı. Yeni kıyı eklemek bir koordinat demek.">
+  <div class="kick rise">Katman 1 · Tahmin</div>
+  <h2 class="rise d1">71 plaj, 72 saat, sıfır donanım</h2>
+  <div class="tr rise d2">
+    <svg id="trmap" viewBox="0 0 1267 670" preserveAspectRatio="xMidYMid meet"></svg>
+    <div>
+      <div class="num clock" id="trclock">—<small></small></div>
+      <div class="top5" id="top5"></div>
+      <div class="scrub"><button class="ctlbtn" id="trplay">Durdur</button><input type="range" id="trh" min="0" max="71" value="0"></div>
+      <p class="src" id="trsrc" style="margin-top:18px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · DOĞRULAMA -->
+<section class="slide" id="s-dogrulama" data-steps="3" data-notes="Tahmin işe yarıyor mu? 361 gerçek olayla sınadım. Her boğulma gününü aynı plajın aynı ayında haftanın aynı günleriyle karşılaştırdım; böylece kalabalık etkisi ayıklanıyor. Örnek: 29 Haziran 2025 pazar, Kandıra. Tehlike 10 puan artınca boğulma olasılığı Karadeniz'de %31, hiç ayarlanmadan ABD'de %65 artıyor.">
+  <div class="kick rise">Tahmin tutuyor mu</div>
+  <h2 class="rise d1">Tehlike arttıkça boğulma artıyor</h2>
+  <div style="display:grid;grid-template-columns:620px 1fr;gap:100px;margin-top:40px">
+    <div class="rise d2">
+      <p class="body"><b>Kandıra, Haziran 2025.</b> Olay günü, aynı ayın aynı haftagünleriyle karşılaştırılır.</p>
+      <div class="cal" id="cal"></div>
+      <p class="src" style="margin-top:18px"><span style="color:var(--red)">■</span> boğulma günü &nbsp; <span style="color:var(--teal)">□</span> karşılaştırma günleri</p>
+    </div>
+    <div>
+      <svg class="forest" id="forest" viewBox="0 0 860 420"></svg>
+      <p class="body" data-step="3" style="max-width:860px;margin-top:10px"><b>Hibrit yapay zekâ:</b> dalga tehlikesini fizik formülü hesaplar, çünkü az veriyle öğrenen modeller onu geçemedi. Boğulma riskini Karadeniz kayıtlarından öğrenen model hesaplar: tehlikeyi sıcaklık, tatil ve güneşle birleştirir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · KAMERA -->
+<section class="slide" id="s-kamera" data-notes="Kamera katmanı. YOLO11s-seg, 18 bin akıntı karesiyle eğitildi, tek sınıfı var: akıntı. Tek kareye güvenmez: son 3 saniyede 45 karenin en az %60'ında görmeden alarm vermez. Köpük ve gölge böyle elenir. Telsize yalnız 'Sektör 2, akıntı' gider.">
+  <div class="kick rise">Katman 2 · Kamera</div>
+  <h2 class="rise d1">Tek kareye değil, üç saniyeye güvenir</h2>
+  <div style="display:grid;grid-template-columns:960px 1fr;gap:70px;margin-top:44px">
+    <div class="rise d2" style="position:relative;width:960px;height:540px;border-radius:6px;overflow:hidden;background:#000">
+      <video id="v2" src="medya/sahil_048.mp4" muted playsinline loop preload="auto" style="position:absolute;inset:0;width:100%;height:100%"></video>
+      <canvas id="c2" width="960" height="540" style="position:absolute;inset:0"></canvas>
+    </div>
+    <div class="rise d3" style="display:flex;flex-direction:column;gap:34px">
+      <div><div class="kick" style="color:var(--teal);font-size:18px">1 · Her kare</div><p class="body" style="margin-top:8px">Model akıntıyı <b>piksel piksel</b> işaretler. YOLO11s-seg, 18 bin akıntı karesiyle eğitildi; tek sınıfı var: akıntı.</p></div>
+      <div><div class="kick" style="color:var(--teal);font-size:18px">2 · Son 45 kare</div>
+        <svg id="votes" viewBox="0 0 560 70" width="560" height="70" style="margin-top:12px"></svg>
+        <p class="body" style="margin-top:6px"><b id="vcount">0</b> / 45 karede akıntı; alarm için en az 27.</p></div>
+      <div><div class="kick" style="color:var(--red);font-size:18px">3 · Alarm</div><p class="body" style="margin-top:8px">Telsize yalnız metin gider: <b>“Sektör 2, akıntı.”</b> Görüntü cihazdan çıkmaz.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · YZ vs KLASİK -->
+<section class="slide" id="s-kiyas" data-steps="2" data-notes="Yapay zekâsız klasik yöntemle (optik akış) aynı videolarda, aynı 3 saniye kuralıyla yarıştırdım. Klasik yöntem 10 akıntının 5'ini, model 8'ini buldu. Akıntısız 5,5 dakikada klasik 15, model 2 yanlış alarm verdi. Dürüst not: tahminde makine öğrenmesi fizik formülünü geçemedi; yapay zekâyı işe yaradığı yerde, kamerada kullandım.">
+  <div class="kick rise">Yapay zekânın rolü</div>
+  <h2 class="rise d1">Klasik yöntemle aynı videolarda yarıştı</h2>
+  <div class="vs">
+    <div data-step="1" id="vsA">
+      <h3>Eğitimde görülmemiş 10 akıntı videosunda bulunan</h3>
+      <div class="vrow"><span>Klasik kural</span><div class="sq" data-n="5"></div><span class="num">5</span></div>
+      <div class="vrow ai"><span class="red">Yapay zekâ</span><div class="sq" data-n="8"></div><span class="num red">8</span></div>
+    </div>
+    <div data-step="2" id="vsB">
+      <h3>Akıntısız 5,5 dakikada boşuna alarm</h3>
+      <div class="vrow"><span>Klasik kural</span><div class="tk" data-n="15"></div><span class="num">15</span></div>
+      <div class="vrow ai"><span class="red">Yapay zekâ</span><div class="tk" data-n="2"></div><span class="num red">2</span></div>
+    </div>
+  </div>
+  <div class="facts rise d3">
+    <div><div class="num">2,9 sn</div><p>Akıntı görüntüye girdikten sonra ilk uyarı (medyan)</p></div>
+    <div><div class="num">0,68</div><p>Maske mAP50, RipVIS doğrulama kümesi</p></div>
+    <div><div class="num">2×</div><p>Küçük uç cihaz modeli aynı 8 akıntıyı iki kat hızlı buldu</p></div>
+  </div>
+</section>
+
+<!-- 12 · GİZLİLİK -->
+<section class="slide" id="s-gizlilik" data-notes="Kaydırıcıyı sürükle. Canlı tespit hiçbir kare kaydetmez. Veri seti için saklanacak karede insanlar diske yazılmadan bulanıklaşır: bu karede 13/13, elle kontrolde 22/22. Akıntı modelinin insan sınıfı yok: sistem insanı değil suyu izler.">
+  <div class="kick rise">Sorumlu yapay zekâ</div>
+  <h2 class="rise d1">İnsanı değil, suyu izler</h2>
+  <div style="display:grid;grid-template-columns:1000px 1fr;gap:80px;margin-top:44px">
+    <div class="cmp rise d2" id="cmp">
+      <img src="medya/gizlilik_yakin_once.jpg" alt="Cihaz belleğindeki kare">
+      <img class="after" src="medya/gizlilik_yakin_sonra.jpg" alt="Diske yazılan bulanık kare">
+      <div class="hnd"></div>
+      <span class="tag" style="left:18px">Cihaz belleğinde, silinir</span><span class="tag" style="right:18px">Diske yazılan</span>
+    </div>
+    <div class="rules rise d3">
+      <div><b>Kayıt yok</b>Canlı tespit hiçbir kare kaydetmez; dışarı yalnız uyarı metni çıkar.</div>
+      <div><b>Kimlik yok</b>Akıntı modelinin insan sınıfı yok. Saklanan karede kişiler bulanıklaşır: 13/13, elle kontrolde 22/22.</div>
+      <div><b>“Güvenli” yok</b>Sistem yalnız tehlikeyi gösterir; düşük tehlike güvenli demek değildir.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · ÖZGÜNLÜK -->
+<section class="slide" id="s-ozgun" data-steps="3" data-notes="Dünyada parçalar var: ABD'de NOAA dalga tahmininden öngörüyor, Kore'de Haeundae'de kamera var, İsrail'de SightBit kamerada arıyor. Ben ikisini tek sistemde birleştirdim ve tahmini Karadeniz'in kendi boğulma kayıtlarıyla sınadım.">
+  <div class="kick rise">Özgünlük</div>
+  <h2 class="rise d1">Tahmin ve kamera ilk kez bir arada</h2>
+  <table class="og rise d2">
+    <tr><th style="width:640px"></th><th>Tahmin<small>NOAA, Haeundae</small></th><th>Kamera<small>SightBit, WebCOOS</small></th><th class="me">Çeken Akıntı Radarı</th></tr>
+    <tr data-step="1"><td>Bir gün önceden saatlik tahmin</td><td class="y">var</td><td>yok</td><td class="me">var</td></tr>
+    <tr data-step="2"><td>Anlık koridor haritası</td><td>yok</td><td class="y">var</td><td class="me">var</td></tr>
+    <tr data-step="3"><td>Karadeniz boğulmalarıyla sınandı</td><td>yok</td><td>yok</td><td class="me">var</td></tr>
+  </table>
+</section>
+
+<!-- 14 · UYGULANABİLİRLİK -->
+<section class="slide" id="s-uygula" data-notes="Bir plaj için donanım yaklaşık 22.800 lira; montaj, güneşlik ve parafudrla kurulu hâli yaklaşık 35 bin. Veri ayda 52 lira, çünkü video gitmez. 2027 yazında İnebolu ve Abana'da önce gölge modda: uyarı vermeden cankurtaranla kıyaslanır.">
+  <div class="kick rise">Uygulanabilirlik</div>
+  <h2 class="rise d1">Bir plaja yaklaşık 35 bin lira</h2>
+  <div class="rise d2" style="display:grid;grid-template-columns:1080px 1fr;gap:80px;margin-top:40px;align-items:end">
+    <div>
+      <p class="body">Uç cihaz donanımı, <b>≈ 22.800 ₺</b></p>
+      <div class="cost" id="cost"></div>
+      <div class="costleg" id="costleg"></div>
+    </div>
+    <div>
+      <div class="num" style="font-size:96px;line-height:.9">52 ₺<span style="font-size:40px;color:var(--mute)"> / ay</span></div>
+      <p class="body" style="margin-top:8px">veri; video gitmez, yalnız uyarı metni gider</p>
+    </div>
+  </div>
+  <div class="rise d3" style="margin-top:62px">
+    <p class="kick" style="color:var(--mute);font-size:19px">2027 yazı pilotu · İnebolu ve Abana</p>
+    <div class="tl">
+      <div><b>Montaj</b>Mevcut ruhsatlı yapıya bir günde; kumsala direk yok.</div>
+      <div><b>Gölge mod</b>Uyarı vermez, cankurtaranla kıyaslanır.</div>
+      <div><b>Uyarı</b>Ölçütler tutarsa telsiz ve uyarı lambası.</div>
+      <div><b>Yayılma</b>Olayların toplandığı beş ilçe.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · KATKI -->
+<section class="slide" id="s-katki" data-notes="Beklenen katkı: cankurtarana birkaç saniye; il geneli yasak yerine plaj ve saat. Bilimsel olarak: Türkiye kıyısından ilk açık, etiketli, anonim akıntı video veri seti. Kodun tamamı açık.">
+  <div class="kick rise">Beklenen katkı</div>
+  <h2 class="rise d1">Birkaç saniye ve bir veri seti</h2>
+  <div class="two" style="gap:110px;margin-top:70px">
+    <div class="rise d2"><div class="kick" style="color:var(--teal)">Toplumsal</div><p class="lead" style="margin-top:18px">Cankurtaran sakin görünen koridoru birkaç saniye erken fark eder. İl geneli yasağın yerine <b>plaj ve saat</b> ayrımı gelir.</p></div>
+    <div class="rise d3"><div class="kick" style="color:var(--teal)">Bilimsel</div><p class="lead" style="margin-top:18px">Pilotun çıktısı Türkiye kıyısından ilk <b>açık, etiketli ve anonim</b> akıntı video veri seti olur. Kodun tamamı açık.</p></div>
+  </div>
+  <p class="src rise d4" style="margin-top:80px;font-size:24px;color:var(--mute)">github.com/Soap2647/akinti-radari</p>
+</section>
+
+<!-- 16 · KAPANIŞ -->
+<section class="slide" id="s-son" data-notes="Kapanış. Baştaki işaret geri geliyor. 'Başta seçtiğiniz o sakin yeri cankurtaranın birkaç saniye erken fark etmesi bir hayat demek. Radar o birkaç saniyeyi kazandırmak için var.' Teşekkür et, soruları al.">
+  <div class="vidwrap"><video id="v3" src="medya/sahil_048.mp4" muted playsinline preload="auto"></video><canvas id="c3" width="1920" height="1080"></canvas></div>
+  <div class="shade"></div>
+  <div class="txt">
+    <div class="kick rise">Başa dönelim</div>
+    <p class="quote rise d1">Başta seçtiğiniz o sakin yeri cankurtaranın birkaç saniye erken fark etmesi, bir hayat demek.</p>
+    <div class="num thx rise d2">Teşekkürler</div>
+    <p class="who rise d3">Mert Yasin Yılmaz · Kastamonu Üniversitesi · AI-TECH-686</p>
+  </div>
+  <div class="qr rise d4"><img src="medya/qr_navy.png" alt="Uygulama, proje sayfası ve kaynak kod QR kodu"><span>Uygulama · proje · kod</span></div>
+</section>
+
+<div id="hud"><span>Çeken Akıntı Radarı</span><span id="cnt">1 / 16</span><div class="bar"><i id="prog"></i></div></div>
+</div></div>
+<div id="notes" hidden></div>
+<div id="help">→ ileri · ← geri · F tam ekran · N notlar</div>
+
+<script>
+/*VERI*/
+</script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clip = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const fmt = (x, d = 0) => x.toFixed(d).replace(".", ",");
+  const stage = $("#stage"), slides = $$(".slide");
+  let cur = -1, step = 0, scene = null, sceneP = null;
+
+  /* ---------- ölçek ---------- */
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+    stage.style.transformOrigin = "50% 50%";
+    stage.style.left = "50%"; stage.style.top = "50%";
+    stage.style.translate = "";
+  }
+  stage.style.transformOrigin = "50% 50%";
+  addEventListener("resize", fit); fit();
+
+  /* ---------- formül (src/forecast.py ile aynı) ---------- */
+  const rel = (dir, normal) => ((((dir - normal + 180) % 360) + 360) % 360) - 180;
+  const rad = (d) => (d * Math.PI) / 180;
+  function hazard(H, T, D, U, W, normal) {
+    if ([H, T, D, U, W].some((v) => v === null || v === undefined || Number.isNaN(v))) return null;
+    const rw = rel(D, normal), rv = rel(W, normal), on = U * Math.cos(rad(rv));
+    const f = { height: clip((H - 0.3) / 1.2), period: clip((T - 3) / 4), normal: Math.pow(clip(Math.cos(rad(rw))), 2), onshore: clip(on / 30) };
+    f.score = 100 * f.height * (0.5 + 0.5 * f.period) * (0.3 + 0.7 * f.normal) * (0.8 + 0.2 * f.onshore);
+    return f;
+  }
+  const level = (s) => (s <= 25 ? "Düşük" : s <= 50 ? "Orta" : "Yüksek");
+  const LC = { "Düşük": "#6fc3cf", "Orta": "#f0a830", "Yüksek": "#ff4b3e" };
+
+  /* ---------- akıntı simülasyonu (üstten görünüş) ---------- */
+  function RipSim(cv, o = {}) {
+    const out = cv.getContext("2d"), W = cv.width, H = cv.height, tcv = document.createElement("canvas"), ctx = (tcv.width = W, tcv.height = H, tcv.getContext("2d")), shore = 0.845, cx = o.cx ?? 0.66;
+    const N = o.n ?? 2600, P = [];
+    let raf = 0, last = 0, t = 0;
+    const spawn = (p, any) => { p.x = Math.random(); p.y = any ? Math.random() * shore : Math.random() * 0.25; p.a = 0; p.l = 4 + Math.random() * 8; };
+    for (let i = 0; i < N; i++) { const p = {}; spawn(p, true); P.push(p); }
+    function vel(x, y) {
+      const dx = x - cx, g = Math.exp(-(dx * dx) / (2 * 0.028 * 0.028)), g2 = Math.exp(-(dx * dx) / (2 * 0.09 * 0.09));
+      const near = clip((y - 0.32) / (shore - 0.32)), head = clip((0.36 - y) / 0.2);
+      let vx = -Math.sign(dx) * 0.075 * near * near * (1 - g) * Math.min(1, Math.abs(dx) / 0.04) * Math.exp(-Math.abs(dx) / 0.45);
+      let vy = 0.045 * (1 - g2 * (1 - near * 0.4)) * (1 - near * 0.75);
+      vy -= 0.2 * g * (0.35 + 0.65 * near) * (1 - 0.85 * head);
+      vx += Math.sign(dx) * 0.07 * head * g2;
+      return [vx, vy];
+    }
+    function frame(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; t += dt;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "rgba(9,29,36,0.10)"; ctx.fillRect(0, 0, W, H);
+      ctx.lineWidth = 1.6;
+      for (const p of P) {
+        const [vx, vy] = vel(p.x, p.y), nx = p.x + vx * dt + (Math.random() - .5) * 0.0006, ny = p.y + vy * dt;
+        const dx = p.x - cx, g = Math.exp(-(dx * dx) / (2 * 0.035 * 0.035)) * clip((p.y - 0.15) / 0.25);
+        ctx.strokeStyle = g > 0.25 ? `rgba(255,75,62,${0.35 + 0.55 * g})` : "rgba(214,232,232,0.38)";
+        ctx.beginPath(); ctx.moveTo(p.x * W, p.y * H); ctx.lineTo(nx * W, ny * H); ctx.stroke();
+        p.x = nx; p.y = ny; p.a += dt;
+        if (p.a > p.l || p.y > shore || p.y < -0.02 || p.x < -0.02 || p.x > 1.02) spawn(p, Math.random() < 0.7);
+      }
+      out.drawImage(tcv, 0, 0);
+      // kırılan dalga sırtları (iz bırakmaz)
+      for (let k = 0; k < 4; k++) {
+        const ph = ((t / 7 + k / 4) % 1), y = (0.5 + ph * (shore - 0.52)) * H, a = Math.pow(ph, 1.8) * 0.42;
+        out.strokeStyle = `rgba(238,241,236,${a})`; out.lineWidth = 1 + ph * 2.2;
+        out.beginPath();
+        for (let x = 0; x <= W; x += 16) {
+          const dx = x / W - cx, gap = Math.exp(-(dx * dx) / (2 * 0.045 * 0.045));
+          const yy = y + Math.sin(x / 140 + t * 0.7 + k) * 6 + Math.sin(x / 47 + k * 3) * 2.5;
+          if (gap > 0.3 + Math.sin(x / 31 + k) * 0.08) { out.stroke(); out.beginPath(); continue; }
+          x === 0 ? out.moveTo(x, yy) : out.lineTo(x, yy);
+        }
+        out.stroke();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    ctx.fillStyle = "#091d24"; ctx.fillRect(0, 0, W, H);
+    return { start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }, stop() { cancelAnimationFrame(raf); raf = 0; } };
+  }
+  const sim1 = RipSim($("#rip1"), { cx: 0.7 }), sim2 = RipSim($("#rip2"), { cx: 0.62 });
+
+  /* ---------- kamera sahnesi ---------- */
+  const loadScene = () => sceneP || (sceneP = fetch("medya/scene_048.json").then((r) => r.json()).then((s) => (scene = s)).catch(() => null));
+  function drawMask(ctx, w, h, t, opts = {}) {
+    ctx.clearRect(0, 0, w, h);
+    if (!scene) return null;
+    const i = Math.min(scene.frames.length - 1, Math.floor(t * scene.fps)), f = scene.frames[i];
+    const alerted = t >= 2.94 || opts.force;
+    const polys = alerted ? f.voted : f.raw;
+    ctx.save();
+    for (const poly of polys || []) {
+      ctx.beginPath();
+      poly.forEach(([x, y], k) => (k ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)));
+      ctx.closePath();
+      if (alerted) { ctx.fillStyle = "rgba(255,60,45,0.42)"; ctx.fill(); ctx.strokeStyle = "#ff4b3e"; ctx.lineWidth = w / 380; ctx.stroke(); }
+      else { ctx.setLineDash([w / 120, w / 160]); ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = w / 640; ctx.stroke(); ctx.setLineDash([]); }
+    }
+    ctx.restore();
+    return { i, f, alerted };
+  }
+  function votesOf(i) {
+    const a = [];
+    for (let k = i - 44; k <= i; k++) a.push(k >= 0 && scene.frames[k].conf >= 0.25 ? scene.frames[k].conf : k >= 0 ? 0 : null);
+    return a;
+  }
+
+  // 2 · soru
+  const v1 = $("#v1"), c1 = $("#c1"), x1 = c1.getContext("2d");
+  let pin = null, raf1 = 0;
+  $("#soruWrap").addEventListener("click", (e) => {
+    if (slides[cur].id !== "s-soru" || step > 0) return;
+    e.stopPropagation();
+    const r = $("#soruWrap").getBoundingClientRect();
+    pin = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    $$(".pin").forEach((p) => p.remove());
+    const el = document.createElement("div"); el.className = "pin"; el.dataset.l = "Siz buraya girerdiniz";
+    el.style.left = pin.x * 100 + "%"; el.style.top = pin.y * 100 + "%";
+    $("#s-soru").appendChild(el);
+    $("#soruHint").textContent = "Bakalım yapay zekâ ne görüyor. →";
+  });
+  function loop1() {
+    const r = drawMask(x1, 1920, 1080, v1.currentTime);
+    if (r) {
+      $("#r1f").textContent = `${String(r.i + 1).padStart(3, "0")} / ${scene.frames.length}`;
+      $("#r1c").textContent = fmt(r.f.conf, 2);
+      const v = votesOf(r.i).filter((x) => x).length; $("#r1v").textContent = `${v} / 45`;
+      $("#alarm1").hidden = !r.alerted;
+    }
+    raf1 = requestAnimationFrame(loop1);
+  }
+  v1.addEventListener("ended", () => { v1.currentTime = 0; v1.play(); });
+
+  // 10 · kamera
+  const v2 = $("#v2"), x2 = $("#c2").getContext("2d");
+  let raf2 = 0;
+  function loop2() {
+    const r = drawMask(x2, 960, 540, v2.currentTime);
+    if (r) {
+      const vs = votesOf(r.i);
+      let s = "";
+      vs.forEach((c, k) => { s += `<rect x="${k * 12.4}" y="${c === null ? 40 : 70 - Math.max(8, c * 70)}" width="10" height="${c === null ? 4 : Math.max(8, c * 70)}" rx="1.5" fill="${c === null ? "#2a4a52" : c ? "#ff4b3e" : "#3d5a61"}"/>`; });
+      $("#votes").innerHTML = s;
+      $("#vcount").textContent = vs.filter((x) => x).length;
+    }
+    raf2 = requestAnimationFrame(loop2);
+  }
+
+  // 16 · kapanış
+  const v3 = $("#v3"), x3 = $("#c3").getContext("2d");
+  function showEnd() {
+    const go = () => { v3.currentTime = 4.13; };
+    v3.readyState >= 1 ? go() : v3.addEventListener("loadedmetadata", go, { once: true });
+    v3.addEventListener("seeked", () => loadScene().then(() => drawMask(x3, 1920, 1080, 4.13, { force: true })), { once: true });
+    $$("#s-son .pin").forEach((p) => p.remove());
+    if (pin) {
+      const el = document.createElement("div"); el.className = "pin"; el.dataset.l = "Sizin seçtiğiniz yer";
+      el.style.left = pin.x * 100 + "%"; el.style.top = pin.y * 100 + "%"; el.style.animationDelay = ".8s";
+      $("#s-son .vidwrap").appendChild(el);
+    }
+  }
+
+  /* ---------- 4 · 648 nokta ---------- */
+  const dots = $("#dots");
+  for (let i = 0; i < 648; i++) dots.appendChild(document.createElement("i"));
+  const dotEls = [...dots.children], order = dotEls.map((_, i) => i).sort(() => Math.random() - 0.5);
+  function bedel(n) {
+    dotEls.forEach((d) => d.classList.remove("d", "c"));
+    if (n >= 1) order.slice(0, 304).forEach((k, j) => setTimeout(() => cur === 3 && dotEls[k].classList.add("d"), j * 4));
+    if (n >= 2) order.slice(200, 416).forEach((k, j) => setTimeout(() => cur === 3 && dotEls[k].classList.add("c"), (n === 2 ? 0 : 1300) + j * 5));
+  }
+
+  /* ---------- 5 · Karadeniz haritası ---------- */
+  const P = (lon, lat) => [(lon - HARITA.L0) * HARITA.K * 100, (HARITA.B1 - lat) * 100];
+  (function kmap() {
+    const hot = [["Şile", 41.18, 29.61, 6, -26, 36], ["Kandıra", 41.18, 30.0, 11, 10, -30], ["Karasu", 41.11, 30.69, 7, 0, 36], ["Akçakoca", 41.09, 31.12, 5, 14, -24], ["Atakum", 41.33, 36.25, 11, 0, 38]];
+    let s = `<path d="${HARITA.land}" fill="#16353f" stroke="#2f5865" stroke-width="1.2"/>`;
+    s += `<text x="960" y="44" fill="#3f6672" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="26" text-anchor="middle">Karadeniz</text>`;
+    hot.forEach(([ad, lat, lon, n, dx, dy], k) => {
+      const [x, y] = P(lon, lat), r = Math.sqrt(n) * 5.2;
+      s += `<g style="animation:pop .6s ${0.5 + k * 0.15}s cubic-bezier(.2,1.6,.4,1) both;transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#ff4b3e" fill-opacity=".85" stroke="#061116" stroke-width="1.5"/>`;
+      s += `<text x="${x + dx}" y="${y + dy}" fill="#eef1ec" font-family="Inter" font-weight="650" font-size="17" text-anchor="middle">${ad} <tspan fill="#ff8a80">${n}</tspan></text></g>`;
+    });
+    const [ix, iy] = P(33.75, 41.98), [ax] = P(34.01, 41.98);
+    s += `<g style="animation:pop .6s 1.3s both;transform-origin:${(ix + ax) / 2}px ${iy}px"><ellipse cx="${(ix + ax) / 2}" cy="${iy}" rx="${(ax - ix) / 2 + 14}" ry="13" fill="none" stroke="#6fc3cf" stroke-width="2" stroke-dasharray="5 4"/><text x="${(ix + ax) / 2}" y="${iy - 22}" fill="#6fc3cf" font-family="Inter" font-weight="650" font-size="16" text-anchor="middle">Pilot: İnebolu–Abana</text></g>`;
+    s += `<text x="1250" y="196" fill="#8fa4a9" font-family="Inter" font-size="16" text-anchor="end">Haberlerden doğrulanan 80 boğulmanın 40'ı bu beş ilçede, 2018–2025 yazları</text>`;
+    $("#kmap").innerHTML = `<style>@keyframes pop{from{opacity:0;transform:scale(.2)}}</style>` + s;
+  })();
+  const kmapHTML = $("#kmap").innerHTML;
+
+  /* ---------- 7 · formül ---------- */
+  const inp = { H: $("#iH"), T: $("#iT"), D: $("#iD"), U: $("#iU") };
+  let shown = 0, target = 0, gRaf = 0;
+  (function gauge() {
+    const arc = (a0, a1, r) => { const p = (a) => [Math.cos(Math.PI * (1 - a)) * r, -Math.sin(Math.PI * (1 - a)) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+    let s = "";
+    [[0, .25, "#6fc3cf"], [.25, .5, "#f0a830"], [.5, 1, "#ff4b3e"]].forEach(([a, b, c]) => { s += `<path d="${arc(a + .004, b - .004, 170)}" stroke="${c}" stroke-width="22" fill="none" opacity=".28"/>`; });
+    s += `<path id="garc" d="${arc(0, .0001, 170)}" stroke="#ff4b3e" stroke-width="22" fill="none" stroke-linecap="butt"/>`;
+    s += `<g id="gneedle"><line x1="-70" y1="0" x2="-148" y2="0" stroke="#eef1ec" stroke-width="6" stroke-linecap="round"/></g>`;
+    [0, 25, 50, 100].forEach((v) => { const a = Math.PI * (1 - v / 100); s += `<text x="${Math.cos(a) * 206}" y="${-Math.sin(a) * 206 + 6}" fill="#5a7379" font-family="Inter" font-size="17" text-anchor="middle">${v}</text>`; });
+    $("#gsvg").innerHTML = s;
+    gauge.arc = arc;
+  })();
+  function gaugeTick() {
+    shown += (target - shown) * 0.12;
+    if (Math.abs(target - shown) < 0.05) shown = target;
+    const a = clip(shown / 100), lv = level(shown);
+    $("#garc").setAttribute("d", ((r) => { const p = (x) => [Math.cos(Math.PI * (1 - x)) * r, -Math.sin(Math.PI * (1 - x)) * r]; const [x0, y0] = p(0), [x1, y1] = p(Math.max(a, .0001)); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; })(170));
+    $("#garc").setAttribute("stroke", LC[lv]);
+    $("#gneedle").setAttribute("transform", `rotate(${a * 180})`);
+    $("#gval").textContent = Math.round(shown);
+    $("#gval").style.color = LC[lv];
+    $("#glvl").textContent = lv; $("#glvl").style.color = LC[lv];
+    gRaf = shown !== target ? requestAnimationFrame(gaugeTick) : 0;
+  }
+  function formula() {
+    const H = +inp.H.value, T = +inp.T.value, D = +inp.D.value, U = +inp.U.value;
+    $("#oH").textContent = fmt(H, 2).replace(/0$/, "") + " m"; $("#oT").textContent = fmt(T, T % 1 ? 1 : 0) + " sn";
+    $("#oD").textContent = (D > 0 ? "+" : "") + D + "°"; $("#oU").textContent = U + " km/sa";
+    const f = hazard(H, T, (D + 360) % 360, U, (D + 360) % 360, 0);
+    const rows = [["Dalga yüksekliği", f.height, `(${fmt(H, 2)} − 0,3) / 1,2`], ["Dalga periyodu", f.period, `(${fmt(T, 1)} − 3) / 4`],
+                  ["Kıyıya dik gelme", f.normal, `cos²(${D}°)`], ["Kıyıya esen rüzgâr", f.onshore, `${U} · cos(${D}°) / 30`]];
+    $("#fac").innerHTML = rows.map(([n, v, eq]) => `<div class="row"><span>${n}<br><span class="src" style="font-size:17px">${eq}</span></span><b>${fmt(v, 2)}</b><div class="track"><i style="width:${v * 100}%"></i></div></div>`).join("");
+    $("#formula").innerHTML = `tehlike = 100 × <b>${fmt(f.height, 2)}</b> × (0,5 + 0,5·<b>${fmt(f.period, 2)}</b>) × (0,3 + 0,7·<b>${fmt(f.normal, 2)}</b>) × (0,8 + 0,2·<b>${fmt(f.onshore, 2)}</b>) = <b style="color:${LC[level(f.score)]}">${fmt(f.score, 1)}</b>`;
+    target = f.score; if (!gRaf) gRaf = requestAnimationFrame(gaugeTick);
+    // üstten mini kıyı
+    const a = rad(D), len = 34 + H * 14;
+    $("#mini").innerHTML = `<rect x="-120" y="-80" width="240" height="100" fill="#10303a"/><rect x="-120" y="20" width="240" height="40" fill="#cdb98c"/>
+      <line x1="-120" y1="20" x2="120" y2="20" stroke="#eef1ec" stroke-width="2"/>
+      <g transform="rotate(${D})"><line x1="0" y1="${-len - 20}" x2="0" y2="8" stroke="#eef1ec" stroke-width="4"/><path d="M-9,-4 L0,12 L9,-4 z" fill="#eef1ec"/></g>
+      <text x="-112" y="-62" fill="#8fa4a9" font-family="Inter" font-size="13">deniz</text><text x="-112" y="44" fill="#5c4d2c" font-family="Inter" font-size="13">kumsal</text>`;
+  }
+  Object.values(inp).forEach((el) => el.addEventListener("input", formula));
+  $$(".presets button").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const [H, T, D, U] = b.dataset.p.split(",").map(Number);
+    inp.H.value = H; inp.T.value = T; inp.D.value = D; inp.U.value = U; formula();
+  }));
+  formula();
+
+  /* ---------- 8 · Türkiye ---------- */
+  let tr = null, trIdx = 0, trTimer = 0;
+  const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  (function trmap() {
+    let s = `<path d="${HARITA.land}" fill="#16353f" stroke="#2f5865" stroke-width="1"/>`;
+    [["Karadeniz", 33.5, 42.95], ["Ege", 25.95, 38.6], ["Akdeniz", 31.2, 35.95], ["Marmara", 27.9, 40.72]].forEach(([n, lon, lat]) => {
+      const [x, y] = P(lon, lat); s += `<text x="${x}" y="${y}" fill="#3f6672" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="${n === "Marmara" ? 15 : 24}" text-anchor="middle">${n}</text>`; });
+    PLAJ.forEach(([ad, il, bolge, lat, lon], i) => { const [x, y] = P(lon, lat); s += `<circle id="tp${i}" cx="${x}" cy="${y}" r="7" fill="#2f5865" stroke="#061116" stroke-width="1.5"/>`; });
+    $("#trmap").innerHTML = s;
+  })();
+  async function loadTR() {
+    if (tr) return tr;
+    try {
+      const pk = await fetch("medya/tahmin_yedek.json").then((r) => r.json());
+      const ms = [].concat(pk.marine), ws = [].concat(pk.forecast), times = ms[0].hourly.time;
+      const hz = PLAJ.map(([, , , , , normal], i) => {
+        const m = ms[i].hourly, w = ws[i].hourly, wi = new Map(w.time.map((t, j) => [t, j]));
+        return times.map((t, j) => { const k = wi.get(t); return k === undefined ? null : hazard(m.wave_height[j], m.wave_period[j], m.wave_direction[j], w.wind_speed_10m[k], w.wind_direction_10m[k], normal); });
+      });
+      const sv = new Date(pk.saved), p2 = (x) => String(x).padStart(2, "0");
+      $("#trsrc").textContent = `Open-Meteo tahmini, ${p2(sv.getDate())}.${p2(sv.getMonth() + 1)}.${sv.getFullYear()} ${p2(sv.getHours())}:${p2(sv.getMinutes())} kaydı. Karadeniz pilot bölge; diğer kıyılarda formül henüz doğrulanmadı.`;
+      tr = { times, hz };
+      $("#trh").max = times.length - 1;
+    } catch (e) { $("#trsrc").textContent = "Tahmin verisi yüklenemedi."; }
+    return tr;
+  }
+  function trPaint(i) {
+    if (!tr) return;
+    trIdx = i; $("#trh").value = i;
+    const t = tr.times[i], d = new Date(t + ":00");
+    $("#trclock").innerHTML = `${DAYS[d.getDay()]} ${t.slice(11, 16)}<small>${+t.slice(8, 10)} ${["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][+t.slice(5, 7) - 1]} ${t.slice(0, 4)}</small>`;
+    const rank = [];
+    PLAJ.forEach((b, k) => {
+      const h = tr.hz[k][i], el = $("#tp" + k);
+      if (!h) { el.setAttribute("fill", "#2f5865"); el.setAttribute("r", 6); return; }
+      el.setAttribute("fill", LC[level(h.score)]); el.setAttribute("r", 5 + h.score / 9);
+      rank.push([k, h.score]);
+    });
+    rank.sort((a, b) => b[1] - a[1]);
+    $("#top5").innerHTML = rank.slice(0, 5).map(([k, s]) => `<div><span style="font-size:25px;color:var(--foam)">${PLAJ[k][0]}<span>${PLAJ[k][1]} · ${PLAJ[k][2]}</span></span><b style="color:${LC[level(s)]}">${Math.ceil(s)}</b></div>`).join("");
+  }
+  const trStop = () => { clearInterval(trTimer); trTimer = 0; $("#trplay").textContent = "Oynat"; };
+  const trStart = () => { trStop(); $("#trplay").textContent = "Durdur"; trTimer = setInterval(() => tr && trPaint((trIdx + 1) % tr.times.length), 260); };
+  $("#trplay").addEventListener("click", (e) => { e.stopPropagation(); trTimer ? trStop() : trStart(); });
+  $("#trh").addEventListener("input", (e) => { trStop(); trPaint(+e.target.value); });
+
+  /* ---------- 9 · takvim + orman grafiği ---------- */
+  (function cal() {
+    let s = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((d) => `<span>${d}</span>`).join("");
+    s += "<i style='visibility:hidden'></i>".repeat(6); // 1 Haziran 2025 pazar
+    for (let d = 1; d <= 30; d++) s += `<i class="${d === 29 ? "ev" : [1, 8, 15, 22].includes(d) ? "ctrl" : ""}">${d}</i>`;
+    $("#cal").innerHTML = s;
+  })();
+  function forest(n) {
+    const x = (v) => 150 + (Math.log(v) - Math.log(0.8)) / (Math.log(2.1) - Math.log(0.8)) * 680;
+    let s = `<line x1="${x(1)}" y1="20" x2="${x(1)}" y2="330" stroke="#5a7379" stroke-dasharray="6 6"/>`;
+    s += `<text x="${x(1)}" y="360" fill="#5a7379" font-family="Inter" font-size="18" text-anchor="middle">1 = etkisiz</text>`;
+    [0.8, 1.25, 1.5, 2].forEach((v) => { s += `<text x="${x(v)}" y="390" fill="#5a7379" font-family="Inter" font-size="17" text-anchor="middle">×${fmt(v, 2).replace(/,?0+$/, "")}</text>`; });
+    const rows = [["Karadeniz", "70 olay · p = 0,003", 1.313, 1.094, 1.576, 110, "#ff4b3e"], ["ABD, hiç ayarlanmadan", "291 olay", 1.653, 1.450, 1.885, 250, "#eef1ec"]];
+    rows.forEach(([n, sub, or, lo, hi, y, c], k) => {
+      if (n > k) return;
+      s += `<g style="animation:rise .8s both"><text x="0" y="${y - 6}" fill="#eef1ec" font-family="Inter" font-weight="650" font-size="22">${n}</text><text x="0" y="${y + 20}" fill="#8fa4a9" font-family="Inter" font-size="17">${sub}</text>`;
+      s += `<line x1="${x(lo)}" y1="${y}" x2="${x(hi)}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x(or)}" cy="${y}" r="14" fill="${c}"/>`;
+      s += `<text x="${x(or)}" y="${y - 30}" fill="${c}" font-family="Archivo" font-stretch="80%" font-weight="800" font-size="46" text-anchor="middle">×${fmt(or, 2)}</text></g>`;
+    });
+    s += `<text x="830" y="415" fill="#5a7379" font-family="Inter" font-size="16" text-anchor="end">Tehlike 10 puan arttığında boğulma olasılığı (odds oranı, %95 güven aralığı)</text>`;
+    $("#forest").innerHTML = s;
+  }
+
+  /* ---------- 11 · karşılaştırma ---------- */
+  $$(".sq").forEach((el) => { for (let i = 0; i < 10; i++) el.appendChild(document.createElement("i")); });
+  $$(".tk").forEach((el) => { for (let i = 0; i < +el.dataset.n; i++) el.appendChild(document.createElement("i")); });
+  function fillVs(box, on) {
+    $$(".sq, .tk", box).forEach((el) => [...el.children].forEach((c, i) => {
+      c.classList.remove("on");
+      if (on && (el.classList.contains("tk") || i < +el.dataset.n)) setTimeout(() => c.classList.add("on"), 250 + i * 110);
+    }));
+  }
+
+  /* ---------- 12 · karşılaştırma kaydırıcısı ---------- */
+  const cmp = $("#cmp");
+  const setCmp = (e) => { const r = cmp.getBoundingClientRect(), p = clip((e.clientX - r.left) / r.width, 0.02, 0.98) * 100; $(".after", cmp).style.clipPath = `inset(0 0 0 ${p}%)`; $(".hnd", cmp).style.left = p + "%"; };
+  let drag = false;
+  cmp.addEventListener("pointerdown", (e) => { drag = true; cmp.setPointerCapture(e.pointerId); setCmp(e); e.stopPropagation(); });
+  cmp.addEventListener("pointermove", (e) => drag && setCmp(e));
+  cmp.addEventListener("pointerup", () => (drag = false));
+  cmp.addEventListener("click", (e) => e.stopPropagation());
+  let sweep = 0;
+  function cmpSweep() {
+    const t0 = performance.now();
+    const f = (ts) => { const k = clip((ts - t0) / 2200), p = 50 + Math.sin(k * Math.PI * 2) * 30 * (1 - k);
+      $(".after", cmp).style.clipPath = `inset(0 0 0 ${p}%)`; $(".hnd", cmp).style.left = p + "%"; if (k < 1 && !drag) sweep = requestAnimationFrame(f); };
+    sweep = requestAnimationFrame(f);
+  }
+
+  /* ---------- 14 · maliyet ---------- */
+  const COST = [["Raspberry Pi 5", 12100, "#eef1ec"], ["Yapay zekâ hızlandırıcı", 4500, "#ff4b3e"], ["Geniş açı kamera", 2600, "#6fc3cf"], ["4G yönlendirici", 2100, "#f0a830"], ["Güç adaptörü", 860, "#8fa4a9"], ["Dış mekân kutusu", 600, "#5a7379"]];
+  $("#cost").innerHTML = COST.map(([, v, c]) => `<i style="background:${c}" data-w="${v / 22760 * 100}"></i>`).join("");
+  $("#costleg").innerHTML = COST.map(([n, v, c]) => `<span style="--c:${c}">${n} · ${v.toLocaleString("tr-TR")} ₺</span>`).join("");
+  const costGrow = (on) => $$("#cost i").forEach((el, i) => { el.style.transitionDelay = on ? 0.3 + i * 0.12 + "s" : "0s"; el.style.width = on ? el.dataset.w + "%" : 0; });
+
+  /* ---------- slayt kancaları ---------- */
+  const HOOK = {
+    "s-kapak": { enter: () => sim1.start(), leave: () => sim1.stop() },
+    "s-nasil": { enter: () => sim2.start(), leave: () => sim2.stop() },
+    "s-soru": {
+      enter: () => { loadScene(); if (step === 0) { v1.pause(); v1.currentTime = 0; x1.clearRect(0, 0, 1920, 1080); $("#alarm1").hidden = true; } },
+      step: (n) => { if (n >= 1) { loadScene().then(() => { v1.play(); cancelAnimationFrame(raf1); loop1(); }); } else { v1.pause(); v1.currentTime = 0; cancelAnimationFrame(raf1); x1.clearRect(0, 0, 1920, 1080); $("#alarm1").hidden = true; } },
+      leave: () => { v1.pause(); cancelAnimationFrame(raf1); },
+    },
+    "s-bedel": { step: bedel, leave: () => bedel(0) },
+    "s-neden": { enter: () => { $("#kmap").innerHTML = kmapHTML; } },
+    "s-turkiye": { enter: () => loadTR().then(() => { trPaint(trIdx); trStart(); }), leave: trStop },
+    "s-dogrulama": { step: (n) => forest(n), enter: () => forest(step) },
+    "s-kamera": { enter: () => loadScene().then(() => { v2.currentTime = 0; v2.play(); cancelAnimationFrame(raf2); loop2(); }), leave: () => { v2.pause(); cancelAnimationFrame(raf2); } },
+    "s-kiyas": { step: (n) => { fillVs($("#vsA"), n >= 1); fillVs($("#vsB"), n >= 2); } },
+    "s-gizlilik": { enter: () => setTimeout(cmpSweep, 700), leave: () => cancelAnimationFrame(sweep) },
+    "s-uygula": { enter: () => costGrow(true), leave: () => costGrow(false) },
+    "s-son": { enter: showEnd },
+  };
+
+  /* ---------- gezinme ---------- */
+  const maxStep = (el) => +(el.dataset.steps || 0);
+  function apply() {
+    const el = slides[cur];
+    $$("[data-step]", el).forEach((s) => s.classList.toggle("in", +s.dataset.step <= step));
+    HOOK[el.id]?.step?.(step);
+  }
+  function go(i, st = 0) {
+    i = clip(i, 0, slides.length - 1);
+    if (i !== cur) {
+      if (cur >= 0) { slides[cur].classList.remove("on"); HOOK[slides[cur].id]?.leave?.(); }
+      slides.forEach((s, k) => s.classList.toggle("past", k < i));
+      cur = i; step = st;
+      const el = slides[cur];
+      // giriş animasyonlarını yeniden oynat
+      $$(".rise", el).forEach((r) => { r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; });
+      el.classList.add("on");
+      HOOK[el.id]?.enter?.();
+      stage.classList.toggle("cover", cur === 0);
+      history.replaceState(null, "", "#" + (cur + 1));
+      $("#cnt").textContent = `${cur + 1} / ${slides.length}`;
+      $("#prog").style.width = ((cur + 1) / slides.length) * 100 + "%";
+      $("#notes").innerHTML = `<b>${cur + 1}.</b> ${el.dataset.notes || ""}`;
+    } else step = st;
+    apply();
+  }
+  const next = () => (step < maxStep(slides[cur]) ? go(cur, step + 1) : go(cur + 1, 0));
+  const prev = () => (step > 0 ? go(cur, step - 1) : cur > 0 && go(cur - 1, maxStep(slides[cur - 1])));
+  addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" && ["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(e.key)) { e.preventDefault(); next(); }
+    else if (["ArrowLeft", "PageUp", "Backspace", "ArrowUp"].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === "Home") go(0); else if (e.key === "End") go(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") $("#notes").hidden = !$("#notes").hidden;
+    else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+  });
+  $("#vp").addEventListener("click", (e) => {
+    if (e.target.closest("input, button, label, .cmp, a")) return;
+    const r = stage.getBoundingClientRect();
+    (e.clientX - r.left) / r.width < 0.18 ? prev() : next();
+  });
+  let tx = null;
+  addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener("touchend", (e) => { if (tx === null || e.target.closest("input, .cmp")) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) d < 0 ? next() : prev(); tx = null; });
+  let idle = 0;
+  addEventListener("mousemove", () => { document.body.classList.add("idle-show"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove("idle-show"), 1800); });
+
+  const h = parseInt(location.hash.slice(1), 10), q = new URLSearchParams(location.search);
+  go(Number.isFinite(h) ? h - 1 : 0);
+  if (q.has("k")) for (let k = 0; k < +q.get("k"); k++) next();
+  loadScene();
+})();
+</script>
