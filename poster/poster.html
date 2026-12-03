@@ -124,6 +124,7 @@
 
   /* alt bant */
   .foot { margin-top: auto; background: var(--ink); color: #f1eee7; margin-left: -20mm; margin-right: -20mm; padding: 5.5mm 20mm 5mm; display: grid; grid-template-columns: 1fr 44mm; gap: 10mm; }
+  .figk { font-family: "Inter", sans-serif; font-size: 3.3mm; font-weight: 700; color: #ff6a5c; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 1.6mm; }
   .figs { display: grid; grid-template-columns: repeat(6, 1fr); border-top: .3mm solid #5d6066; }
   .figs > div { padding: 2.6mm 5mm 0 0; }
   .figs .num { font-size: 10mm; line-height: 1; color: #fff; }
@@ -153,7 +154,7 @@
   <section class="head">
     <h1>Çeken Akıntı Radarı</h1>
     <p class="deck">Dalga ve rüzgâr tahmininden hangi plajın, hangi saatte riskli olacağını bir gün önceden hesaplar. Plaj kamerasında akıntıyı görünce cankurtarana haber verir; kararı cankurtaran verir.</p>
-    <div class="byline">Proje yürütücüsü <b id="name">Mert Yasin Yılmaz</b><span class="sep">|</span>Kastamonu Üniversitesi, <span id="dept">Bilgisayar Mühendisliği Bölümü</span><span class="sep">|</span>Başvuru kodu <span id="code">AI-TECH-686</span></div>
+    <div class="byline">Proje lideri <b id="name">Mert Yasin Yılmaz</b><span class="sep">|</span>Kastamonu Üniversitesi, <span id="dept">Bilgisayar Mühendisliği Bölümü</span><span class="sep">|</span>Başvuru kodu <span id="code">AI-TECH-686</span><span class="sep">|</span>Alan <span id="field">Akıllı Şehirler</span></div>
   </section>
 
   <figure class="hero">
@@ -179,6 +180,7 @@
       <div class="stat"><span class="num">304</span><span class="lbl">can kaybı<br><span class="src">Karadeniz, 2012–2022</span></span></div>
       <p>12 kıyı ilinde 648 kişi çeken akıntıya kapıldı; üçte biri çocuktu <span class="src">(Abdüsselam, 2023)</span>.</p>
       <p>Akıntıda dalga kırılmaz, su <b>sakin görünür</b>; yüzücü en tehlikeli yeri en güvenli sanır. İl geneli yasak hangi plajın, hangi saatin tehlikeli olduğunu ayıramaz; cankurtaran da geniş kumsalın tamamına aynı anda bakamaz.</p>
+      <p><b>Kimin için:</b> plajdaki cankurtaran ve sahili yöneten belediye; tahmin uygulamasıyla denize girecek herkes.</p>
     </div>
     <div class="col map">
       <h2>Ölümler kıyıya eşit dağılmıyor</h2>
@@ -298,6 +300,7 @@
           <p style="font-size:4mm">Çekirdek donanım ≈22.800 ₺; veri ≈52 ₺/ay, çünkü video gitmez, yalnız metin gider.</p>
         </div>
         <div>
+          <p class="kick" style="margin-bottom:1mm">Pilotta beklenen sonuçlar</p>
           <table class="kpi">
             <tr><td class="v">≥ %80</td><td>akıntı yakalama</td></tr>
             <tr><td class="v">≤ 2 / saat</td><td>yanlış alarm; testte 5,5 dakikada 2 idi, sahada saatlik ölçülecek</td></tr>
@@ -320,6 +323,7 @@
 
   <footer class="foot">
     <div>
+      <p class="figk">Ölçülen sonuçlar ve katkılar</p>
       <div class="figs">
         <div><div class="num r">29 plaj</div><div class="d"><b>Cihaz kurmadan tahmin.</b>Karadeniz'de 29 plaj için yarının akıntı tehlikesi, saat saat.</div></div>
         <div><div class="num">10'da 8</div><div class="d"><b>İlk kez gördüğü videoda.</b>Yapay zekâ, eğitimde hiç görmediği 10 akıntının 8'ini yakaladı.</div></div>
