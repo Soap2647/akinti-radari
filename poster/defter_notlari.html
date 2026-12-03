@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çeken Akıntı Radarı — Defter Notları</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1f24; font-size: 9.3pt; line-height: 1.36; margin: 0;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 17pt; margin: 0; color: #0b2545; letter-spacing: -.2pt; }
+  .sub { color: #5b6573; font-size: 9pt; margin: .6mm 0 3mm; }
+  .cols { columns: 2; column-gap: 6mm; }
+  section { break-inside: avoid-column; margin: 0 0 3.2mm; }
+  section.long { break-inside: auto; }
+  h2 { font-size: 11pt; color: #0b2545; margin: 0 0 1.4mm; border-bottom: .6pt solid #d5dde6; padding-bottom: .8mm;
+       break-after: avoid; }
+  h2 .n { color: #c0392b; margin-right: 1.2mm; }
+  h2 .star { color: #c0392b; font-size: 9pt; font-weight: 600; }
+  ul, ol { margin: 0; padding-left: 4.4mm; }
+  li { margin: .6mm 0; }
+  ul ul { margin-top: .4mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 1.2mm 0; break-inside: avoid; }
+  th { text-align: left; color: #0b2545; border-bottom: .8pt solid #0b2545; padding: .8mm 1.2mm; font-weight: 600; }
+  td { border-bottom: .5pt solid #e3e8ee; padding: .8mm 1.2mm; vertical-align: top; }
+  .f { font-family: Cambria, Georgia, serif; font-size: 9.6pt; text-align: center; white-space: nowrap; background: #f3f6f9; border-radius: 1.4mm;
+       padding: 2mm 1mm; margin: 1.2mm 0 1.6mm; color: #0b2545; }
+  .ask { border-left: 1.6mm solid #c0392b; background: #fbf1ef; padding: 1.2mm 2.2mm; margin-top: 1.6mm; font-size: 8.8pt; }
+  .ask b { color: #8e1b10; }
+  .hl { color: #c0392b; font-weight: 700; }
+  .never li::marker { content: "✗  "; color: #c0392b; }
+  .never li b { color: #1e7b4a; }
+  .quote { font-size: 10.2pt; line-height: 1.42; border-left: 2.2mm solid #0b2545; padding: 1.6mm 0 1.6mm 3mm; color: #0b2545; }
+  .src { color: #5b6573; font-size: 8pt; }
+</style>
+</head>
+<body>
+<h1>Çeken Akıntı Radarı — Defter Notları</h1>
+<div class="sub">GAZİ AI TECH 2026 finali · Projenin temel taşları ve ince ayrıntıları · Her bölümün sonundaki soruyu defteri kapatıp yüksek sesle cevapla.</div>
+
+<div class="cols">
+
+<section>
+<h2><span class="n">1</span>Sorun</h2>
+<ul>
+  <li>Dalga kıyıya su taşır. Su geri dönmek zorundadır ve bazen <b>dar bir koridordan hızla</b> döner: <b>çeken akıntı</b>.</li>
+  <li>Saniyede 1–2 metreye çıkabilir; olimpik yüzücüden hızlı. Yüzücü karşı yüzer, yorulur, boğulur.</li>
+  <li><b>Tuzak:</b> Akıntıda dalga kırılmaz, su sakin ve koyu görünür. İnsan en tehlikeli yeri en güvenli yer sanır.</li>
+  <li><b>Karadeniz 2012–2022: 648 kişi kapıldı, 304'ü öldü.</b> Kapılanların üçte biri çocuk, üçte ikisi 30 yaş ve altı. <span class="src">(Abdüsselam 2023, Afet ve Risk Dergisi)</span></li>
+  <li><b>Çözüm iki katman:</b> Tahmin (önceden haber, cihaz gerekmez) + Kamera (olduğu anda görür).</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> Akıntı neden sakin görünür? → Orada dalga kırılmaz; su kıyıya gelmiyor, geri dönüyor.</div>
+</section>
+
+<section>
+<h2><span class="n">2</span>Tahmin katmanı: veri</h2>
+<ul>
+  <li><b>Kaynak:</b> Open-Meteo (açık, bedava, hava + deniz).</li>
+  <li><b>Gelen:</b> dalga yüksekliği, periyodu, yönü; rüzgâr hızı ve yönü; sıcaklık, güneşlenme, yağış.</li>
+  <li><b>Gelmeyen:</b> "akıntı" diye bir veri yok. Akıntı tehlikesini <b>biz hesaplıyoruz</b>.</li>
+  <li><b>Geçmiş günler:</b> ERA5 okyanus verisi. Tahmin değil, o gün gerçekte ne olduğunun yeniden hesabı (<b>hindcast</b>). 2018'den bugüne her yıl tutarlı.</li>
+  <li><b>Plaj yönü:</b> Her plajın denize baktığı yön Natural Earth kıyı çizgisinden hesaplandı. İztuzu ve Ölüdeniz'de elle girildi.</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> API akıntı verisi veriyor mu? → Hayır. Ham dalgayı veriyor; tehlikeyi biz hesaplıyoruz.</div>
+</section>
+
+<section>
+<h2><span class="n">3</span>Tehlike formülü (0–100)</h2>
+<div class="f">Tehlike = 100 × Y × (0,5 + 0,5·P) × (0,3 + 0,7·A) × (0,8 + 0,2·R)</div>
+<table>
+  <tr><th>Harf</th><th>Ne</th><th>0</th><th>1</th><th>Neden önemli</th></tr>
+  <tr><td><b>Y</b></td><td>Dalga yüksekliği</td><td>0,3 m</td><td>1,5 m</td><td>Kıyıya ne kadar su yığılıyor</td></tr>
+  <tr><td><b>P</b></td><td>Periyot</td><td>3 sn</td><td>7 sn</td><td>Kısa = rüzgâr çırpıntısı; uzun = güçlü, uzaktan gelir</td></tr>
+  <tr><td><b>A</b></td><td>Geliş açısı (cos²)</td><td>yandan</td><td>tam dik</td><td>Dik dalga suyu biriktirir, su dar yoldan döner</td></tr>
+  <tr><td><b>R</b></td><td>Karaya rüzgâr</td><td>0</td><td>30 km/sa</td><td>Suyu kıyıya iter; küçük etki</td></tr>
+</table>
+<ul>
+  <li><b>Neden çarpım?</b> Dalga yoksa tehlike yok: Y = 0 ise sonuç 0.</li>
+  <li><b>0,5+ / 0,3+ / 0,8+ ne?</b> Periyot, açı, rüzgâr tehlikeyi sıfırlamasın, büyütüp küçültsün. Açının etkisi en büyük, rüzgârınki en küçük.</li>
+  <li><b>Ağırlıkları ben koydum, veriye uydurmadım.</b> Önce yazdım, sonra sınadım.</li>
+  <li><b>Dayanak:</b> Değişkenler oşinografiden. ABD'nin resmî akıntı modeli de aynılarını kullanıyor (NOAA, Dusek &amp; Seim 2013; 2021'den beri resmî). Benimki onun sade akrabası, kopyası değil.</li>
+  <li><b>Seviyeler:</b> 0–25 Düşük · 25–50 Orta · 50+ Yüksek.</li>
+  <li><b>Aynı dalga, farklı plaj:</b> Kandıra kuzeye bakar, kuzey dalgasında tehlikeli; başka yöne bakan plajda zararsız.</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> Formülü fizikten mi türettin? → Hayır, "fizik temelli indeks". Değişkenler fizikten, ağırlıklar benim, veriyle sınandı.</div>
+</section>
+
+<section class="long">
+<h2><span class="n">4</span>Doğrulama: vaka-çapraz tasarım <span class="star">★ en önemli</span></h2>
+<ul>
+  <li><b>Soru:</b> Tehlike yüksek günlerde gerçekten daha çok boğulma oluyor mu?</li>
+  <li><b>Tuzak:</b> Sıcak yaz pazarı = kalabalık = zaten çok boğulma. Dalga mı öldürdü, kalabalık mı?</li>
+  <li><b>Çözüm, zaman tabakalı vaka-çapraz:</b>
+    <ul>
+      <li>Her ölüm günü bir <b>vaka</b>.</li>
+      <li>Kontrol günleri: <b>aynı plaj, aynı yıl, aynı ay, haftanın aynı günü</b>.</li>
+      <li>Yer, mevsim, hafta sonu kendiliğinden sabit; geriye dalganın payı kalır.</li>
+      <li>Sıcaklık, resmî tatil, güneşlenme, kuru gün ayrıca düzeltildi.</li>
+    </ul>
+  </li>
+  <li><b>Yöntem:</b> koşullu lojistik regresyon.</li>
+  <li><b>Kurallar çalıştırmadan önce yazıldı (29.11.2026):</b> cevabı zarfa koyup mühürlemek.</li>
+  <li><b>Veri:</b> 361 olay = 70 Karadeniz boğulması + 291 ABD akıntı olayı (NOAA Storm Events).</li>
+</ul>
+<table>
+  <tr><th></th><th>Tehlike +10 puan</th><th>%95 GA</th><th>p</th></tr>
+  <tr><td><b>Karadeniz (70)</b></td><td class="hl">×1,31</td><td>1,09–1,58</td><td class="hl">0,003</td></tr>
+  <tr><td>ABD (291), formül değişmeden</td><td>×1,65</td><td>1,45–1,88</td><td>çok küçük</td></tr>
+  <tr><td>İkisi birlikte</td><td>×1,53</td><td>1,38–1,70</td><td>çok küçük</td></tr>
+</table>
+<ul>
+  <li><b>×1,31:</b> Tehlike 10 puan artınca boğulma ihtimali ~%31 artıyor (odds oranı; olay nadir, olasılığa yaklaşık eşit).</li>
+  <li><b>GA 1,09–1,58:</b> Gerçek değer büyük ihtimalle bu aralıkta. <b>Alt uç 1'in üstünde</b> → "hiç etki yok" dışarıda.</li>
+  <li><b>p = 0,003:</b> İlişki olmasaydı bu sonucu şansla görme ihtimali <b>binde 3</b>. Bilimde sınır 0,05.</li>
+  <li><b>ABD neden önemli:</b> Türkiye'ye ayarlamadım; dokunmadan başka ülkede de çalıştı.</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> Neden ölüm gününü aynı ayın aynı günüyle karşılaştırdın? → Kalabalığı sabitlemek için.</div>
+</section>
+
+<section>
+<h2><span class="n">5</span>Makine öğrenmesi formülü geçemedi</h2>
+<ul>
+  <li>Aynı 4 ham veriden ağırlıklarını kendi öğrenen bir model eğittim.</li>
+  <li><b>Ölçüt, eşleşmiş uyum:</b> Ölüm günü kendi kontrol günlerinden yüksek puan alıyor mu? 0,5 = yazı tura.</li>
+  <li><b>Fizik 0,59 · Öğrenen 0,58.</b> Kural önceden yazılıydı: geçemezse formül kalır. <b>Formül kaldı.</b></li>
+  <li>Hiç bakılmayan 2025 yılında (14 olay) formülün uyumu <b>0,76</b>.</li>
+  <li><b>Mesaj:</b> Yapay zekâyı her yere koymadım; işe yaradığı yerde, kamerada kullandım.</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> Tahminde neden yapay zekâ yok? → Denedim, formülü geçemedi; verinin dediğini yaptım.</div>
+</section>
+
+<section>
+<h2><span class="n">6</span>Boğulma riski (tehlikeden farkı)</h2>
+<ul>
+  <li><b>Tehlike</b> = denizin durumu (fizik formülü).</li>
+  <li><b>Risk</b> = tehlike × <b>denizde kaç kişi var</b> (maruziyet): sıcak, tatil, güneşli, kuru = kalabalık.</li>
+  <li>Risk modeli <b>lojistik regresyon</b>; 70 Karadeniz olayı, 5.648 gün. <b>Veriden öğrenilen tek kısım</b> bu.</li>
+  <li>2025 sınavı: AUC <b>0,74</b>. "Yüksek" ölüm günlerinin %36'sında, sıradan günlerin %10'unda.</li>
+  <li><b>Risk seviyeleri:</b> Olaysız yaz günlerinin %85'inden kötü → Yüksek; %60'ından kötü → Orta.</li>
+</ul>
+<div class="ask"><b>Kendine sor:</b> Tehlike ile risk farkı? → Tehlike denizin durumu; risk, tehlikeye maruz kalan insanla birlikte.</div>
+</section>
+
+<section>
+<h2><span class="n">7</span>Kamera katmanı: model</h2>
+<ul>
+  <li><b>Model:</b> YOLO11s-seg (Ultralytics).</li>
+  <li><b>Bölütleme:</b> Kutu çizmez, akıntının şeklini <b>piksel piksel boyar</b>.</li>
+  <li><b>Eğitim verisi:</b> RipVIS (Dumitriu ve ark., CVPR 2025), akıntıları işaretlenmiş video kareleri. Tek sınıf: <code>rip</code>.</li>
+  <li><b>Öğrendiği desen:</b> dalganın kırılmadığı boşluk, koyu su şeridi, açığa sürüklenen köpük.</li>
+  <li><b>mAP50 = 0,68:</b> 4.349 doğrulama karesinde çizilen maske gerçek akıntıyla çoğunlukla en az yarı yarıya örtüşüyor. Model seçimi de bu kümede, biraz iyimser olabilir.</li>
+  <li><b>İnsan sınıfı yok:</b> İnsanı tanımaz, saymaz, izlemez.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">8</span>Kamera: alarm kuralı</h2>
+<ul>
+  <li><b>Tek kare yetmez:</b> köpük ve gölge bir an akıntıya benzer.</li>
+  <li><b>Kural:</b> 3 sn pencere (45 kare), karelerin <b>en az %60'ında</b> akıntı + görüntünün en az <b>%0,2'si</b>.</li>
+  <li><b>Kalite kapısı:</b> Çok karanlık ya da düz görüntü (sis, gece) → <b>"ölçüm yapılamıyor"</b>, asla "güvenli" değil.</li>
+  <li><b>Etki:</b> Akıntısız 5,5 dk kayıtta alarm başlangıcı: tek kare <b>23</b> → kuralla <b>2</b>.</li>
+  <li><b>Benzetme:</b> Tek tanık yetmez, çoğunluk ister. Köpük gelip geçer, akıntı yerinde durur.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">9</span>Kamera: doğrulama</h2>
+<ul>
+  <li><b>Ayrım:</b> Doğrulama ve test videoları ayrı. Eşikler <b>yalnız doğrulamada</b> seçildi; test yalnız rapor.</li>
+  <li><b>Hata itirafı:</b> Eşiği ilk seferde test videolarına bakarak seçmiştim (sonucu şişirir). Fark ettim, doğrulamaya taşıdım, yeniden ölçtüm.</li>
+</ul>
+<table>
+  <tr><th>Ölçüt</th><th>Sonuç</th></tr>
+  <tr><td>Hiç görülmemiş 10 akıntı videosu</td><td><b class="hl">8'i yakalandı</b> (%95 GA %44–97)</td></tr>
+  <tr><td>İlk uyarı</td><td><b>medyan 2,9 sn</b>, en geç 15,1 sn</td></tr>
+  <tr><td>Akıntısız 6 video, 5,5 dk</td><td>2 alarm başlangıcı</td></tr>
+</table>
+<ul>
+  <li><b>%44–97 neden geniş?</b> 10 video az. Kendim söylerim: "Sahada daha fazla test sıradaki iş."</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">10</span>Yapay zekâ şart mıydı? Klasik kural</h2>
+<ul>
+  <li><b>Klasik kural:</b> Optik akış (Farnebäck). İki kare arası her pikselin kayışını hesaplar; açığa (görüntüde yukarı) kayan suyu "akıntı" sayar.</li>
+  <li><b>Adil yarış:</b> Aynı alarm kuralı (3 sn, %60); eşik yalnız doğrulamada seçildi (0,5 piksel/kare).</li>
+</ul>
+<table>
+  <tr><th></th><th>Yakalanan</th><th>Saatte yanlış alarm</th></tr>
+  <tr><td>Klasik</td><td>5/10</td><td><b>163</b></td></tr>
+  <tr><td>Model</td><td class="hl">8/10</td><td class="hl">22</td></tr>
+</table>
+<ul>
+  <li>Klasiğin bulup modelin kaçırdığı <b>tek video yok</b>.</li>
+  <li>Klasiğin eşiği yükselince yanlış alarm düşer ama 14 akıntıda sadece 1'i yakalar.</li>
+  <li><b>Neden kötü:</b> Geri çekilen dalga, köpük, rüzgâr da açığa gider; kural ayırt edemez.</li>
+  <li><b>Cümle:</b> "Saatte 163 kere öten alarmı cankurtaran bir saatte dinlemeyi bırakır."</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">11</span>Gizlilik</h2>
+<ul>
+  <li>Canlı tespit <b>hiçbir kareyi kaydetmez</b>; dışarı yalnız uyarı metni çıkar.</li>
+  <li>Görüntü cihazda işlenir, sunucuya video gitmez.</li>
+  <li>Veri seti için saklanacak karelerde insanlar diske yazılmadan bulanıklaştırılır (ayrı model: COCO, yalnız insan). Elle kontrol: 22 kişinin 22'si.</li>
+  <li>Kum ve yürüyüş yolu <b>kalıcı gizlilik bölgesi</b>: her karede bulanık.</li>
+  <li>Model kartı var: ne için, ne için değil, hatası ne.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">12</span>Kim ne görüyor (akıllı şehir)</h2>
+<ul>
+  <li><b>Cankurtaran:</b> panelde kırmızı uyarı. <b>Karar her zaman onun.</b> Sistem asla "güvenli" demez.</li>
+  <li><b>Belediye:</b> ekran ve telsiz; plaj güvenliği belediyenin işi.</li>
+  <li><b>Valilik:</b> il geneli yasak yerine plaj ve saat bazında karar.</li>
+  <li><b>Vatandaş:</b> akinti-radari.betweenus-app.workers.dev · 4 deniz, 71 plaj, saat saat. Kod açık: github.com/Soap2647/akinti-radari.</li>
+  <li><b>Dürüst sınır:</b> Formül Karadeniz ve ABD'de sınandı; Marmara, Ege, Akdeniz'de henüz değil. Site bunu yazıyor.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">13</span>Maliyet ve pilot</h2>
+<ul>
+  <li><b>Donanım:</b> Raspberry Pi 5 + Hailo-8L + geniş açı kamera. Plaj başına <b>~23 bin TL</b>, kurulumla <b>~35 bin TL</b>. Veri <b>~52 TL/ay</b>.</li>
+  <li><b>Küçük model:</b> YOLO11n-seg. mAP 0,677 (büyükle hemen aynı), testte 8/10, iki kat hızlı. <b>Pi'de henüz ölçülmedi</b>; pilotun ilk işi.</li>
+  <li><b>Pilot: 2027 yazı, İnebolu ve Abana.</b> Önce <b>gölge mod</b>: bir sezon uyarısız izler, sonra cankurtaranla karşılaştırılır. Ölçütler tutarsa uyarı telsize.</li>
+  <li><b>Benzetme:</b> Bir sezon yanında oturup konuşmayan stajyer.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">14</span>Sınırlar (sorulursa açıkça söyle)</h2>
+<ol>
+  <li>Geçmiş günler hindcast; "dünkü tahmin" arşivi yok, saatlik doğruluk ölçülmedi.</li>
+  <li>Haberlere yansımayan boğulmalar yok; olay yerleri ilçe düzeyinde.</li>
+  <li>2025'te yalnız 14 olay; güven aralığı geniş.</li>
+  <li>Mahmuz/dalgakıran kenarı ve fırtına sonrası akıntılar formülde ayrıca yok.</li>
+  <li>Kamera testi küçük (10 video).</li>
+  <li>Gece ve kamera görüş alanı dışı kapsam dışı.</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">15</span>Asla söyleme</h2>
+<ul class="never">
+  <li>"Fizik denkleminden türettim." → <b>"Fizik temelli indeks."</b></li>
+  <li>"Ağırlıkları literatürden aldım." → <b>"Ben koydum, veriyle sınadım."</b></li>
+  <li>"%99,7 eminim." → p değeri doğruluk oranı değildir.</li>
+  <li>"Bu cihaz olsaydı 304 kişi ölmeyecekti." → Kurtarılan can ölçülmedi.</li>
+  <li>"Burası güvenli." → Sistem bunu hiçbir zaman söylemez.</li>
+  <li>Rakamları yukarı yuvarlamak. → <b>Asla.</b></li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">16</span>Tek paragraf (ezberle)</h2>
+<div class="quote">"Akıntıda su sakin görünür, yüzücü en tehlikeli yeri en güvenli sanır. Karadeniz'de 10 yılda 304 kişi öldü. Sistemim iki şey yapıyor. Dalga tahmininden, plajın baktığı yöne göre saat saat akıntı tehlikesi hesaplıyor; bunu 361 gerçek olayla sınadım, tehlike 10 puan artınca boğulma ihtimali 1,31 katına çıkıyor. Kamerada da yapay zekâ akıntıyı piksel piksel boyuyor; hiç görmediği 10 videonun 8'ini 3 saniyede buldu, klasik yöntem 5'ini buldu ve 7 kat fazla yanlış alarm verdi. Karar her zaman cankurtaranın; sistem asla 'güvenli' demez."</div>
+</section>
+
+</div>
+</body>
+</html>
