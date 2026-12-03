@@ -2,232 +2,234 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
 <style>
   :root {
-    --abyss: #061116; --deep: #0b1c23; --sea: #10303a; --line: rgba(220,236,236,.14);
-    --foam: #eef1ec; --mute: #8fa4a9; --dim: #5a7379;
-    --red: #ff4b3e; --red-d: #c4221a; --amber: #f0a830; --teal: #6fc3cf; --sand: #d9c79c;
-    --display: "Archivo", "Inter", system-ui, sans-serif; --sans: "Inter", system-ui, sans-serif; --serif: "Source Serif 4", Georgia, serif;
-    color-scheme: dark;
+    --paper: #f6f4ef; --paper2: #eeebe3; --ink: #16181b; --ink2: #3d4146; --mute: #73777c; --dim: #9a9c9a; --rule: #d8d3c6;
+    --red: #c4221a; --low: #6f9aa0; --mid: #d99a2b; --sea: #d5e2e1; --land: #e6dfcd; --coast: #a99d82;
+    --serif: "Source Serif 4", "Sitka Heading", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+    color-scheme: light;
   }
-  html, body { background: var(--abyss); color: var(--foam); }
-  body { overflow: hidden; font-family: var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+  html, body { background: #e9e6de; color: var(--ink); }
+  body { overflow: hidden; font-family: var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums tabular-nums; }
   #vp { position: fixed; inset: 0; overflow: hidden; }
-  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--abyss); overflow: hidden; }
-  .slide { position: absolute; inset: 0; padding: 104px 128px 120px; opacity: 0; visibility: hidden; transform: translateY(28px);
-           transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility 0s linear .8s; }
-  .slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility 0s; }
-  .slide.past { transform: translateY(-28px); }
-  [data-step] { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--paper); overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
+  .slide { position: absolute; inset: 0; padding: 96px 128px 120px; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; background: var(--paper); }
+  .slide::before { content: ""; position: absolute; left: 128px; right: 128px; top: 64px; height: 5px; background: var(--ink); }
+  .slide.on { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; }
+  [data-step] { opacity: 0; transition: opacity .55s ease, transform .6s ease; transform: translateY(10px); }
   [data-step].in { opacity: 1; transform: none; }
-  .slide.on .rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
-  .d1 { animation-delay: .12s !important; } .d2 { animation-delay: .24s !important; } .d3 { animation-delay: .36s !important; } .d4 { animation-delay: .5s !important; }
+  .slide.on .rise { animation: rise .8s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  .d1 { animation-delay: .1s !important; } .d2 { animation-delay: .22s !important; } .d3 { animation-delay: .34s !important; } .d4 { animation-delay: .46s !important; }
 
-  .kick { font: 650 21px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
-  h1, h2 { font-family: var(--display); font-stretch: 82%; font-weight: 800; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
-  h2 { font-size: 76px; line-height: .98; margin-top: 18px; max-width: 1500px; }
+  .kick { font: 700 19px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--red); margin-top: 22px; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+  h2 { font-size: 68px; line-height: 1.04; margin-top: 12px; max-width: 1500px; }
   p { margin: 0; }
-  .lead { font: 400 34px/1.38 var(--serif); color: #d6dfdc; max-width: 1180px; }
-  .lead b { color: var(--foam); font-weight: 600; }
-  .body { font: 400 27px/1.45 var(--sans); color: #c7d3d2; }
-  .body b { color: var(--foam); font-weight: 650; }
-  .src { font: 400 20px/1.4 var(--sans); color: var(--dim); }
-  .num { font-family: var(--display); font-stretch: 78%; font-weight: 800; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; }
-  .red { color: var(--red); } .teal { color: var(--teal); } .amber { color: var(--amber); }
+  .lead { font: 400 italic 34px/1.38 var(--serif); color: var(--ink2); max-width: 1180px; }
+  .lead b { color: var(--ink); font-weight: 600; font-style: normal; }
+  .body { font: 400 27px/1.45 var(--sans); color: var(--ink2); }
+  .body b { color: var(--ink); font-weight: 650; }
+  .src { font: 400 19px/1.4 var(--sans); color: var(--mute); }
+  .num { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
+  .red { color: var(--red); }
   .full { position: absolute; inset: 0; }
   canvas, video, svg { display: block; }
+  .fig { font: 400 19px/1.4 var(--sans); color: var(--mute); }
+  .fig b { color: var(--ink); font-weight: 650; }
 
-  /* alt bant */
-  #hud { position: absolute; left: 128px; right: 128px; bottom: 44px; display: flex; justify-content: space-between; align-items: center; font: 500 19px var(--sans); color: var(--dim); z-index: 20; pointer-events: none; transition: opacity .4s; }
-  #hud .bar { position: absolute; left: 0; right: 0; bottom: -18px; height: 2px; background: var(--line); }
+  #hud { position: absolute; left: 128px; right: 128px; bottom: 48px; display: flex; justify-content: space-between; align-items: center; font: 500 18px var(--sans); color: var(--mute); z-index: 20; pointer-events: none; border-top: 1px solid var(--rule); padding-top: 12px; transition: opacity .4s; }
+  #hud .bar { position: absolute; left: 0; top: -1px; height: 2px; width: 100%; }
   #hud .bar i { display: block; height: 100%; width: 0; background: var(--red); transition: width .6s ease; }
-  #stage.cover #hud { opacity: 0; }
-  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(6,17,22,.96); border-top: 1px solid var(--line); color: #d6dfdc;
+  #stage.cover #hud, #stage.bleed #hud { opacity: 0; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(246,244,239,.97); border-top: 2px solid var(--ink); color: var(--ink2);
            font: 400 17px/1.5 var(--sans); padding: 14px max(20px, env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-right, 0px)); z-index: 50; }
-  #notes b { color: var(--red); font-weight: 650; }
-  #help { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 40; font: 500 13px var(--sans); color: var(--dim); opacity: .0; transition: opacity .5s; pointer-events: none; }
+  #notes b { color: var(--red); }
+  #help { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 40; font: 500 13px var(--sans); color: var(--mute); opacity: 0; transition: opacity .5s; pointer-events: none; }
   body.idle-show #help { opacity: .9; }
 
-  /* 1 kapak */
+  /* 1 kapak: kâğıt üstünde bilimsel bir şekil gibi */
   #s-kapak { padding: 0; }
-  #s-kapak .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,17,22,.92) 0%, rgba(6,17,22,.65) 42%, rgba(6,17,22,0) 72%); pointer-events: none; }
-  #s-kapak .txt { position: absolute; left: 128px; top: 150px; width: 1060px; }
-  #s-kapak h1 { font-size: 172px; line-height: .86; font-stretch: 72%; margin-top: 30px; }
-  #s-kapak .lead { margin-top: 36px; font-size: 36px; max-width: 900px; }
-  #s-kapak .meta { position: absolute; left: 128px; bottom: 96px; display: flex; gap: 0; font: 500 22px/1.3 var(--sans); color: #b9c7c6; }
-  #s-kapak .meta span + span { border-left: 1px solid var(--line); padding-left: 22px; margin-left: 22px; }
-  #s-kapak .meta b { color: var(--foam); font-weight: 650; }
-  .sandband { position: absolute; left: 0; right: 0; bottom: 0; height: 15.5%; background: linear-gradient(#cdb98c, #b9a374); }
-  .sandband::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 12px; background: radial-gradient(60% 100% at 50% 100%, rgba(238,241,236,.55), transparent 70%); filter: blur(2px); }
+  #s-kapak .figbox { position: absolute; left: 980px; top: 118px; width: 812px; height: 820px; border: 1.5px solid var(--ink); overflow: hidden; background: var(--sea); }
+  #s-kapak .figbox canvas { width: 812px; height: 820px; }
+  #s-kapak .figbox .sand { position: absolute; left: 0; right: 0; bottom: 0; height: 15.5%; background: var(--land); border-top: 1.5px solid var(--coast); }
+  #s-kapak .figcap { position: absolute; left: 980px; top: 950px; width: 812px; }
+  #s-kapak .txt { position: absolute; left: 128px; top: 118px; width: 780px; }
+  #s-kapak .kick { margin-top: 0; }
+  #s-kapak h1 { font-size: 132px; line-height: .95; margin-top: 26px; }
+  #s-kapak .lead { margin-top: 34px; font-size: 33px; }
+  #s-kapak .meta { position: absolute; left: 128px; bottom: 120px; width: 780px; border-top: 1px solid var(--ink); padding-top: 18px; font: 400 22px/1.5 var(--sans); color: var(--ink2); }
+  #s-kapak .meta b { color: var(--ink); font-weight: 650; }
 
-  /* 2 soru / video */
-  .vidwrap { position: absolute; inset: 0; background: #000; cursor: crosshair; }
+  /* video slaytları */
+  .vidwrap { position: absolute; left: 0; right: 0; bottom: 0; top: 300px; background: #000; overflow: hidden; }
   .vidwrap video, .vidwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #s-soru .top { position: absolute; left: 0; right: 0; top: 0; padding: 92px 128px 120px; background: linear-gradient(rgba(6,17,22,.9), rgba(6,17,22,0)); pointer-events: none; }
-  #s-soru h2 { font-size: 88px; max-width: 1400px; margin-top: 14px; }
-  #s-soru .hint { margin-top: 18px; font: 500 24px var(--sans); color: #c7d3d2; }
-  .pin { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 3px solid var(--foam); box-shadow: 0 0 0 6px rgba(238,241,236,.18); pointer-events: none; animation: pinIn .5s cubic-bezier(.2,1.6,.4,1) both; }
-  .pin::after { content: attr(data-l); position: absolute; left: 50%; top: 86px; transform: translateX(-50%); white-space: nowrap; font: 650 22px var(--sans); color: var(--foam); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
-  .pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--foam); }
-  @keyframes pinIn { from { transform: scale(.2); opacity: 0; } }
-  .readout { position: absolute; right: 128px; bottom: 120px; display: grid; grid-template-columns: auto auto; gap: 6px 26px; padding: 22px 28px; background: rgba(6,17,22,.78); border: 1px solid var(--line); border-radius: 6px; font: 500 19px var(--sans); color: var(--mute); backdrop-filter: blur(6px); }
-  .readout b { font: 650 22px var(--sans); color: var(--foam); text-align: right; font-variant-numeric: tabular-nums; }
-  .alarm { position: absolute; left: 128px; bottom: 120px; padding: 18px 26px; background: var(--red-d); color: #fff; font: 700 30px var(--sans); border-radius: 4px; box-shadow: 0 20px 60px -20px rgba(196,34,26,.8); }
-  .alarm small { display: block; font: 500 19px var(--sans); opacity: .85; margin-top: 4px; }
-  .caption-big { position: absolute; left: 128px; bottom: 228px; max-width: 980px; font: 500 italic 44px/1.22 var(--serif); color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+  #s-soru .vidwrap { cursor: crosshair; }
+  #s-soru h2 { font-size: 72px; }
+  #s-soru .hint { position: absolute; right: 128px; top: 222px; font: 500 22px var(--sans); color: var(--mute); }
+  .pin { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(22,24,27,.5); pointer-events: none; animation: pinIn .45s ease both; }
+  .pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; }
+  .pin::after { content: attr(data-l); position: absolute; left: 50%; top: 80px; transform: translateX(-50%); white-space: nowrap; font: 650 21px var(--sans); color: var(--ink); background: var(--paper); padding: 4px 10px; }
+  @keyframes pinIn { from { transform: scale(.4); opacity: 0; } }
+  .readout { position: absolute; right: 128px; bottom: 56px; display: grid; grid-template-columns: auto auto; gap: 4px 28px; padding: 16px 22px; background: var(--paper); font: 400 18px var(--sans); color: var(--mute); }
+  .readout b { font: 650 20px var(--sans); color: var(--ink); text-align: right; }
+  .alarm { position: absolute; right: 128px; top: 340px; padding: 14px 22px; background: var(--red); color: #fff; font: 700 28px var(--sans); }
+  .alarm small { display: block; font: 400 18px var(--sans); opacity: .9; margin-top: 2px; }
+  .caption-big { position: absolute; right: 128px; bottom: 190px; max-width: 760px; font: 500 italic 40px/1.25 var(--serif); color: var(--ink); background: var(--paper); padding: 18px 24px; }
 
   /* 3 nasıl oluşur */
-  #s-nasil { padding: 0; }
-  #s-nasil .head { position: absolute; left: 128px; top: 96px; width: 900px; z-index: 2; }
-  .ann { position: absolute; z-index: 3; max-width: 430px; font: 500 26px/1.35 var(--sans); color: var(--foam); padding-left: 22px; border-left: 3px solid var(--foam); text-shadow: 0 2px 16px rgba(0,0,0,.7); }
+  #s-nasil .figbox { position: absolute; left: 128px; right: 128px; top: 260px; bottom: 150px; border: 1.5px solid var(--ink); overflow: hidden; background: var(--sea); }
+  #s-nasil .figbox canvas { width: 100%; height: 100%; }
+  #s-nasil .figbox .sand { position: absolute; left: 0; right: 0; bottom: 0; height: 15.5%; background: var(--land); border-top: 1.5px solid var(--coast); }
+  .ann { position: absolute; z-index: 3; max-width: 400px; font: 400 23px/1.35 var(--sans); color: var(--ink2); background: var(--paper); padding: 14px 18px; border-left: 4px solid var(--ink); }
   .ann.r { border-color: var(--red); }
-  .ann b { display: block; font: 800 30px/1.1 var(--display); font-stretch: 85%; margin-bottom: 6px; }
+  .ann b { display: block; font: 600 28px/1.1 var(--serif); color: var(--ink); margin-bottom: 4px; }
 
   /* 4 bedel */
   .dots { display: grid; grid-template-columns: repeat(36, 22px); gap: 10px 9px; }
-  .dots i { width: 22px; height: 22px; border-radius: 50%; background: #2a4a52; transition: background .5s, box-shadow .5s, transform .5s; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; background: #d3cdbf; transition: background .5s, box-shadow .5s; }
   .dots i.d { background: var(--red); }
-  .dots i.c { box-shadow: inset 0 0 0 4px var(--abyss), inset 0 0 0 7px rgba(238,241,236,.9); }
-  .stat3 { display: grid; grid-template-columns: repeat(3, auto); gap: 0 70px; margin-top: 54px; justify-content: start; }
-  .stat3 > div { min-width: 0; }
-  .stat3 .num { font-size: 120px; line-height: .9; }
-  .stat3 p { font: 500 26px/1.3 var(--sans); color: #c7d3d2; margin-top: 10px; max-width: 360px; }
+  .dots i.c { box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 6.5px var(--ink); }
 
   /* 5 harita */
-  .kmap { width: 1664px; height: 380px; margin-top: 40px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 44px; }
-  .two h3 { font: 800 40px/1.05 var(--display); font-stretch: 85%; margin: 0 0 12px; }
+  .kmap { width: 1664px; height: 380px; margin-top: 36px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 40px; }
+  .two h3 { font: 600 38px/1.1 var(--serif); margin: 0 0 10px; }
 
   /* 6 çözüm */
-  .flow { position: relative; height: 640px; margin-top: 30px; }
-  .node { position: absolute; width: 600px; padding: 34px 38px; border: 1px solid var(--line); background: rgba(16,48,58,.55); border-radius: 8px; }
-  .node .when { font: 650 20px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
-  .node h3 { font: 800 56px/1 var(--display); font-stretch: 80%; margin: 12px 0 12px; }
-  .node p { font: 400 26px/1.4 var(--sans); color: #c7d3d2; }
-  .node.cam .when { color: var(--red); }
-  .node.lg { border-color: rgba(238,241,236,.45); background: rgba(238,241,236,.06); }
-  .msg { position: absolute; font: 600 italic 30px var(--serif); color: var(--foam); background: var(--abyss); padding: 4px 14px; border-radius: 4px; white-space: nowrap; }
+  .flow { position: relative; height: 660px; margin-top: 26px; }
+  .node { position: absolute; width: 600px; padding: 22px 0 0; border-top: 3px solid var(--ink); }
+  .node .when { font: 700 18px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  .node h3 { font: 600 54px/1.05 var(--serif); margin: 10px 0 12px; }
+  .node p { font: 400 25px/1.42 var(--sans); color: var(--ink2); }
+  .node.cam { border-color: var(--red); } .node.cam .when { color: var(--red); }
+  .node.lg { background: var(--ink); color: var(--paper); border: 0; padding: 26px 34px 30px; }
+  .node.lg .when { color: #b9b5ab; } .node.lg p { color: #d8d3c6; }
+  .msg { position: absolute; font: 500 italic 30px var(--serif); color: var(--ink); background: var(--paper); padding: 2px 12px; white-space: nowrap; }
 
   /* 7 formül */
-  .lab { display: grid; grid-template-columns: 540px minmax(0, 1fr) 540px; gap: 56px; margin-top: 40px; align-items: start; }
-  .ctl { display: flex; flex-direction: column; gap: 30px; }
-  .ctl label { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; font: 500 24px var(--sans); color: #c7d3d2; }
-  .ctl label b { font: 700 28px var(--sans); color: var(--foam); font-variant-numeric: tabular-nums; }
-  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; height: 34px; accent-color: var(--red); cursor: pointer; }
-  .presets { display: flex; gap: 12px; flex-wrap: wrap; }
-  .presets button, .ctlbtn { font: 600 20px var(--sans); color: var(--foam); background: transparent; border: 1px solid rgba(238,241,236,.4); border-radius: 999px; padding: 10px 20px; cursor: pointer; }
-  .presets button:hover, .ctlbtn:hover { background: rgba(238,241,236,.1); }
-  .gauge { text-align: center; min-width: 0; } .gauge svg { margin: 0 auto; }
-  .gauge .val { font-size: 150px; line-height: .8; margin-top: 14px; }
-  .gauge .lvl { font: 800 44px var(--display); font-stretch: 85%; margin-top: 18px; }
-  .fac { display: flex; flex-direction: column; gap: 22px; }
-  .fac .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; font: 500 23px var(--sans); color: #c7d3d2; }
-  .fac .row b { font: 700 26px var(--sans); color: var(--foam); font-variant-numeric: tabular-nums; }
-  .fac .track { grid-column: 1 / -1; height: 10px; background: rgba(238,241,236,.1); border-radius: 5px; overflow: hidden; }
-  .fac .track i { display: block; height: 100%; width: 0; background: var(--teal); border-radius: 5px; transition: width .35s ease; }
-  .formula { margin-top: 30px; font: 400 21px/1.55 var(--sans); color: var(--mute); border-top: 1px solid var(--line); padding-top: 18px; }
-  .formula b { color: var(--foam); }
+  .lab { display: grid; grid-template-columns: 520px minmax(0, 1fr) 540px; gap: 64px; margin-top: 44px; align-items: start; }
+  .ctl { display: flex; flex-direction: column; gap: 28px; }
+  .ctl label { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font: 400 23px var(--sans); color: var(--ink2); }
+  .ctl label b { font: 600 27px var(--serif); color: var(--ink); }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; height: 30px; accent-color: var(--ink); cursor: pointer; }
+  .presets { display: flex; gap: 10px; flex-wrap: wrap; }
+  .presets button, .ctlbtn { font: 500 19px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px; padding: 8px 16px; cursor: pointer; }
+  .presets button:hover, .ctlbtn:hover { background: var(--paper2); }
+  .gauge { text-align: left; min-width: 0; }
+  .gauge .val { font-size: 210px; line-height: .82; }
+  .gauge .lvl { font: 600 40px var(--serif); margin-top: 10px; }
+  .scale { position: relative; height: 18px; margin-top: 34px; display: grid; grid-template-columns: 25fr 25fr 50fr; gap: 3px; }
+  .scale span { background: var(--c); opacity: .3; }
+  .scale i { position: absolute; top: -10px; width: 4px; height: 38px; margin-left: -2px; background: var(--ink); transition: left .5s cubic-bezier(.2,.7,.2,1); }
+  .scale + .ticks { display: flex; justify-content: space-between; font: 400 17px var(--sans); color: var(--mute); margin-top: 8px; }
+  .fac { display: flex; flex-direction: column; gap: 20px; }
+  .fac .row { display: grid; grid-template-columns: 1fr auto; gap: 6px; font: 400 22px var(--sans); color: var(--ink2); }
+  .fac .row b { font: 600 26px var(--serif); color: var(--ink); }
+  .fac .track { grid-column: 1 / -1; height: 6px; background: var(--rule); }
+  .fac .track i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .35s ease; }
+  .formula { margin-top: 26px; font: 400 20px/1.55 var(--sans); color: var(--mute); border-top: 2px solid var(--ink); padding-top: 14px; }
+  .formula b { color: var(--ink); }
 
-  /* 8 canlı harita */
+  /* 8 Türkiye */
   .tr { display: grid; grid-template-columns: 1180px 1fr; gap: 56px; margin-top: 26px; }
   .tr svg { width: 1180px; height: 624px; }
-  .clock { font-size: 74px; line-height: 1; }
-  .clock small { display: block; font: 500 24px var(--sans); color: var(--mute); margin-top: 8px; letter-spacing: 0; }
-  .top5 { margin-top: 30px; display: flex; flex-direction: column; }
-  .top5 div { display: grid; grid-template-columns: 1fr auto; padding: 12px 0; border-top: 1px solid var(--line); font: 500 25px var(--sans); }
-  .top5 div span { font: 400 19px var(--sans); color: var(--mute); display: block; }
-  .top5 b { font: 800 40px var(--display); font-stretch: 80%; }
-  .scrub { display: flex; gap: 16px; align-items: center; margin-top: 26px; }
-  .scrub input { flex: 1; accent-color: var(--red); height: 30px; }
+  .clock { font-size: 66px; line-height: 1; }
+  .clock small { display: block; font: 400 22px var(--sans); color: var(--mute); margin-top: 8px; }
+  .top5 { margin-top: 26px; display: flex; flex-direction: column; }
+  .top5 div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); font: 500 24px var(--sans); }
+  .top5 div span { font: 400 18px var(--sans); color: var(--mute); display: block; }
+  .top5 b { font: 600 38px var(--serif); }
+  .scrub { display: flex; gap: 14px; align-items: center; margin-top: 22px; }
+  .scrub input { flex: 1; accent-color: var(--ink); height: 28px; }
 
   /* 9 doğrulama */
-  .cal { display: grid; grid-template-columns: repeat(7, 74px); gap: 8px; margin-top: 22px; }
-  .cal span { font: 600 18px var(--sans); color: var(--dim); text-align: center; padding-bottom: 4px; }
-  .cal i { height: 66px; border-radius: 6px; background: rgba(238,241,236,.05); font: 600 24px/66px var(--sans); color: #a3b4b6; text-align: center; font-style: normal; }
-  .cal i.ctrl { box-shadow: inset 0 0 0 2.5px var(--teal); color: var(--foam); }
-  .cal i.ev { background: var(--red-d); color: #fff; }
+  .cal { display: grid; grid-template-columns: repeat(7, 74px); gap: 6px; margin-top: 22px; }
+  .cal span { font: 600 17px var(--sans); color: var(--mute); text-align: center; padding-bottom: 4px; }
+  .cal i { height: 64px; background: var(--paper2); font: 500 23px/64px var(--sans); color: var(--mute); text-align: center; font-style: normal; }
+  .cal i.ctrl { box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--ink); background: var(--paper); }
+  .cal i.ev { background: var(--red); color: #fff; }
   .forest { width: 860px; height: 420px; }
 
   /* 11 karşılaştırma */
-  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; margin-top: 54px; }
-  .vs h3 { font: 600 26px var(--sans); color: var(--mute); margin: 0 0 26px; }
-  .vrow { display: grid; grid-template-columns: 230px 1fr 110px; align-items: center; gap: 20px; margin-bottom: 26px; font: 600 26px var(--sans); }
-  .sq { display: flex; gap: 10px; }
-  .sq i { width: 42px; height: 42px; border: 2px solid #3d5a61; border-radius: 3px; transition: background .4s, border-color .4s; }
-  .sq i.on { background: var(--foam); border-color: var(--foam); }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; margin-top: 50px; }
+  .vs h3 { font: 400 24px var(--sans); color: var(--mute); margin: 0 0 24px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .vrow { display: grid; grid-template-columns: 220px 1fr 100px; align-items: center; gap: 20px; margin-bottom: 24px; font: 600 25px var(--sans); }
+  .sq { display: flex; gap: 9px; }
+  .sq i { width: 40px; height: 40px; border: 1.5px solid #bdb7a9; transition: background .4s, border-color .4s; }
+  .sq i.on { background: var(--ink); border-color: var(--ink); }
   .ai .sq i.on { background: var(--red); border-color: var(--red); }
   .tk { display: flex; gap: 9px; }
-  .tk i { width: 9px; height: 54px; background: #8fa4a9; border-radius: 2px; transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
+  .tk i { width: 8px; height: 52px; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .3s ease; }
   .tk i.on { transform: none; }
   .ai .tk i { background: var(--red); }
   .vrow .num { font-size: 64px; text-align: right; }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 46px; border-top: 1px solid var(--line); padding-top: 32px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 26px; }
   .facts .num { font-size: 72px; line-height: 1; }
-  .facts p { font: 500 23px/1.35 var(--sans); color: #b9c7c6; margin-top: 8px; }
+  .facts p { font: 400 22px/1.35 var(--sans); color: var(--ink2); margin-top: 8px; }
 
   /* 12 gizlilik */
-  .cmp { position: relative; width: 1000px; height: 648px; border-radius: 6px; overflow: hidden; cursor: ew-resize; user-select: none; touch-action: none; }
+  .cmp { position: relative; width: 1000px; height: 648px; overflow: hidden; cursor: ew-resize; user-select: none; touch-action: none; border: 1.5px solid var(--ink); }
   .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .cmp .after { clip-path: inset(0 0 0 50%); }
-  .cmp .hnd { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--foam); }
-  .cmp .hnd::after { content: "⟷"; position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--foam); color: var(--abyss); font: 700 28px/64px var(--sans); text-align: center; }
-  .cmp .tag { position: absolute; top: 18px; padding: 6px 14px; background: rgba(6,17,22,.8); font: 600 19px var(--sans); border-radius: 3px; }
-  .rules { display: flex; flex-direction: column; gap: 30px; }
-  .rules div { border-left: 3px solid var(--teal); padding-left: 24px; font: 400 25px/1.4 var(--sans); color: #c7d3d2; }
-  .rules div b { display: block; font: 800 34px/1.1 var(--display); font-stretch: 85%; color: var(--foam); margin-bottom: 6px; }
+  .cmp .hnd { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff; }
+  .cmp .hnd::after { content: "⟷"; position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #fff; color: var(--ink); font: 600 24px/56px var(--sans); text-align: center; box-shadow: 0 0 0 1px var(--ink); }
+  .cmp .tag { position: absolute; top: 14px; padding: 5px 12px; background: var(--paper); font: 600 18px var(--sans); }
+  .rules { display: flex; flex-direction: column; gap: 28px; }
+  .rules div { border-top: 2px solid var(--ink); padding-top: 12px; font: 400 24px/1.4 var(--sans); color: var(--ink2); }
+  .rules div b { display: block; font: 600 32px/1.1 var(--serif); color: var(--ink); margin-bottom: 6px; }
 
   /* 13 özgünlük */
-  table.og { border-collapse: collapse; margin-top: 50px; width: 1664px; font: 500 28px var(--sans); }
-  .og th { font: 600 22px var(--sans); color: var(--mute); text-align: center; padding: 0 0 18px; }
+  table.og { border-collapse: collapse; margin-top: 64px; width: 1664px; font: 400 32px var(--sans); }
+  .og th { font: 600 21px var(--sans); color: var(--mute); text-align: center; padding: 0 0 16px; border-bottom: 2px solid var(--ink); }
   .og th:first-child { text-align: left; }
-  .og th small { display: block; font: 400 18px var(--sans); color: var(--dim); margin-top: 4px; }
-  .og td { padding: 26px 0; border-top: 1px solid var(--line); text-align: center; color: var(--dim); }
-  .og td:first-child { text-align: left; color: var(--foam); }
-  .og td.y { color: var(--foam); font-weight: 650; }
-  .og .me { background: rgba(255,75,62,.1); color: var(--red); }
-  .og th.me { color: var(--red); border-radius: 8px 8px 0 0; padding-top: 16px; }
+  .og th small { display: block; font: 400 17px var(--sans); color: var(--dim); margin-top: 4px; }
+  .og td { padding: 38px 0; border-bottom: 1px solid var(--rule); text-align: center; color: var(--dim); }
+  .og td:first-child { text-align: left; color: var(--ink); }
+  .og td.y { color: var(--ink); font-weight: 600; }
+  .og .me { background: var(--paper2); color: var(--red); font-weight: 650; }
+  .og th.me { color: var(--red); }
   .og tr[data-step] { transform: none; }
 
   /* 14 uygulanabilirlik */
-  .cost { display: flex; height: 64px; margin-top: 26px; border-radius: 4px; overflow: hidden; width: 1080px; }
-  .cost i { height: 100%; width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); position: relative; }
-  .costleg { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 36px; margin-top: 18px; font: 500 20px var(--sans); color: #b9c7c6; justify-content: start; }
-  .costleg span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 2px; background: var(--c); margin-right: 10px; vertical-align: -1px; }
-  .tl { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; position: relative; }
-  .tl::before { content: ""; position: absolute; left: 12px; right: 0; top: 11px; height: 2px; background: var(--line); }
-  .tl div { position: relative; padding-top: 42px; padding-right: 30px; font: 400 23px/1.4 var(--sans); color: #b9c7c6; }
-  .tl div::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--abyss); border: 3px solid var(--foam); box-sizing: border-box; }
+  .cost { display: flex; height: 56px; margin-top: 22px; width: 1080px; gap: 2px; }
+  .cost i { height: 100%; width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .costleg { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 34px; margin-top: 16px; font: 400 19px var(--sans); color: var(--ink2); justify-content: start; }
+  .costleg span::before { content: ""; display: inline-block; width: 14px; height: 14px; background: var(--c); margin-right: 10px; vertical-align: -1px; }
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 10px; right: 0; top: 9px; height: 2px; background: var(--ink); }
+  .tl div { position: relative; padding-top: 38px; padding-right: 30px; font: 400 22px/1.4 var(--sans); color: var(--ink2); }
+  .tl div::before { content: ""; position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); box-sizing: border-box; }
   .tl div:first-child::before { background: var(--red); border-color: var(--red); }
-  .tl b { display: block; font: 800 30px var(--display); font-stretch: 85%; color: var(--foam); margin-bottom: 6px; }
+  .tl b { display: block; font: 600 30px var(--serif); color: var(--ink); margin-bottom: 4px; }
 
   /* 16 kapanış */
   #s-son { padding: 0; }
-  #s-son .vidwrap { cursor: default; }
-  #s-son .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,17,22,.94) 0%, rgba(6,17,22,.8) 38%, rgba(6,17,22,.1) 70%); }
-  #s-son .txt { position: absolute; left: 128px; top: 140px; width: 900px; }
-  #s-son .quote { font: 500 italic 50px/1.24 var(--serif); color: #fff; margin-top: 26px; }
-  #s-son .thx { font-size: 150px; line-height: .9; margin-top: 70px; font-stretch: 72%; }
-  #s-son .who { font: 500 24px/1.4 var(--sans); color: #b9c7c6; margin-top: 18px; }
-  .qr { position: absolute; right: 128px; bottom: 140px; width: 250px; text-align: center; font: 600 19px var(--sans); color: var(--foam); }
-  .qr img { width: 250px; height: 250px; background: #fff; padding: 14px; border-radius: 6px; box-sizing: border-box; }
-  .qr span { display: block; margin-top: 12px; }
+  #s-son::before { display: none; }
+  #s-son .vidwrap { top: 0; left: 860px; }
+  #s-son .txt { position: absolute; left: 128px; top: 96px; width: 660px; border-top: 5px solid var(--ink); padding-top: 22px; }
+  #s-son .kick { margin-top: 0; }
+  #s-son .quote { font: 500 italic 44px/1.26 var(--serif); color: var(--ink); margin-top: 24px; }
+  #s-son .thx { font-size: 112px; line-height: 1; margin-top: 64px; }
+  #s-son .who { font: 400 22px/1.45 var(--sans); color: var(--ink2); margin-top: 16px; }
+  .qr { position: absolute; left: 128px; bottom: 96px; display: flex; gap: 22px; align-items: center; font: 400 21px/1.4 var(--sans); color: var(--ink2); }
+  .qr img { width: 170px; height: 170px; background: #fff; padding: 8px; border: 1px solid var(--rule); }
+  .qr b { display: block; color: var(--ink); font-weight: 650; }
 </style>
 
 <div id="vp"><div id="stage">
 
 <!-- 1 · KAPAK -->
-<section class="slide" id="s-kapak" data-notes="Kendini tanıt, tek cümleyle projeyi söyle. Arkadaki animasyon gerçek bir çeken akıntının üstten görünüşü: kırmızı parçacıklar açığa kaçan su.">
-  <canvas class="full" id="rip1" width="1920" height="1080"></canvas>
-  <div class="sandband"></div>
-  <div class="shade"></div>
+<section class="slide" id="s-kapak" data-notes="Kendini tanıt, tek cümleyle projeyi söyle. Sağdaki şekil bir çeken akıntının üstten görünüşü: kırmızı parçacıklar açığa kaçan su.">
   <div class="txt">
-    <div class="kick rise">GAZİ AI TECH 2026 · Final</div>
+    <div class="kick rise">GAZİ AI TECH 2026 · Final sunumu</div>
     <h1 class="rise d1">Çeken Akıntı Radarı</h1>
-    <p class="lead rise d2">Plaj kamerasında akıntıyı gören, dalga tahmininden bir gün önce öngören ve kararı cankurtarana bırakan yapay zekâ.</p>
+    <p class="lead rise d2">Dalga tahmininden hangi plajın hangi saatte riskli olacağını bir gün önceden hesaplar; plaj kamerasında akıntıyı görünce cankurtarana haber verir. Kararı cankurtaran verir.</p>
   </div>
-  <div class="meta rise d3"><span><b>Mert Yasin Yılmaz</b></span><span>Kastamonu Üniversitesi, Bilgisayar Mühendisliği</span><span>AI-TECH-686</span><span>Akıllı Şehirler</span></div>
+  <div class="meta rise d3"><b>Mert Yasin Yılmaz</b><br>Kastamonu Üniversitesi, Bilgisayar Mühendisliği Bölümü<br>Başvuru kodu AI-TECH-686 · Alan: Akıllı Şehirler</div>
+  <div class="figbox rise d2"><canvas id="rip1" width="812" height="820"></canvas><div class="sand"></div></div>
+  <p class="fig figcap rise d3"><b>Şekil 1.</b> Çeken akıntının üstten görünüşü, canlı benzetim. Kırmızı: açığa kaçan su; beyaz: kırılan dalga.</p>
 </section>
 
 <!-- 2 · SORU -->
@@ -236,11 +238,9 @@
     <video id="v1" src="medya/sahil_048.mp4" muted playsinline preload="auto"></video>
     <canvas id="c1" width="1920" height="1080"></canvas>
   </div>
-  <div class="top">
-    <div class="kick rise">Bir plaj kamerası</div>
-    <h2 class="rise d1">Burada yüzecek olsanız, nereye girerdiniz?</h2>
-    <p class="hint rise d2" id="soruHint">Ekranda bir yere dokunun.</p>
-  </div>
+  <div class="kick rise">Bir plaj kamerası, Haziran öğleden sonra</div>
+  <h2 class="rise d1">Burada yüzecek olsanız, nereye girerdiniz?</h2>
+  <p class="hint rise d2" id="soruHint">Görüntüde bir yere dokunun.</p>
   <div class="readout" data-step="1"><span>Kare</span><b id="r1f">000 / 120</b><span>Modelin güveni</span><b id="r1c">0,00</b><span>Son 3 saniyede oy</span><b id="r1v">0 / 45</b></div>
   <div class="alarm" id="alarm1" hidden>Sektör 2, akıntı<small>2,9 saniyede · model bu videoyu eğitimde hiç görmedi</small></div>
   <p class="caption-big" data-step="2">Su orada sakin, çünkü dalga kırılmıyor. Kırılmıyor, çünkü su açığa akıyor.</p>
@@ -248,12 +248,14 @@
 
 <!-- 3 · NASIL OLUŞUR -->
 <section class="slide" id="s-nasil" data-steps="3" data-notes="Akıntının nasıl oluştuğunu anlat. Üç tıkla üç etiket gelir. Vurgu: insan, en tehlikeli yeri en güvenli sanıyor.">
-  <canvas class="full" id="rip2" width="1920" height="1080"></canvas>
-  <div class="sandband"></div>
-  <div class="head"><div class="kick rise">Çeken akıntı nedir</div><h2 class="rise d1">Kıyıda biriken su, dar bir şeritten açığa kaçar</h2></div>
-  <div class="ann" style="left:150px;top:640px" data-step="1"><b>Dalga kırılır</b>Kıyıya taşınan su sahil boyunca yana akar.</div>
-  <div class="ann r" style="left:1180px;top:370px" data-step="2"><b>Koridor</b>Biriken su bir boşluk bulur ve açığa doğru hızla akar.</div>
-  <div class="ann" style="left:1440px;top:660px" data-step="3"><b>Sakin görünür</b>Koridorda dalga kırılmaz: su koyu ve düz. Yüzücü burayı güvenli sanır.</div>
+  <div class="kick rise">Çeken akıntı nedir</div>
+  <h2 class="rise d1">Kıyıda biriken su, dar bir şeritten açığa kaçar</h2>
+  <div class="figbox rise d2">
+    <canvas id="rip2" width="1664" height="670"></canvas><div class="sand"></div>
+    <div class="ann" style="left:40px;top:380px" data-step="1"><b>Dalga kırılır</b>Kıyıya taşınan su sahil boyunca yana akar.</div>
+    <div class="ann r" style="left:1090px;top:90px" data-step="2"><b>Koridor</b>Biriken su bir boşluk bulur ve açığa doğru hızla akar.</div>
+    <div class="ann" style="left:560px;top:300px" data-step="3"><b>Sakin görünür</b>Koridorda dalga kırılmaz, su düz görünür. Yüzücü burayı güvenli sanır.</div>
+  </div>
 </section>
 
 <!-- 4 · BEDEL -->
@@ -288,15 +290,15 @@
   <h2 class="rise d1">Tahmin saati, kamera yeri söyler</h2>
   <div class="flow">
     <svg class="full" viewBox="0 0 1664 640" style="pointer-events:none">
-      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#eef1ec"/></marker></defs>
-      <path class="flowln" data-step="1" d="M330,250 C330,380 520,420 640,440" fill="none" stroke="#6fc3cf" stroke-width="3" stroke-dasharray="10 10" marker-end="url(#ah)"/>
-      <path class="flowln" data-step="2" d="M1334,250 C1334,380 1144,420 1024,440" fill="none" stroke="#ff4b3e" stroke-width="3" stroke-dasharray="10 10" marker-end="url(#ah)"/>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181b"/></marker></defs>
+      <path class="flowln" data-step="1" d="M330,250 C330,380 520,420 640,440" fill="none" stroke="#16181b" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#ah)"/>
+      <path class="flowln" data-step="2" d="M1334,250 C1334,380 1144,420 1024,440" fill="none" stroke="#c4221a" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#ah)"/>
     </svg>
     <div class="node rise d2" style="left:30px;top:10px"><div class="when">Tahmin · bir gün önce</div><h3>Hangi saat?</h3><p>Dalga ve rüzgâr tahmininden her plaj için saat saat akıntı tehlikesi. Cihaz gerekmez.</p></div>
     <div class="node cam rise d3" style="right:30px;top:10px"><div class="when">Kamera · şimdi</div><h3>Kıyının neresi?</h3><p>Riskli plajlarda akıntı koridorunu piksel piksel işaretler. Görüntü kaydedilmez.</p></div>
-    <div class="msg" data-step="1" style="left:120px;top:330px;color:#6fc3cf">“Yarın 14.00, Kandıra yüksek”</div>
-    <div class="msg" data-step="2" style="left:1250px;top:330px;color:#ff8a80">“Sektör 2, akıntı”</div>
-    <div class="node lg" data-step="3" style="left:532px;top:452px;width:600px;text-align:center"><div class="when" style="color:var(--foam)">Cankurtaran</div><h3>Kararı o verir</h3><p>Sistem hiçbir yere “güvenli” demez.</p></div>
+    <div class="msg" data-step="1" style="left:120px;top:330px">“Yarın 14.00, Kandıra yüksek”</div>
+    <div class="msg" data-step="2" style="left:1250px;top:330px;color:var(--red)">“Sektör 2, akıntı”</div>
+    <div class="node lg" data-step="3" style="left:532px;top:452px;width:600px;text-align:center"><div class="when">Cankurtaran</div><h3>Kararı o verir</h3><p>Sistem hiçbir yere “güvenli” demez.</p></div>
   </div>
 </section>
 
@@ -313,10 +315,13 @@
       <div class="presets"><button data-p="0.3,4,40,5">Sakin gün</button><button data-p="0.8,6,20,15">Tipik yaz</button><button data-p="1.9,7.5,5,32">Poyraz</button></div>
     </div>
     <div class="gauge">
-      <svg viewBox="-235 -215 470 235" width="432" height="216" id="gsvg"></svg>
-      <div class="num val" id="gval">0</div>
+      <p class="src">Tehlike puanı, 0–100</p>
+      <div class="num val" id="gval" style="margin-top:14px">0</div>
       <div class="lvl" id="glvl">—</div>
-      <svg viewBox="-120 -80 240 140" width="240" height="140" id="mini" style="margin:22px auto 0"></svg>
+      <div class="scale"><span style="--c:var(--low)"></span><span style="--c:var(--mid)"></span><span style="--c:var(--red)"></span><i id="gmark" style="left:0"></i></div>
+      <div class="ticks" style="position:relative;height:22px;margin-top:8px;font:400 17px var(--sans);color:var(--mute)"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:25%;transform:translateX(-50%)">25</span><span style="position:absolute;left:50%;transform:translateX(-50%)">50</span><span style="position:absolute;right:0">100</span></div>
+      <svg viewBox="-120 -80 240 140" width="300" height="175" id="mini" style="margin-top:34px;border:1px solid var(--ink)"></svg>
+      <p class="fig" style="margin-top:8px">Üstten: dalganın kıyıya geliş yönü</p>
     </div>
     <div>
       <div class="fac" id="fac"></div>
@@ -348,7 +353,7 @@
     <div class="rise d2">
       <p class="body"><b>Kandıra, Haziran 2025.</b> Olay günü, aynı ayın aynı haftagünleriyle karşılaştırılır.</p>
       <div class="cal" id="cal"></div>
-      <p class="src" style="margin-top:18px"><span style="color:var(--red)">■</span> boğulma günü &nbsp; <span style="color:var(--teal)">□</span> karşılaştırma günleri</p>
+      <p class="src" style="margin-top:18px"><span style="color:var(--red)">■</span> boğulma günü &nbsp; <span style="color:var(--ink)">□</span> karşılaştırma günleri</p>
     </div>
     <div>
       <svg class="forest" id="forest" viewBox="0 0 860 420"></svg>
@@ -362,13 +367,13 @@
   <div class="kick rise">Katman 2 · Kamera</div>
   <h2 class="rise d1">Tek kareye değil, üç saniyeye güvenir</h2>
   <div style="display:grid;grid-template-columns:960px 1fr;gap:70px;margin-top:44px">
-    <div class="rise d2" style="position:relative;width:960px;height:540px;border-radius:6px;overflow:hidden;background:#000">
+    <div class="rise d2" style="position:relative;width:960px;height:540px;overflow:hidden;background:#000;border:1.5px solid var(--ink)">
       <video id="v2" src="medya/sahil_048.mp4" muted playsinline loop preload="auto" style="position:absolute;inset:0;width:100%;height:100%"></video>
       <canvas id="c2" width="960" height="540" style="position:absolute;inset:0"></canvas>
     </div>
     <div class="rise d3" style="display:flex;flex-direction:column;gap:34px">
-      <div><div class="kick" style="color:var(--teal);font-size:18px">1 · Her kare</div><p class="body" style="margin-top:8px">Model akıntıyı <b>piksel piksel</b> işaretler. YOLO11s-seg, 18 bin akıntı karesiyle eğitildi; tek sınıfı var: akıntı.</p></div>
-      <div><div class="kick" style="color:var(--teal);font-size:18px">2 · Son 45 kare</div>
+      <div><div class="kick" style="color:var(--ink);font-size:18px">1 · Her kare</div><p class="body" style="margin-top:8px">Model akıntıyı <b>piksel piksel</b> işaretler. YOLO11s-seg, 18 bin akıntı karesiyle eğitildi; tek sınıfı var: akıntı.</p></div>
+      <div><div class="kick" style="color:var(--ink);font-size:18px">2 · Son 45 kare</div>
         <svg id="votes" viewBox="0 0 560 70" width="560" height="70" style="margin-top:12px"></svg>
         <p class="body" style="margin-top:6px"><b id="vcount">0</b> / 45 karede akıntı; alarm için en az 27.</p></div>
       <div><div class="kick" style="color:var(--red);font-size:18px">3 · Alarm</div><p class="body" style="margin-top:8px">Telsize yalnız metin gider: <b>“Sektör 2, akıntı.”</b> Görüntü cihazdan çıkmaz.</p></div>
@@ -460,17 +465,16 @@
 <section class="slide" id="s-katki" data-notes="Beklenen katkı: cankurtarana birkaç saniye; il geneli yasak yerine plaj ve saat. Bilimsel olarak: Türkiye kıyısından ilk açık, etiketli, anonim akıntı video veri seti. Kodun tamamı açık.">
   <div class="kick rise">Beklenen katkı</div>
   <h2 class="rise d1">Birkaç saniye ve bir veri seti</h2>
-  <div class="two" style="gap:110px;margin-top:70px">
-    <div class="rise d2"><div class="kick" style="color:var(--teal)">Toplumsal</div><p class="lead" style="margin-top:18px">Cankurtaran sakin görünen koridoru birkaç saniye erken fark eder. İl geneli yasağın yerine <b>plaj ve saat</b> ayrımı gelir.</p></div>
-    <div class="rise d3"><div class="kick" style="color:var(--teal)">Bilimsel</div><p class="lead" style="margin-top:18px">Pilotun çıktısı Türkiye kıyısından ilk <b>açık, etiketli ve anonim</b> akıntı video veri seti olur. Kodun tamamı açık.</p></div>
+  <div class="two" style="gap:110px;margin-top:90px">
+    <div class="rise d2"><div class="kick" style="color:var(--ink)">Toplumsal</div><p class="lead" style="margin-top:22px;font-size:44px">Cankurtaran sakin görünen koridoru birkaç saniye erken fark eder. İl geneli yasağın yerine <b>plaj ve saat</b> ayrımı gelir.</p></div>
+    <div class="rise d3"><div class="kick" style="color:var(--ink)">Bilimsel</div><p class="lead" style="margin-top:22px;font-size:44px">Pilotun çıktısı Türkiye kıyısından ilk <b>açık, etiketli ve anonim</b> akıntı video veri seti olur. Kodun tamamı açık.</p></div>
   </div>
   <p class="src rise d4" style="margin-top:80px;font-size:24px;color:var(--mute)">github.com/Soap2647/akinti-radari</p>
 </section>
 
 <!-- 16 · KAPANIŞ -->
 <section class="slide" id="s-son" data-notes="Kapanış. Baştaki işaret geri geliyor. 'Başta seçtiğiniz o sakin yeri cankurtaranın birkaç saniye erken fark etmesi bir hayat demek. Radar o birkaç saniyeyi kazandırmak için var.' Teşekkür et, soruları al.">
-  <div class="vidwrap"><video id="v3" src="medya/sahil_048.mp4" muted playsinline preload="auto"></video><canvas id="c3" width="1920" height="1080"></canvas></div>
-  <div class="shade"></div>
+  <div class="vidwrap" data-ax="0"><video id="v3" src="medya/sahil_048.mp4" muted playsinline preload="auto"></video><canvas id="c3" width="1920" height="1080"></canvas></div>
   <div class="txt">
     <div class="kick rise">Başa dönelim</div>
     <p class="quote rise d1">Başta seçtiğiniz o sakin yeri cankurtaranın birkaç saniye erken fark etmesi, bir hayat demek.</p>
@@ -520,7 +524,8 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     return f;
   }
   const level = (s) => (s <= 25 ? "Düşük" : s <= 50 ? "Orta" : "Yüksek");
-  const LC = { "Düşük": "#6fc3cf", "Orta": "#f0a830", "Yüksek": "#ff4b3e" };
+  const LC = { "Düşük": "#8fb0b5", "Orta": "#d99a2b", "Yüksek": "#c4221a" };
+  const LT = { "Düşük": "#5d8288", "Orta": "#a66b0b", "Yüksek": "#c4221a" };
 
   /* ---------- akıntı simülasyonu (üstten görünüş) ---------- */
   function RipSim(cv, o = {}) {
@@ -541,12 +546,12 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     function frame(ts) {
       const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; t += dt;
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "rgba(9,29,36,0.10)"; ctx.fillRect(0, 0, W, H);
-      ctx.lineWidth = 1.6;
+      ctx.fillStyle = "rgba(213,226,225,0.13)"; ctx.fillRect(0, 0, W, H);
+      ctx.lineWidth = 1.8;
       for (const p of P) {
         const [vx, vy] = vel(p.x, p.y), nx = p.x + vx * dt + (Math.random() - .5) * 0.0006, ny = p.y + vy * dt;
         const dx = p.x - cx, g = Math.exp(-(dx * dx) / (2 * 0.035 * 0.035)) * clip((p.y - 0.15) / 0.25);
-        ctx.strokeStyle = g > 0.25 ? `rgba(255,75,62,${0.35 + 0.55 * g})` : "rgba(214,232,232,0.38)";
+        ctx.strokeStyle = g > 0.25 ? `rgba(196,34,26,${0.5 + 0.5 * g})` : "rgba(22,24,27,0.32)";
         ctx.beginPath(); ctx.moveTo(p.x * W, p.y * H); ctx.lineTo(nx * W, ny * H); ctx.stroke();
         p.x = nx; p.y = ny; p.a += dt;
         if (p.a > p.l || p.y > shore || p.y < -0.02 || p.x < -0.02 || p.x > 1.02) spawn(p, Math.random() < 0.7);
@@ -555,7 +560,7 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
       // kırılan dalga sırtları (iz bırakmaz)
       for (let k = 0; k < 4; k++) {
         const ph = ((t / 7 + k / 4) % 1), y = (0.5 + ph * (shore - 0.52)) * H, a = Math.pow(ph, 1.8) * 0.42;
-        out.strokeStyle = `rgba(238,241,236,${a})`; out.lineWidth = 1 + ph * 2.2;
+        out.strokeStyle = `rgba(255,255,255,${Math.min(1, a * 2.2)})`; out.lineWidth = 1.5 + ph * 3;
         out.beginPath();
         for (let x = 0; x <= W; x += 16) {
           const dx = x / W - cx, gap = Math.exp(-(dx * dx) / (2 * 0.045 * 0.045));
@@ -567,10 +572,10 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
       }
       raf = requestAnimationFrame(frame);
     }
-    ctx.fillStyle = "#091d24"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#d5e2e1"; ctx.fillRect(0, 0, W, H);
     return { start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }, stop() { cancelAnimationFrame(raf); raf = 0; } };
   }
-  const sim1 = RipSim($("#rip1"), { cx: 0.7 }), sim2 = RipSim($("#rip2"), { cx: 0.62 });
+  const sim1 = RipSim($("#rip1"), { cx: 0.6, n: 1500 }), sim2 = RipSim($("#rip2"), { cx: 0.62, n: 2400 });
 
   /* ---------- kamera sahnesi ---------- */
   const loadScene = () => sceneP || (sceneP = fetch("medya/scene_048.json").then((r) => r.json()).then((s) => (scene = s)).catch(() => null));
@@ -585,7 +590,7 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
       ctx.beginPath();
       poly.forEach(([x, y], k) => (k ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)));
       ctx.closePath();
-      if (alerted) { ctx.fillStyle = "rgba(255,60,45,0.42)"; ctx.fill(); ctx.strokeStyle = "#ff4b3e"; ctx.lineWidth = w / 380; ctx.stroke(); }
+      if (alerted) { ctx.fillStyle = "rgba(196,34,26,0.45)"; ctx.fill(); ctx.strokeStyle = "#c4221a"; ctx.lineWidth = w / 380; ctx.stroke(); }
       else { ctx.setLineDash([w / 120, w / 160]); ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = w / 640; ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.restore();
@@ -603,14 +608,18 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   $("#soruWrap").addEventListener("click", (e) => {
     if (slides[cur].id !== "s-soru" || step > 0) return;
     e.stopPropagation();
-    const r = $("#soruWrap").getBoundingClientRect();
-    pin = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    const w = $("#soruWrap"), r = w.getBoundingClientRect();
+    pin = toVid(w, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     $$(".pin").forEach((p) => p.remove());
     const el = document.createElement("div"); el.className = "pin"; el.dataset.l = "Siz buraya girerdiniz";
-    el.style.left = pin.x * 100 + "%"; el.style.top = pin.y * 100 + "%";
-    $("#s-soru").appendChild(el);
+    placePin(el, $("#soruWrap"));
+    $("#soruWrap").appendChild(el);
     $("#soruHint").textContent = "Bakalım yapay zekâ ne görüyor. →";
   });
+  // 16:9 videoyu object-fit: cover ile gösteren kutu ↔ video koordinatı
+  const cov = (w) => { const W = w.offsetWidth, H = w.offsetHeight, s = Math.max(W / 1920, H / 1080), ax = w.dataset.ax === "0" ? 0 : 0.5; return { W, H, s, ox: (W - 1920 * s) * ax, oy: (H - 1080 * s) / 2 }; };
+  const toVid = (w, fx, fy) => { const c = cov(w); return { x: (fx * c.W - c.ox) / (1920 * c.s), y: (fy * c.H - c.oy) / (1080 * c.s) }; };
+  const placePin = (el, w) => { const c = cov(w); el.style.left = clip((pin.x * 1920 * c.s + c.ox) / c.W, 0.05, 0.95) * 100 + "%"; el.style.top = clip((pin.y * 1080 * c.s + c.oy) / c.H, 0.08, 0.85) * 100 + "%"; };
   function loop1() {
     const r = drawMask(x1, 1920, 1080, v1.currentTime);
     if (r) {
@@ -631,7 +640,7 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     if (r) {
       const vs = votesOf(r.i);
       let s = "";
-      vs.forEach((c, k) => { s += `<rect x="${k * 12.4}" y="${c === null ? 40 : 70 - Math.max(8, c * 70)}" width="10" height="${c === null ? 4 : Math.max(8, c * 70)}" rx="1.5" fill="${c === null ? "#2a4a52" : c ? "#ff4b3e" : "#3d5a61"}"/>`; });
+      vs.forEach((c, k) => { s += `<rect x="${k * 12.4}" y="${c === null ? 40 : 70 - Math.max(8, c * 70)}" width="10" height="${c === null ? 4 : Math.max(8, c * 70)}" rx="1.5" fill="${c === null ? "#e6dfcd" : c ? "#c4221a" : "#d8d3c6"}"/>`; });
       $("#votes").innerHTML = s;
       $("#vcount").textContent = vs.filter((x) => x).length;
     }
@@ -647,7 +656,8 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     $$("#s-son .pin").forEach((p) => p.remove());
     if (pin) {
       const el = document.createElement("div"); el.className = "pin"; el.dataset.l = "Sizin seçtiğiniz yer";
-      el.style.left = pin.x * 100 + "%"; el.style.top = pin.y * 100 + "%"; el.style.animationDelay = ".8s";
+      el.style.animationDelay = ".8s";
+      placePin(el, $("#s-son .vidwrap"));
       $("#s-son .vidwrap").appendChild(el);
     }
   }
@@ -666,16 +676,16 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   const P = (lon, lat) => [(lon - HARITA.L0) * HARITA.K * 100, (HARITA.B1 - lat) * 100];
   (function kmap() {
     const hot = [["Şile", 41.18, 29.61, 6, -26, 36], ["Kandıra", 41.18, 30.0, 11, 10, -30], ["Karasu", 41.11, 30.69, 7, 0, 36], ["Akçakoca", 41.09, 31.12, 5, 14, -24], ["Atakum", 41.33, 36.25, 11, 0, 38]];
-    let s = `<path d="${HARITA.land}" fill="#16353f" stroke="#2f5865" stroke-width="1.2"/>`;
-    s += `<text x="960" y="44" fill="#3f6672" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="26" text-anchor="middle">Karadeniz</text>`;
+    let s = `<path d="${HARITA.land}" fill="#e6dfcd" stroke="#a99d82" stroke-width="1.2"/>`;
+    s += `<text x="960" y="44" fill="#8a9696" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="26" text-anchor="middle">Karadeniz</text>`;
     hot.forEach(([ad, lat, lon, n, dx, dy], k) => {
       const [x, y] = P(lon, lat), r = Math.sqrt(n) * 5.2;
-      s += `<g style="animation:pop .6s ${0.5 + k * 0.15}s cubic-bezier(.2,1.6,.4,1) both;transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#ff4b3e" fill-opacity=".85" stroke="#061116" stroke-width="1.5"/>`;
-      s += `<text x="${x + dx}" y="${y + dy}" fill="#eef1ec" font-family="Inter" font-weight="650" font-size="17" text-anchor="middle">${ad} <tspan fill="#ff8a80">${n}</tspan></text></g>`;
+      s += `<g style="animation:pop .6s ${0.5 + k * 0.15}s cubic-bezier(.2,1.6,.4,1) both;transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#c4221a" fill-opacity=".9" stroke="#f6f4ef" stroke-width="1.5"/>`;
+      s += `<text x="${x + dx}" y="${y + dy}" fill="#16181b" font-family="Inter" font-weight="650" font-size="17" text-anchor="middle">${ad} <tspan fill="#c4221a">${n}</tspan></text></g>`;
     });
     const [ix, iy] = P(33.75, 41.98), [ax] = P(34.01, 41.98);
-    s += `<g style="animation:pop .6s 1.3s both;transform-origin:${(ix + ax) / 2}px ${iy}px"><ellipse cx="${(ix + ax) / 2}" cy="${iy}" rx="${(ax - ix) / 2 + 14}" ry="13" fill="none" stroke="#6fc3cf" stroke-width="2" stroke-dasharray="5 4"/><text x="${(ix + ax) / 2}" y="${iy - 22}" fill="#6fc3cf" font-family="Inter" font-weight="650" font-size="16" text-anchor="middle">Pilot: İnebolu–Abana</text></g>`;
-    s += `<text x="1250" y="196" fill="#8fa4a9" font-family="Inter" font-size="16" text-anchor="end">Haberlerden doğrulanan 80 boğulmanın 40'ı bu beş ilçede, 2018–2025 yazları</text>`;
+    s += `<g style="animation:pop .6s 1.3s both;transform-origin:${(ix + ax) / 2}px ${iy}px"><ellipse cx="${(ix + ax) / 2}" cy="${iy}" rx="${(ax - ix) / 2 + 14}" ry="13" fill="none" stroke="#16181b" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${(ix + ax) / 2}" y="${iy - 22}" fill="#16181b" font-family="Inter" font-weight="650" font-size="16" text-anchor="middle">Pilot: İnebolu–Abana</text></g>`;
+    s += `<text x="1250" y="196" fill="#73777c" font-family="Inter" font-size="16" text-anchor="end">Haberlerden doğrulanan 80 boğulmanın 40'ı bu beş ilçede, 2018–2025 yazları</text>`;
     $("#kmap").innerHTML = `<style>@keyframes pop{from{opacity:0;transform:scale(.2)}}</style>` + s;
   })();
   const kmapHTML = $("#kmap").innerHTML;
@@ -683,26 +693,14 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   /* ---------- 7 · formül ---------- */
   const inp = { H: $("#iH"), T: $("#iT"), D: $("#iD"), U: $("#iU") };
   let shown = 0, target = 0, gRaf = 0;
-  (function gauge() {
-    const arc = (a0, a1, r) => { const p = (a) => [Math.cos(Math.PI * (1 - a)) * r, -Math.sin(Math.PI * (1 - a)) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
-    let s = "";
-    [[0, .25, "#6fc3cf"], [.25, .5, "#f0a830"], [.5, 1, "#ff4b3e"]].forEach(([a, b, c]) => { s += `<path d="${arc(a + .004, b - .004, 170)}" stroke="${c}" stroke-width="22" fill="none" opacity=".28"/>`; });
-    s += `<path id="garc" d="${arc(0, .0001, 170)}" stroke="#ff4b3e" stroke-width="22" fill="none" stroke-linecap="butt"/>`;
-    s += `<g id="gneedle"><line x1="-70" y1="0" x2="-148" y2="0" stroke="#eef1ec" stroke-width="6" stroke-linecap="round"/></g>`;
-    [0, 25, 50, 100].forEach((v) => { const a = Math.PI * (1 - v / 100); s += `<text x="${Math.cos(a) * 206}" y="${-Math.sin(a) * 206 + 6}" fill="#5a7379" font-family="Inter" font-size="17" text-anchor="middle">${v}</text>`; });
-    $("#gsvg").innerHTML = s;
-    gauge.arc = arc;
-  })();
   function gaugeTick() {
     shown += (target - shown) * 0.12;
     if (Math.abs(target - shown) < 0.05) shown = target;
-    const a = clip(shown / 100), lv = level(shown);
-    $("#garc").setAttribute("d", ((r) => { const p = (x) => [Math.cos(Math.PI * (1 - x)) * r, -Math.sin(Math.PI * (1 - x)) * r]; const [x0, y0] = p(0), [x1, y1] = p(Math.max(a, .0001)); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; })(170));
-    $("#garc").setAttribute("stroke", LC[lv]);
-    $("#gneedle").setAttribute("transform", `rotate(${a * 180})`);
+    const lv = level(shown);
+    $("#gmark").style.left = clip(shown / 100) * 100 + "%";
     $("#gval").textContent = Math.round(shown);
-    $("#gval").style.color = LC[lv];
-    $("#glvl").textContent = lv; $("#glvl").style.color = LC[lv];
+    $("#gval").style.color = LT[lv];
+    $("#glvl").textContent = lv; $("#glvl").style.color = LT[lv];
     gRaf = shown !== target ? requestAnimationFrame(gaugeTick) : 0;
   }
   function formula() {
@@ -713,14 +711,14 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     const rows = [["Dalga yüksekliği", f.height, `(${fmt(H, 2)} − 0,3) / 1,2`], ["Dalga periyodu", f.period, `(${fmt(T, 1)} − 3) / 4`],
                   ["Kıyıya dik gelme", f.normal, `cos²(${D}°)`], ["Kıyıya esen rüzgâr", f.onshore, `${U} · cos(${D}°) / 30`]];
     $("#fac").innerHTML = rows.map(([n, v, eq]) => `<div class="row"><span>${n}<br><span class="src" style="font-size:17px">${eq}</span></span><b>${fmt(v, 2)}</b><div class="track"><i style="width:${v * 100}%"></i></div></div>`).join("");
-    $("#formula").innerHTML = `tehlike = 100 × <b>${fmt(f.height, 2)}</b> × (0,5 + 0,5·<b>${fmt(f.period, 2)}</b>) × (0,3 + 0,7·<b>${fmt(f.normal, 2)}</b>) × (0,8 + 0,2·<b>${fmt(f.onshore, 2)}</b>) = <b style="color:${LC[level(f.score)]}">${fmt(f.score, 1)}</b>`;
+    $("#formula").innerHTML = `tehlike = 100 × <b>${fmt(f.height, 2)}</b> × (0,5 + 0,5·<b>${fmt(f.period, 2)}</b>) × (0,3 + 0,7·<b>${fmt(f.normal, 2)}</b>) × (0,8 + 0,2·<b>${fmt(f.onshore, 2)}</b>) = <b style="color:${LT[level(f.score)]}">${fmt(f.score, 1)}</b>`;
     target = f.score; if (!gRaf) gRaf = requestAnimationFrame(gaugeTick);
     // üstten mini kıyı
     const a = rad(D), len = 34 + H * 14;
-    $("#mini").innerHTML = `<rect x="-120" y="-80" width="240" height="100" fill="#10303a"/><rect x="-120" y="20" width="240" height="40" fill="#cdb98c"/>
-      <line x1="-120" y1="20" x2="120" y2="20" stroke="#eef1ec" stroke-width="2"/>
-      <g transform="rotate(${D})"><line x1="0" y1="${-len - 20}" x2="0" y2="8" stroke="#eef1ec" stroke-width="4"/><path d="M-9,-4 L0,12 L9,-4 z" fill="#eef1ec"/></g>
-      <text x="-112" y="-62" fill="#8fa4a9" font-family="Inter" font-size="13">deniz</text><text x="-112" y="44" fill="#5c4d2c" font-family="Inter" font-size="13">kumsal</text>`;
+    $("#mini").innerHTML = `<rect x="-120" y="-80" width="240" height="100" fill="#d5e2e1"/><rect x="-120" y="20" width="240" height="40" fill="#e6dfcd"/>
+      <line x1="-120" y1="20" x2="120" y2="20" stroke="#a99d82" stroke-width="1.5"/>
+      <g transform="rotate(${D})"><line x1="0" y1="${-len - 20}" x2="0" y2="8" stroke="#16181b" stroke-width="3"/><path d="M-8,-4 L0,11 L8,-4 z" fill="#16181b"/></g>
+      <text x="-112" y="-62" fill="#5d8288" font-family="Inter" font-size="13">deniz</text><text x="-112" y="44" fill="#8a7d60" font-family="Inter" font-size="13">kumsal</text>`;
   }
   Object.values(inp).forEach((el) => el.addEventListener("input", formula));
   $$(".presets button").forEach((b) => b.addEventListener("click", (e) => {
@@ -734,10 +732,10 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   let tr = null, trIdx = 0, trTimer = 0;
   const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   (function trmap() {
-    let s = `<path d="${HARITA.land}" fill="#16353f" stroke="#2f5865" stroke-width="1"/>`;
+    let s = `<path d="${HARITA.land}" fill="#e6dfcd" stroke="#a99d82" stroke-width="1"/>`;
     [["Karadeniz", 33.5, 42.95], ["Ege", 25.95, 38.6], ["Akdeniz", 31.2, 35.95], ["Marmara", 27.9, 40.72]].forEach(([n, lon, lat]) => {
-      const [x, y] = P(lon, lat); s += `<text x="${x}" y="${y}" fill="#3f6672" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="${n === "Marmara" ? 15 : 24}" text-anchor="middle">${n}</text>`; });
-    PLAJ.forEach(([ad, il, bolge, lat, lon], i) => { const [x, y] = P(lon, lat); s += `<circle id="tp${i}" cx="${x}" cy="${y}" r="7" fill="#2f5865" stroke="#061116" stroke-width="1.5"/>`; });
+      const [x, y] = P(lon, lat); s += `<text x="${x}" y="${y}" fill="#8a9696" font-family="Source Serif 4, Georgia, serif" font-style="italic" font-size="${n === "Marmara" ? 15 : 24}" text-anchor="middle">${n}</text>`; });
+    PLAJ.forEach(([ad, il, bolge, lat, lon], i) => { const [x, y] = P(lon, lat); s += `<circle id="tp${i}" cx="${x}" cy="${y}" r="7" fill="#c9c2b0" stroke="#f6f4ef" stroke-width="1.5"/>`; });
     $("#trmap").innerHTML = s;
   })();
   async function loadTR() {
@@ -764,12 +762,12 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
     const rank = [];
     PLAJ.forEach((b, k) => {
       const h = tr.hz[k][i], el = $("#tp" + k);
-      if (!h) { el.setAttribute("fill", "#2f5865"); el.setAttribute("r", 6); return; }
+      if (!h) { el.setAttribute("fill", "#c9c2b0"); el.setAttribute("r", 6); return; }
       el.setAttribute("fill", LC[level(h.score)]); el.setAttribute("r", 5 + h.score / 9);
       rank.push([k, h.score]);
     });
     rank.sort((a, b) => b[1] - a[1]);
-    $("#top5").innerHTML = rank.slice(0, 5).map(([k, s]) => `<div><span style="font-size:25px;color:var(--foam)">${PLAJ[k][0]}<span>${PLAJ[k][1]} · ${PLAJ[k][2]}</span></span><b style="color:${LC[level(s)]}">${Math.ceil(s)}</b></div>`).join("");
+    $("#top5").innerHTML = rank.slice(0, 5).map(([k, s]) => `<div><span style="font-size:25px;color:var(--ink)">${PLAJ[k][0]}<span>${PLAJ[k][1]} · ${PLAJ[k][2]}</span></span><b style="color:${LT[level(s)]}">${Math.round(s)}</b></div>`).join("");
   }
   const trStop = () => { clearInterval(trTimer); trTimer = 0; $("#trplay").textContent = "Oynat"; };
   const trStart = () => { trStop(); $("#trplay").textContent = "Durdur"; trTimer = setInterval(() => tr && trPaint((trIdx + 1) % tr.times.length), 260); };
@@ -785,17 +783,17 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   })();
   function forest(n) {
     const x = (v) => 150 + (Math.log(v) - Math.log(0.8)) / (Math.log(2.1) - Math.log(0.8)) * 680;
-    let s = `<line x1="${x(1)}" y1="20" x2="${x(1)}" y2="330" stroke="#5a7379" stroke-dasharray="6 6"/>`;
-    s += `<text x="${x(1)}" y="360" fill="#5a7379" font-family="Inter" font-size="18" text-anchor="middle">1 = etkisiz</text>`;
-    [0.8, 1.25, 1.5, 2].forEach((v) => { s += `<text x="${x(v)}" y="390" fill="#5a7379" font-family="Inter" font-size="17" text-anchor="middle">×${fmt(v, 2).replace(/,?0+$/, "")}</text>`; });
-    const rows = [["Karadeniz", "70 olay · p = 0,003", 1.313, 1.094, 1.576, 110, "#ff4b3e"], ["ABD, hiç ayarlanmadan", "291 olay", 1.653, 1.450, 1.885, 250, "#eef1ec"]];
+    let s = `<line x1="${x(1)}" y1="20" x2="${x(1)}" y2="330" stroke="#73777c" stroke-dasharray="6 6"/>`;
+    s += `<text x="${x(1)}" y="360" fill="#73777c" font-family="Inter" font-size="18" text-anchor="middle">1 = etkisiz</text>`;
+    [0.8, 1.25, 1.5, 2].forEach((v) => { s += `<text x="${x(v)}" y="390" fill="#73777c" font-family="Inter" font-size="17" text-anchor="middle">×${fmt(v, 2).replace(/,?0+$/, "")}</text>`; });
+    const rows = [["Karadeniz", "70 olay · p = 0,003", 1.313, 1.094, 1.576, 110, "#c4221a"], ["ABD, hiç ayarlanmadan", "291 olay", 1.653, 1.450, 1.885, 250, "#16181b"]];
     rows.forEach(([n, sub, or, lo, hi, y, c], k) => {
       if (n > k) return;
-      s += `<g style="animation:rise .8s both"><text x="0" y="${y - 6}" fill="#eef1ec" font-family="Inter" font-weight="650" font-size="22">${n}</text><text x="0" y="${y + 20}" fill="#8fa4a9" font-family="Inter" font-size="17">${sub}</text>`;
-      s += `<line x1="${x(lo)}" y1="${y}" x2="${x(hi)}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x(or)}" cy="${y}" r="14" fill="${c}"/>`;
-      s += `<text x="${x(or)}" y="${y - 30}" fill="${c}" font-family="Archivo" font-stretch="80%" font-weight="800" font-size="46" text-anchor="middle">×${fmt(or, 2)}</text></g>`;
+      s += `<g style="animation:rise .8s both"><text x="0" y="${y - 6}" fill="#16181b" font-family="Inter" font-weight="650" font-size="22">${n}</text><text x="0" y="${y + 20}" fill="#73777c" font-family="Inter" font-size="17">${sub}</text>`;
+      s += `<line x1="${x(lo)}" y1="${y}" x2="${x(hi)}" y2="${y}" stroke="${c}" stroke-width="3"/><rect x="${x(or) - 11}" y="${y - 11}" width="22" height="22" fill="${c}"/>`;
+      s += `<text x="${x(or)}" y="${y - 30}" fill="${c}" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="46" text-anchor="middle">×${fmt(or, 2)}</text></g>`;
     });
-    s += `<text x="830" y="415" fill="#5a7379" font-family="Inter" font-size="16" text-anchor="end">Tehlike 10 puan arttığında boğulma olasılığı (odds oranı, %95 güven aralığı)</text>`;
+    s += `<text x="830" y="415" fill="#73777c" font-family="Inter" font-size="16" text-anchor="end">Tehlike 10 puan arttığında boğulma olasılığı (odds oranı, %95 güven aralığı)</text>`;
     $("#forest").innerHTML = s;
   }
 
@@ -826,7 +824,7 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
   }
 
   /* ---------- 14 · maliyet ---------- */
-  const COST = [["Raspberry Pi 5", 12100, "#eef1ec"], ["Yapay zekâ hızlandırıcı", 4500, "#ff4b3e"], ["Geniş açı kamera", 2600, "#6fc3cf"], ["4G yönlendirici", 2100, "#f0a830"], ["Güç adaptörü", 860, "#8fa4a9"], ["Dış mekân kutusu", 600, "#5a7379"]];
+  const COST = [["Raspberry Pi 5", 12100, "#16181b"], ["Yapay zekâ hızlandırıcı", 4500, "#c4221a"], ["Geniş açı kamera", 2600, "#8fb0b5"], ["4G yönlendirici", 2100, "#d99a2b"], ["Güç adaptörü", 860, "#a99d82"], ["Dış mekân kutusu", 600, "#d8d3c6"]];
   $("#cost").innerHTML = COST.map(([, v, c]) => `<i style="background:${c}" data-w="${v / 22760 * 100}"></i>`).join("");
   $("#costleg").innerHTML = COST.map(([n, v, c]) => `<span style="--c:${c}">${n} · ${v.toLocaleString("tr-TR")} ₺</span>`).join("");
   const costGrow = (on) => $$("#cost i").forEach((el, i) => { el.style.transitionDelay = on ? 0.3 + i * 0.12 + "s" : "0s"; el.style.width = on ? el.dataset.w + "%" : 0; });
@@ -870,6 +868,7 @@ const PLAJ=[["Kilyos","İstanbul","Karadeniz",41.25,29.03,297],["Riva","İstanbu
       el.classList.add("on");
       HOOK[el.id]?.enter?.();
       stage.classList.toggle("cover", cur === 0);
+      stage.classList.toggle("bleed", el.id === "s-soru" || el.id === "s-son");
       history.replaceState(null, "", "#" + (cur + 1));
       $("#cnt").textContent = `${cur + 1} / ${slides.length}`;
       $("#prog").style.width = ((cur + 1) / slides.length) * 100 + "%";
